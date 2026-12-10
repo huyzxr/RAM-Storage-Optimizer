@@ -1,7 +1,7 @@
 id=ram_storage_opt_huyzxr
 name=RAM & Storage Optimizer (GKI 6.1)
-version=1.0.0
-versionCode=10000
+version=2.0.0
+versionCode=20000
 author=@huyzxr
-description=Tối ưu RAM (MGLRU, VM, ZRAM Compact/Recompress, Swap VMA RA) & bộ nhớ lưu trữ (UFS 4.0 I/O, F2FS GC/TRIM, dọn cache an toàn) với 4 chế độ (Cân bằng / Đa nhiệm / Gaming / Gốc), WebUI tiếng Việt và nút Action 1 chạm.
+description=Tối ưu toàn diện RAM (MGLRU, VM, ZRAM), Bộ nhớ (UFS 4.0, F2FS GC/TRIM, dọn cache an toàn) & Độ mượt hệ thống (CPU WALT Touch Boost, uclamp, GPU Adreno, ART Compiler, Hoạt ảnh mượt, Giảm trễ TCP) với 4 chế độ, WebUI tiếng Việt và Zero Daemon.
 updateJson=https://raw.githubusercontent.com/huyzxr/RAM-Storage-Optimizer/main/update.json
