@@ -11,8 +11,12 @@
 
   <br/>
 
-  **[🌐 Xem Trang Giới Thiệu & Demo WebUI v2.0](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
-  **[⬇️ Tải Module (.zip) v2.0.0](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.0.0/RAM_Storage_Optimizer_v2.0.0_huyzxr.zip)** ·
+  **🇻🇳 Tiếng Việt** · **[🇺🇸 English](README_EN.md)** · **[🇨🇳 简体中文](README_ZH.md)**
+
+  <br/>
+
+  **[🌐 Xem Trang Giới Thiệu & Demo WebUI v2.1](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
+  **[⬇️ Tải Module (.zip) v2.1.0](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.1.0/RAM_Storage_Optimizer_v2.1.0_huyzxr.zip)** ·
   **[📜 Changelog](CHANGELOG.md)**
 
 </div>
@@ -21,7 +25,7 @@
 
 ## Giới thiệu
 
-**RAM & Storage Optimizer v2.0.0** là module root dành cho **KernelSU / KernelSU Next / APatch / Magisk** giúp tối ưu toàn diện **RAM**, **ZRAM**, **UFS 4.0 / F2FS** và **Độ mượt toàn hệ thống (CPU WALT, uclamp, GPU Adreno, ART Compiler, Hoạt ảnh mượt, Giảm độ trễ TCP)** ở cấp độ nhân Linux (`GKI 6.1+`) — **không placebo, không khóa xung gây nóng, không chạy daemon nền**.
+**RAM & Storage Optimizer v2.1.0** là module root đa ngôn ngữ (**Tiếng Việt · English · 简体中文**) dành cho **KernelSU / KernelSU Next / APatch / Magisk** giúp tối ưu toàn diện **RAM**, **ZRAM**, **UFS 4.0 / F2FS** và **Độ mượt toàn hệ thống (CPU WALT, uclamp, GPU Adreno, ART Compiler, Hoạt ảnh mượt, Giảm độ trễ TCP)** ở cấp độ nhân Linux (`GKI 6.1+`) — **không placebo, không khóa xung gây nóng, không chạy daemon nền**.
 
 Tất cả thông số đều được kiểm chứng trực tiếp trên **Snapdragon 8s Gen 3 (SM8635 / PD2352)** và tự động dò phần cứng động để chạy ổn định trên **OriginOS 5 (Android 15)**, **OriginOS 6 (Android 16)** cùng các máy Android 14–16 khác.
 
@@ -86,7 +90,7 @@ Tất cả thông số đều được kiểm chứng trực tiếp trên **Snap
 | **Magisk 27+** | ✅ Đầy đủ | Action + `updateJson` (dùng kèm **WebUI-X** để mở WebUI) |
 
 ### Cài đặt nhanh
-1. Tải `RAM_Storage_Optimizer_v2.0.0_huyzxr.zip` tại **[Releases](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/latest)** (hoặc cập nhật trực tiếp từ nút **Cập nhật** trong KernelSU / APatch / Magisk nếu đã cài v1.0.0).
+1. Tải `RAM_Storage_Optimizer_v2.1.0_huyzxr.zip` tại **[Releases](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/latest)** (hoặc bấm nút **Cập nhật** trực tiếp trong KernelSU / APatch / Magisk).
 2. Flash file `.zip` và **khởi động lại máy**.
 3. Mở **WebUI** để theo dõi trực tiếp, chọn chế độ, bật/tắt từng hạng mục tối ưu hoặc chạy **Biên dịch ART**.
 

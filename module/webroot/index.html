@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>RAM &amp; Storage Optimizer v2.0.0 · @huyzxr</title>
+  <title>RAM &amp; Storage Optimizer v2.1.0 · @huyzxr</title>
   <style>
     :root {
       --bg: #f3f5fa;
@@ -83,7 +83,7 @@
     }
     .title {
       margin: 0;
-      font-size: 18.5px;
+      font-size: 18px;
       font-weight: 750;
       letter-spacing: -0.015em;
       display: flex;
@@ -103,6 +103,29 @@
       margin: 4px 0 0;
       font-size: 12.2px;
       color: var(--muted);
+    }
+    .lang-bar {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--accent);
+      color: #ffffff;
     }
     .head-actions {
       display: flex;
@@ -141,7 +164,6 @@
     .pill.purple { background: var(--purple-bg); color: var(--purple); }
     .pill.danger { background: var(--danger-bg); color: var(--danger); }
 
-    /* Telemetry meter blocks */
     .meter-block {
       background: var(--card-sub);
       border: 1px solid var(--border);
@@ -179,11 +201,7 @@
     .bar-fill.danger { background: var(--danger); }
     .bar-fill.purple { background: var(--purple); }
 
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip {
       font-size: 11.5px;
       color: var(--muted);
@@ -195,7 +213,6 @@
     }
     .chip strong { color: var(--text); font-weight: 650; }
 
-    /* Profile selector grid */
     .profiles {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -215,10 +232,7 @@
       transition: border-color 0.15s ease, background 0.15s ease, transform 0.08s ease;
     }
     .prof-btn:active { transform: scale(0.985); }
-    .prof-btn.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
+    .prof-btn.active { border-color: var(--accent); background: var(--accent-soft); }
     .prof-title {
       font-size: 13.5px;
       font-weight: 700;
@@ -227,14 +241,9 @@
       align-items: center;
       gap: 4px;
     }
-    .prof-desc {
-      font-size: 11.5px;
-      color: var(--muted);
-      line-height: 1.35;
-    }
+    .prof-desc { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
     .prof-btn.active .prof-title { color: var(--accent); }
 
-    /* Buttons */
     button {
       font-family: inherit;
       border: 1px solid var(--border);
@@ -249,23 +258,9 @@
     }
     button:active { transform: scale(0.98); }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
-    button.primary {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: transparent;
-      font-weight: 700;
-    }
-    button.danger-btn {
-      background: var(--danger-bg);
-      color: var(--danger);
-      border-color: transparent;
-      font-weight: 700;
-    }
-    button.sm {
-      padding: 6px 10px;
-      font-size: 12px;
-      border-radius: 10px;
-    }
+    button.primary { background: var(--accent); color: #ffffff; border-color: transparent; font-weight: 700; }
+    button.danger-btn { background: var(--danger-bg); color: var(--danger); border-color: transparent; font-weight: 700; }
+    button.sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
     .hero-btn {
       width: 100%;
       padding: 13px 16px;
@@ -276,11 +271,7 @@
       justify-content: center;
       gap: 8px;
     }
-    .tool-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 9px;
-    }
+    .tool-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
     .tool-btn {
       display: flex;
       flex-direction: column;
@@ -309,7 +300,6 @@
     .result-box.warn { border-left-color: var(--warn); }
     .result-box.err { border-left-color: var(--danger); }
 
-    /* Toggles & selects */
     .setting-row {
       display: flex;
       justify-content: space-between;
@@ -333,177 +323,81 @@
     .setting-name { font-size: 13.5px; font-weight: 650; }
     .setting-hint { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
 
-    .switch {
-      position: relative;
-      display: inline-block;
-      width: 46px;
-      height: 26px;
-      flex-shrink: 0;
-    }
+    .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider {
-      position: absolute;
-      inset: 0;
-      background: var(--border);
-      border-radius: 999px;
-      transition: 0.2s ease;
-      cursor: pointer;
+      position: absolute; inset: 0; background: var(--border);
+      border-radius: 999px; transition: 0.2s ease; cursor: pointer;
     }
     .slider::before {
-      content: "";
-      position: absolute;
-      width: 20px;
-      height: 20px;
-      left: 3px;
-      top: 3px;
-      background: #fff;
-      border-radius: 50%;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
-      transition: 0.2s ease;
+      content: ""; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px;
+      background: #fff; border-radius: 50%; box-shadow: 0 1px 4px rgba(0,0,0,0.22); transition: 0.2s ease;
     }
     .switch input:checked + .slider { background: var(--accent); }
     .switch input:checked + .slider::before { transform: translateX(20px); }
 
     select {
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 600;
-      padding: 7px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      outline: none;
+      font-family: inherit; font-size: 12.5px; font-weight: 600;
+      padding: 7px 10px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text); outline: none;
     }
 
-    .zram-panel {
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-      padding-top: 4px;
-    }
+    .zram-panel { display: none; flex-direction: column; gap: 10px; padding-top: 4px; }
     .zram-panel.show { display: flex; }
-    .seg-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .seg-group { display: flex; flex-wrap: wrap; gap: 6px; }
     .seg-btn {
-      flex: 1 1 54px;
-      padding: 7px 8px;
-      font-size: 12px;
-      border-radius: 10px;
-      text-align: center;
-      background: var(--card);
+      flex: 1 1 54px; padding: 7px 8px; font-size: 12px;
+      border-radius: 10px; text-align: center; background: var(--card);
     }
-    .seg-btn.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
-      font-weight: 700;
-    }
+    .seg-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
 
-    /* ART progress box */
     .art-progress {
-      display: none;
-      flex-direction: column;
-      gap: 7px;
-      padding: 10px 11px;
-      border-radius: 12px;
-      background: var(--card);
-      border: 1px solid var(--border);
+      display: none; flex-direction: column; gap: 7px;
+      padding: 10px 11px; border-radius: 12px;
+      background: var(--card); border: 1px solid var(--border);
     }
     .art-progress.show { display: flex; }
     .art-pkg {
-      font-size: 11.5px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      color: var(--muted);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      font-size: 11.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
 
-    /* Details / Inspector */
     details summary {
-      cursor: pointer;
-      list-style: none;
-      font-size: 14.5px;
-      font-weight: 700;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      user-select: none;
+      cursor: pointer; list-style: none; font-size: 14.5px; font-weight: 700;
+      display: flex; justify-content: space-between; align-items: center; user-select: none;
     }
     details summary::-webkit-details-marker { display: none; }
-    details summary::after {
-      content: "▾";
-      font-size: 15px;
-      color: var(--muted);
-      transition: transform 0.2s ease;
-    }
+    details summary::after { content: "▾"; font-size: 15px; color: var(--muted); transition: transform 0.2s ease; }
     details[open] summary::after { transform: rotate(180deg); }
 
-    .kv-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 7px;
-      margin-top: 10px;
-    }
+    .kv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-top: 10px; }
     .kv-item {
-      background: var(--card-sub);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 8px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
+      background: var(--card-sub); border: 1px solid var(--border);
+      border-radius: 11px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px;
     }
     .kv-k { font-size: 11px; color: var(--muted); font-family: monospace; }
     .kv-v { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; word-break: break-word; }
 
     .log-box {
-      margin-top: 10px;
-      background: var(--card-sub);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 11px;
+      margin-top: 10px; background: var(--card-sub); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 11px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11.5px;
-      line-height: 1.45;
-      color: var(--muted);
-      max-height: 220px;
-      overflow-y: auto;
-      white-space: pre-wrap;
-      word-break: break-word;
+      font-size: 11.5px; line-height: 1.45; color: var(--muted);
+      max-height: 220px; overflow-y: auto; white-space: pre-wrap; word-break: break-word;
     }
 
     .note {
-      font-size: 12px;
-      color: var(--muted);
-      background: var(--card-sub);
-      border-radius: 12px;
-      padding: 9px 11px;
-      line-height: 1.45;
+      font-size: 12px; color: var(--muted); background: var(--card-sub);
+      border-radius: 12px; padding: 9px 11px; line-height: 1.45;
     }
 
     .toast {
-      position: fixed;
-      left: 50%;
-      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px));
       transform: translateX(-50%) translateY(22px);
-      background: #111827;
-      color: #f9fafb;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 500;
-      opacity: 0;
-      pointer-events: none;
+      background: #111827; color: #f9fafb; padding: 10px 16px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 500; opacity: 0; pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
-      max-width: 92vw;
-      text-align: center;
-      z-index: 999;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      max-width: 92vw; text-align: center; z-index: 999; box-shadow: 0 8px 24px rgba(0,0,0,0.3);
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -518,35 +412,42 @@
     <div class="card header">
       <div class="head-top">
         <div>
-          <h1 class="title">RAM &amp; Storage Optimizer <span class="ver-tag">v2.0.0</span></h1>
-          <p id="deviceSub" class="sub">Đang đọc thông số thiết bị… · @huyzxr</p>
+          <h1 class="title">RAM &amp; Storage Optimizer <span class="ver-tag">v2.1.0</span></h1>
+          <p id="deviceSub" class="sub">… · @huyzxr</p>
         </div>
-        <span id="profileBadge" class="pill accent">Đang tải…</span>
+        <div class="lang-bar" role="group" aria-label="Language">
+          <button class="lang-btn" data-lang="vi">VI</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="zh">中文</button>
+        </div>
       </div>
       <div class="head-actions">
-        <button id="btnRefresh" class="sm">Làm mới</button>
-        <button id="btnAutoRefresh" class="sm">Tự cập nhật 5s: Bật</button>
+        <span id="profileBadge" class="pill accent">…</span>
         <span id="mglruPill" class="pill warn">MGLRU: --</span>
         <span id="smoothPill" class="pill accent">WALT/GPU: --</span>
+      </div>
+      <div class="head-actions">
+        <button id="btnRefresh" class="sm" data-i18n="refresh">Làm mới</button>
+        <button id="btnAutoRefresh" class="sm">Auto 5s: ON</button>
       </div>
     </div>
 
     <!-- LIVE TELEMETRY -->
     <div class="card">
       <div class="row">
-        <h2>Giám sát tài nguyên trực tiếp</h2>
+        <h2 data-i18n="liveTitle">Giám sát tài nguyên trực tiếp</h2>
         <span id="lastApplyText" style="font-size:11.5px;color:var(--muted);"></span>
       </div>
 
       <!-- RAM -->
       <div class="meter-block">
         <div class="meter-head">
-          <span class="meter-label">RAM Vật lý</span>
+          <span class="meter-label" data-i18n="ramTitle">RAM Vật lý</span>
           <span class="meter-val"><strong id="ramUsedText">--</strong> / <span id="ramTotalText">--</span> (<span id="ramPctText">0%</span>)</span>
         </div>
         <div class="bar-track"><div id="ramBar" class="bar-fill"></div></div>
         <div class="chips">
-          <span class="chip">Khả dụng: <strong id="ramAvailText">--</strong></span>
+          <span class="chip"><span data-i18n="avail">Khả dụng</span>: <strong id="ramAvailText">--</strong></span>
           <span class="chip">Cache: <strong id="ramCacheText">--</strong></span>
           <span class="chip">Slab: <strong id="ramSlabText">--</strong></span>
           <span id="vitalChip" class="chip" style="display:none;">Vital: <strong id="ramVitalText">--</strong></span>
@@ -556,14 +457,14 @@
       <!-- ZRAM -->
       <div class="meter-block">
         <div class="meter-head">
-          <span class="meter-label">ZRAM / Swap nén</span>
+          <span class="meter-label" data-i18n="zramTitle">ZRAM / Swap nén</span>
           <span class="meter-val"><strong id="zramUsedText">--</strong> / <span id="zramTotalText">--</span> (<span id="zramPctText">0%</span>)</span>
         </div>
         <div class="bar-track"><div id="zramBar" class="bar-fill purple"></div></div>
         <div class="chips">
-          <span class="chip">Thuật toán: <strong id="zramAlgoText">--</strong></span>
-          <span class="chip">Tỉ lệ nén: <strong id="zramRatioText">--</strong></span>
-          <span class="chip">RAM chiếm: <strong id="zramMemText">--</strong></span>
+          <span class="chip"><span data-i18n="algo">Thuật toán</span>: <strong id="zramAlgoText">--</strong></span>
+          <span class="chip"><span data-i18n="ratio">Tỉ lệ nén</span>: <strong id="zramRatioText">--</strong></span>
+          <span class="chip"><span data-i18n="zramRam">RAM chiếm</span>: <strong id="zramMemText">--</strong></span>
           <span class="chip">Recomp: <strong id="zramRecompText">--</strong></span>
         </div>
       </div>
@@ -571,12 +472,12 @@
       <!-- STORAGE / UFS / F2FS -->
       <div class="meter-block">
         <div class="meter-head">
-          <span class="meter-label">Bộ nhớ lưu trữ (/data · F2FS)</span>
+          <span class="meter-label" data-i18n="storageTitle">Bộ nhớ lưu trữ (/data · F2FS)</span>
           <span class="meter-val"><strong id="dataUsedText">--</strong> / <span id="dataTotalText">--</span> (<span id="dataPctText">0%</span>)</span>
         </div>
         <div class="bar-track"><div id="dataBar" class="bar-fill ok"></div></div>
         <div class="chips">
-          <span class="chip">Còn trống: <strong id="dataAvailText">--</strong></span>
+          <span class="chip"><span data-i18n="free">Còn trống</span>: <strong id="dataAvailText">--</strong></span>
           <span class="chip">F2FS Dirty: <strong id="f2fsDirtyText">--</strong></span>
           <span class="chip">Free Segs: <strong id="f2fsFreeText">--</strong></span>
           <span class="chip">UFS Sched: <strong id="ufsSchedText">--</strong></span>
@@ -588,8 +489,8 @@
       <!-- CPU / GPU / NET / ANIM LIVE STRIP -->
       <div class="meter-block">
         <div class="meter-head">
-          <span class="meter-label">Độ mượt hệ thống (CPU · GPU · Mạng · UI)</span>
-          <span class="meter-val">Hoạt ảnh: <strong id="animLiveText">--</strong></span>
+          <span class="meter-label" data-i18n="smoothLive">Độ mượt hệ thống (CPU · GPU · Mạng · UI)</span>
+          <span class="meter-val"><span data-i18n="animLbl">Hoạt ảnh</span>: <strong id="animLiveText">--</strong></span>
         </div>
         <div class="chips">
           <span class="chip">CPU: <strong id="cpuGovText">--</strong></span>
@@ -604,63 +505,63 @@
 
     <!-- PROFILE SELECTOR -->
     <div class="card">
-      <h2>Chế độ tối ưu toàn diện</h2>
+      <h2 data-i18n="profileCardTitle">Chế độ tối ưu toàn diện</h2>
       <div class="profiles">
         <button class="prof-btn" data-profile="balanced">
-          <span class="prof-title">⚖️ Cân bằng <span class="pill ok" style="font-size:10px;padding:2px 7px;">Khuyên dùng</span></span>
-          <span class="prof-desc">MGLRU + WALT Touch Boost 15ms + GPU 120ms + UFS 256KB + giảm trễ TCP. Mượt &amp; mát máy.</span>
+          <span class="prof-title"><span data-i18n="pBalanced">⚖️ Cân bằng</span> <span class="pill ok" style="font-size:10px;padding:2px 7px;" data-i18n="recommended">Khuyên dùng</span></span>
+          <span class="prof-desc" data-i18n="pBalancedDesc">MGLRU + WALT Touch Boost 15ms + GPU 120ms + UFS 256KB + giảm trễ TCP. Mượt &amp; mát máy.</span>
         </button>
         <button class="prof-btn" data-profile="multitask">
-          <span class="prof-title">🧩 Đa nhiệm tối đa</span>
-          <span class="prof-desc">Giữ tối đa app nền (64 cached), swappiness 130, WALT mượt khi chuyển qua lại nhiều app.</span>
+          <span class="prof-title" data-i18n="pMultitask">🧩 Đa nhiệm tối đa</span>
+          <span class="prof-desc" data-i18n="pMultitaskDesc">Giữ tối đa app nền (64 cached), swappiness 130, WALT mượt khi chuyển qua lại nhiều app.</span>
         </button>
         <button class="prof-btn" data-profile="gaming">
-          <span class="prof-title">🎮 Gaming &amp; Phản hồi</span>
-          <span class="prof-desc">Ưu tiên RAM vật lý (swappiness 40), Touch Boost 3 cụm CPU, GPU 200ms + bus đồng bộ, UFS none.</span>
+          <span class="prof-title" data-i18n="pGaming">🎮 Gaming &amp; Phản hồi</span>
+          <span class="prof-desc" data-i18n="pGamingDesc">Ưu tiên RAM vật lý (swappiness 40), Touch Boost 3 cụm CPU, GPU 200ms + bus đồng bộ, UFS none.</span>
         </button>
         <button class="prof-btn" data-profile="stock">
-          <span class="prof-title">↩️ Mặc định gốc</span>
-          <span class="prof-desc">Khôi phục toàn bộ RAM, UFS, F2FS, CPU WALT, GPU, TCP và hoạt ảnh về nguyên bản máy.</span>
+          <span class="prof-title" data-i18n="pStock">↩️ Mặc định gốc</span>
+          <span class="prof-desc" data-i18n="pStockDesc">Khôi phục toàn bộ RAM, UFS, F2FS, CPU WALT, GPU, TCP và hoạt ảnh về nguyên bản máy.</span>
         </button>
       </div>
     </div>
 
     <!-- ONE-TAP MAINTENANCE -->
     <div class="card">
-      <h2>Dọn dẹp &amp; tối ưu 1 chạm (An toàn 100%)</h2>
-      <button id="btnQuickAll" class="primary hero-btn">⚡ Tối ưu nhanh toàn diện (RAM + Cache + TRIM/F2FS)</button>
+      <h2 data-i18n="cleanCardTitle">Dọn dẹp &amp; tối ưu 1 chạm (An toàn 100%)</h2>
+      <button id="btnQuickAll" class="primary hero-btn" data-i18n="btnQuickAll">⚡ Tối ưu nhanh toàn diện (RAM + Cache + TRIM/F2FS)</button>
       <div class="tool-grid">
         <button id="btnBoostRam" class="tool-btn">
-          <span class="t-main">🧹 Giải phóng &amp; nén RAM</span>
-          <span class="t-sub">Drop Caches · Compact RAM · ZRAM Recompress</span>
+          <span class="t-main" data-i18n="btnBoost">🧹 Giải phóng &amp; nén RAM</span>
+          <span class="t-sub" data-i18n="btnBoostSub">Drop Caches · Compact RAM · ZRAM Recompress</span>
         </button>
         <button id="btnCleanCache" class="tool-btn">
-          <span class="t-main">🗑️ Dọn cache &amp; log rác</span>
-          <span class="t-sub">Trim cache app · Xóa tombstones/ANR/dropbox</span>
+          <span class="t-main" data-i18n="btnClean">🗑️ Dọn cache &amp; log rác</span>
+          <span class="t-sub" data-i18n="btnCleanSub">Trim cache app · Xóa tombstones/ANR/dropbox</span>
         </button>
         <button id="btnTrimF2fs" class="tool-btn">
-          <span class="t-main">💾 FSTRIM &amp; F2FS GC</span>
-          <span class="t-sub">TRIM /data + gom phân mảnh 6 giây an toàn</span>
+          <span class="t-main" data-i18n="btnTrim">💾 FSTRIM &amp; F2FS GC</span>
+          <span class="t-sub" data-i18n="btnTrimSub">TRIM /data + gom phân mảnh 6 giây an toàn</span>
         </button>
         <button id="btnArtClean" class="tool-btn">
-          <span class="t-main">⚙️ Dọn rác ART</span>
-          <span class="t-sub">pm art cleanup · Gỡ tệp biên dịch mồ côi</span>
+          <span class="t-main" data-i18n="btnArtClean">⚙️ Dọn rác ART</span>
+          <span class="t-sub" data-i18n="btnArtCleanSub">pm art cleanup · Gỡ tệp biên dịch mồ côi</span>
         </button>
       </div>
       <div id="actionResult" class="result-box"></div>
-      <div class="note">
+      <div class="note" data-i18n-html="safeNote">
         An toàn tuyệt đối: Không bao giờ xóa ảnh, video, tài liệu, tin nhắn, đăng nhập, <code>code_cache</code> hay <code>Android/obb</code>.
       </div>
     </div>
 
-    <!-- NEW v2.0 SMOOTHNESS SUITE -->
+    <!-- SMOOTHNESS SUITE -->
     <div class="card">
-      <h2>🚀 Tăng độ mượt hệ thống (CPU · GPU · ART · Mạng)</h2>
+      <h2 data-i18n="smoothCardTitle">🚀 Tăng độ mượt hệ thống (CPU · GPU · ART · Mạng)</h2>
 
       <div class="setting-row">
         <div class="setting-info">
-          <span class="setting-name">CPU WALT Touch Boost &amp; uclamp</span>
-          <span class="setting-hint">Giữ xung mượt giữa khung hình 120Hz (<code>down_rate_limit</code>), boost cụm nhân lớn A720 khi chạm, tắt <code>sched_schedstats</code> &amp; ưu tiên <code>top-app</code>.</span>
+          <span class="setting-name" data-i18n="swCpuTitle">CPU WALT Touch Boost &amp; uclamp</span>
+          <span class="setting-hint" data-i18n-html="swCpuHint">Giữ xung mượt giữa khung hình 120Hz (<code>down_rate_limit</code>), boost cụm nhân lớn A720 khi chạm, tắt <code>sched_schedstats</code> &amp; ưu tiên <code>top-app</code>.</span>
         </div>
         <label class="switch">
           <input id="swCpuOpt" type="checkbox" checked />
@@ -670,8 +571,8 @@
 
       <div class="setting-row">
         <div class="setting-info">
-          <span class="setting-name">Tối ưu GPU Adreno (KGSL)</span>
-          <span class="setting-hint">Nâng <code>idle_timer</code> tránh GPU ngủ sớm giữa nhịp cuộn 120Hz; đồng bộ bus RAM (<code>bus_split=0</code>) khi Gaming.</span>
+          <span class="setting-name" data-i18n="swGpuTitle">Tối ưu GPU Adreno (KGSL)</span>
+          <span class="setting-hint" data-i18n-html="swGpuHint">Nâng <code>idle_timer</code> tránh GPU ngủ sớm giữa nhịp cuộn 120Hz; đồng bộ bus RAM (<code>bus_split=0</code>) khi Gaming.</span>
         </div>
         <label class="switch">
           <input id="swGpuOpt" type="checkbox" checked />
@@ -681,8 +582,8 @@
 
       <div class="setting-row">
         <div class="setting-info">
-          <span class="setting-name">Giảm độ trễ mạng TCP</span>
-          <span class="setting-hint">Tắt <code>tcp_slow_start_after_idle</code>, bật Fast Open (3), giảm bufferbloat (<code>notsent_lowat</code> &amp; <code>fq_codel</code>).</span>
+          <span class="setting-name" data-i18n="swNetTitle">Giảm độ trễ mạng TCP</span>
+          <span class="setting-hint" data-i18n-html="swNetHint">Tắt <code>tcp_slow_start_after_idle</code>, bật Fast Open (3), giảm bufferbloat (<code>notsent_lowat</code> &amp; <code>fq_codel</code>).</span>
         </div>
         <label class="switch">
           <input id="swNetOpt" type="checkbox" checked />
@@ -690,14 +591,13 @@
         </label>
       </div>
 
-      <!-- Animation scale -->
       <div class="setting-col">
         <div class="setting-info">
-          <span class="setting-name">Tốc độ hoạt ảnh giao diện (Animation Scale)</span>
-          <span class="setting-hint"><code>0.85x</code> hoặc <code>0.75x</code> giúp chuyển cảnh nhanh gọn mà vẫn giữ độ uyển chuyển của OriginOS.</span>
+          <span class="setting-name" data-i18n="animCardTitle">Tốc độ hoạt ảnh giao diện (Animation Scale)</span>
+          <span class="setting-hint" data-i18n-html="animCardHint"><code>0.85x</code> hoặc <code>0.75x</code> giúp chuyển cảnh nhanh gọn mà vẫn giữ độ uyển chuyển mượt mà.</span>
         </div>
         <div class="seg-group" id="animGroup">
-          <button class="seg-btn" data-anim="stock">Gốc</button>
+          <button class="seg-btn" data-anim="stock" data-i18n="stockWord">Gốc</button>
           <button class="seg-btn" data-anim="0.5">0.5x</button>
           <button class="seg-btn" data-anim="0.75">0.75x</button>
           <button class="seg-btn" data-anim="0.85">0.85x ★</button>
@@ -705,31 +605,30 @@
         </div>
       </div>
 
-      <!-- ART Compiler -->
       <div class="setting-col">
         <div class="setting-info">
-          <span class="setting-name">Biên dịch ứng dụng ART (Mở app nhanh 20–40%)</span>
-          <span class="setting-hint">Biên dịch mã máy ARM64 cho ứng dụng người dùng để hết khựng JIT lúc cuộn. Chạy nền kèm thanh tiến độ trực tiếp.</span>
+          <span class="setting-name" data-i18n="artCardTitle">Biên dịch ứng dụng ART (Mở app nhanh 20–40%)</span>
+          <span class="setting-hint" data-i18n="artCardHint">Biên dịch mã máy ARM64 cho ứng dụng người dùng để hết khựng JIT lúc cuộn. Chạy nền kèm thanh tiến độ trực tiếp.</span>
         </div>
         <div class="tool-grid">
           <button id="btnArtProfile" class="tool-btn" style="background:var(--card);">
-            <span class="t-main">⚡ Nhanh (speed-profile)</span>
-            <span class="t-sub">Khuyên dùng · Nhẹ bộ nhớ · ~30 giây</span>
+            <span class="t-main" data-i18n="btnArtProf">⚡ Nhanh (speed-profile)</span>
+            <span class="t-sub" data-i18n="btnArtProfSub">Khuyên dùng · Nhẹ bộ nhớ · ~1–3 phút</span>
           </button>
           <button id="btnArtSpeed" class="tool-btn" style="background:var(--card);">
-            <span class="t-main">🔥 Tối đa (speed)</span>
-            <span class="t-sub">Biên dịch toàn bộ · Mở app cực nhanh</span>
+            <span class="t-main" data-i18n="btnArtSpd">🔥 Tối đa (speed)</span>
+            <span class="t-sub" data-i18n="btnArtSpdSub">Biên dịch toàn bộ · Mở app cực nhanh</span>
           </button>
         </div>
         <div id="artProgressBox" class="art-progress">
           <div class="row">
-            <strong id="artStatusTitle" style="font-size:12.5px;">Đang biên dịch ART…</strong>
+            <strong id="artStatusTitle" style="font-size:12.5px;">…</strong>
             <span id="artCounter" style="font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;">0 / 0</span>
           </div>
           <div class="bar-track"><div id="artBar" class="bar-fill ok"></div></div>
           <div class="row">
-            <span id="artPkgText" class="art-pkg">Đang chuẩn bị…</span>
-            <button id="btnArtStop" class="sm danger-btn" style="display:none;">⏹ Dừng</button>
+            <span id="artPkgText" class="art-pkg">…</span>
+            <button id="btnArtStop" class="sm danger-btn" style="display:none;" data-i18n="btnStop">⏹ Dừng</button>
           </div>
         </div>
       </div>
@@ -737,12 +636,12 @@
 
     <!-- RAM & I/O ADVANCED TUNING -->
     <div class="card">
-      <h2>Tinh chỉnh RAM &amp; I/O nâng cao</h2>
+      <h2 data-i18n="advCardTitle">Tinh chỉnh RAM &amp; I/O nâng cao</h2>
 
       <div class="setting-row">
         <div class="setting-info">
-          <span class="setting-name">Bật MGLRU (Multi-Gen LRU)</span>
-          <span class="setting-hint">Quản lý trang RAM thế hệ mới trên Kernel 6.1, giảm giật khi thu hồi bộ nhớ.</span>
+          <span class="setting-name" data-i18n="swMglruTitle">Bật MGLRU (Multi-Gen LRU)</span>
+          <span class="setting-hint" data-i18n="swMglruHint">Quản lý trang RAM thế hệ mới trên Kernel 6.1, giảm giật khi thu hồi bộ nhớ.</span>
         </div>
         <label class="switch">
           <input id="swMglru" type="checkbox" checked />
@@ -752,8 +651,8 @@
 
       <div class="setting-row">
         <div class="setting-info">
-          <span class="setting-name">Tắt Swap VMA Readahead</span>
-          <span class="setting-hint">Tránh giải nén thừa các trang lân cận khi đọc từ ZRAM, giảm độ trễ CPU.</span>
+          <span class="setting-name" data-i18n="swVmaTitle">Tắt Swap VMA Readahead</span>
+          <span class="setting-hint" data-i18n="swVmaHint">Tránh giải nén thừa các trang lân cận khi đọc từ ZRAM, giảm độ trễ CPU.</span>
         </div>
         <label class="switch">
           <input id="swVmaRa" type="checkbox" checked />
@@ -763,8 +662,8 @@
 
       <div class="setting-row">
         <div class="setting-info">
-          <span class="setting-name">Chống kill tiến trình nền (Phantom Procs)</span>
-          <span class="setting-hint">Tắt giới hạn 32 tiến trình con của Android (hữu ích cho Termux / Linux chroot).</span>
+          <span class="setting-name" data-i18n="swPhantomTitle">Chống kill tiến trình nền (Phantom Procs)</span>
+          <span class="setting-hint" data-i18n="swPhantomHint">Tắt giới hạn 32 tiến trình con của Android (hữu ích cho Termux / Linux chroot).</span>
         </div>
         <label class="switch">
           <input id="swPhantom" type="checkbox" />
@@ -774,11 +673,11 @@
 
       <div class="setting-row">
         <div class="setting-info">
-          <span class="setting-name">I/O Scheduler ổ cứng UFS</span>
-          <span class="setting-hint">Mặc định tự động: <code>vkyber</code> cho Cân bằng/Đa nhiệm, <code>none</code> cho Gaming.</span>
+          <span class="setting-name" data-i18n="schedTitle">I/O Scheduler ổ cứng UFS</span>
+          <span class="setting-hint" data-i18n-html="schedHint">Mặc định tự động: <code>vkyber</code> cho Cân bằng/Đa nhiệm, <code>none</code> cho Gaming.</span>
         </div>
         <select id="selSched">
-          <option value="auto">Tự động</option>
+          <option value="auto" data-i18n="autoWord">Tự động</option>
           <option value="vkyber">vkyber</option>
           <option value="kyber">kyber</option>
           <option value="mq-deadline">mq-deadline</option>
@@ -790,12 +689,12 @@
     <!-- OPTIONAL ZRAM CUSTOMIZER -->
     <div class="card">
       <details id="zramDetails">
-        <summary>Cấu hình ZRAM tùy chỉnh (Nâng cao)</summary>
+        <summary data-i18n="zramAdvTitle">Cấu hình ZRAM tùy chỉnh (Nâng cao)</summary>
         <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
           <div class="setting-row">
             <div class="setting-info">
-              <span class="setting-name">Ghi đè cấu hình ZRAM gốc</span>
-              <span class="setting-hint">Tắt = Giữ nguyên ZRAM gốc của OriginOS &amp; ZHP (khuyên dùng nếu bật Mở rộng RAM).</span>
+              <span class="setting-name" data-i18n="zramOverride">Ghi đè cấu hình ZRAM gốc</span>
+              <span class="setting-hint" data-i18n="zramOverrideHint">Tắt = Giữ nguyên ZRAM gốc của OriginOS &amp; ZHP (khuyên dùng nếu bật Mở rộng RAM).</span>
             </div>
             <label class="switch">
               <input id="swZramCustom" type="checkbox" />
@@ -805,7 +704,7 @@
 
           <div id="zramPanel" class="zram-panel">
             <div>
-              <div style="font-size:12.5px;font-weight:650;margin-bottom:6px;">Dung lượng ZRAM</div>
+              <div style="font-size:12.5px;font-weight:650;margin-bottom:6px;" data-i18n="zramSizeLbl">Dung lượng ZRAM</div>
               <div class="seg-group" id="zramSizeGroup">
                 <button class="seg-btn" data-zsize="4">4 GB</button>
                 <button class="seg-btn" data-zsize="6">6 GB</button>
@@ -817,16 +716,16 @@
             </div>
 
             <div>
-              <div style="font-size:12.5px;font-weight:650;margin-bottom:6px;">Thuật toán nén</div>
+              <div style="font-size:12.5px;font-weight:650;margin-bottom:6px;" data-i18n="zramAlgoLbl">Thuật toán nén</div>
               <div class="seg-group" id="zramAlgoGroup">
-                <button class="seg-btn" data-zalgo="lz4">lz4 (Nhanh nhất)</button>
-                <button class="seg-btn" data-zalgo="zstd">zstd (Nén sâu)</button>
+                <button class="seg-btn" data-zalgo="lz4" data-i18n="algoLz4">lz4 (Nhanh nhất)</button>
+                <button class="seg-btn" data-zalgo="zstd" data-i18n="algoZstd">zstd (Nén sâu)</button>
                 <button class="seg-btn" data-zalgo="lzo-rle">lzo-rle</button>
               </div>
             </div>
 
-            <button id="btnApplyZram" class="primary">Áp dụng cấu hình ZRAM ngay</button>
-            <div class="note">
+            <button id="btnApplyZram" class="primary" data-i18n="btnApplyZram">Áp dụng cấu hình ZRAM ngay</button>
+            <div class="note" data-i18n="zramSafeNote">
               Kiểm tra an toàn tự động: Nếu RAM trống hiện tại nhỏ hơn dữ liệu trong ZRAM + 1 GB, hệ thống sẽ không swapoff cưỡng bức mà lưu lại để áp dụng sạch khi khởi động lại máy.
             </div>
           </div>
@@ -837,7 +736,7 @@
     <!-- KERNEL INSPECTOR -->
     <div class="card">
       <details>
-        <summary>Chi tiết thông số Kernel đang hoạt động</summary>
+        <summary data-i18n="inspectorTitle">Chi tiết thông số Kernel đang hoạt động</summary>
         <div class="kv-grid">
           <div class="kv-item"><span class="kv-k">vm.swappiness / vfs</span><span class="kv-v" id="kvSwap">--</span></div>
           <div class="kv-item"><span class="kv-k">lru_gen / min_ttl_ms</span><span class="kv-v" id="kvMglru">--</span></div>
@@ -851,7 +750,7 @@
           <div class="kv-item"><span class="kv-k">schedstats / uclamp</span><span class="kv-v" id="kvSchedStats">--</span></div>
           <div class="kv-item"><span class="kv-k">GPU idle / bus_split</span><span class="kv-v" id="kvGpu">--</span></div>
           <div class="kv-item"><span class="kv-k">TCP slow / TFO / lowlat</span><span class="kv-v" id="kvTcp">--</span></div>
-          <div class="kv-item"><span class="kv-k">kswapd hiệu suất</span><span class="kv-v" id="kvKswapd">--</span></div>
+          <div class="kv-item"><span class="kv-k" data-i18n="kswapdEff">kswapd hiệu suất</span><span class="kv-v" id="kvKswapd">--</span></div>
           <div class="kv-item"><span class="kv-k">Direct Reclaim / Stall</span><span class="kv-v" id="kvDirect">--</span></div>
         </div>
       </details>
@@ -860,11 +759,11 @@
     <!-- RUNTIME LOG -->
     <div class="card">
       <details id="logDetails">
-        <summary>Nhật ký hoạt động (Runtime Log)</summary>
-        <div id="logBox" class="log-box">Đang tải nhật ký…</div>
+        <summary data-i18n="logTitle">Nhật ký hoạt động (Runtime Log)</summary>
+        <div id="logBox" class="log-box">…</div>
         <div style="display:flex;gap:8px;margin-top:8px;">
-          <button id="btnReloadLog" class="sm" style="flex:1;">Tải lại nhật ký</button>
-          <button id="btnClearLog" class="sm" style="flex:1;">Xóa nhật ký</button>
+          <button id="btnReloadLog" class="sm" style="flex:1;" data-i18n="btnReloadLog">Tải lại nhật ký</button>
+          <button id="btnClearLog" class="sm" style="flex:1;" data-i18n="btnClearLog">Xóa nhật ký</button>
         </div>
       </details>
     </div>
@@ -879,13 +778,355 @@
     let autoRefresh = true;
     let refreshTimer = null;
     let artPollTimer = null;
+    let lastMetrics = null;
+    let lastIsDemo = false;
 
-    const PROFILE_NAMES = {
-      balanced: "Cân bằng",
-      multitask: "Đa nhiệm",
-      gaming: "Gaming",
-      stock: "Mặc định gốc"
+    const I18N = {
+      vi: {
+        refresh: "Làm mới",
+        autoOn: "Tự cập nhật 5s: Bật",
+        autoOff: "Tự cập nhật 5s: Tắt",
+        liveTitle: "Giám sát tài nguyên trực tiếp",
+        updatedAt: "Cập nhật",
+        ramTitle: "RAM Vật lý",
+        avail: "Khả dụng",
+        zramTitle: "ZRAM / Swap nén",
+        algo: "Thuật toán",
+        ratio: "Tỉ lệ nén",
+        zramRam: "RAM chiếm",
+        storageTitle: "Bộ nhớ lưu trữ (/data · F2FS)",
+        free: "Còn trống",
+        smoothLive: "Độ mượt hệ thống (CPU · GPU · Mạng · UI)",
+        animLbl: "Hoạt ảnh",
+        profileCardTitle: "Chế độ tối ưu toàn diện",
+        recommended: "Khuyên dùng",
+        pBalanced: "⚖️ Cân bằng",
+        pBalancedDesc: "MGLRU + WALT Touch Boost 15ms + GPU 120ms + UFS 256KB + giảm trễ TCP. Mượt & mát máy.",
+        pMultitask: "🧩 Đa nhiệm tối đa",
+        pMultitaskDesc: "Giữ tối đa app nền (64 cached), swappiness 130, WALT mượt khi chuyển qua lại nhiều app.",
+        pGaming: "🎮 Gaming & Phản hồi",
+        pGamingDesc: "Ưu tiên RAM vật lý (swappiness 40), Touch Boost 3 cụm CPU, GPU 200ms + bus đồng bộ, UFS none.",
+        pStock: "↩️ Mặc định gốc",
+        pStockDesc: "Khôi phục toàn bộ RAM, UFS, F2FS, CPU WALT, GPU, TCP và hoạt ảnh về nguyên bản máy.",
+        cleanCardTitle: "Dọn dẹp & tối ưu 1 chạm (An toàn 100%)",
+        btnQuickAll: "⚡ Tối ưu nhanh toàn diện (RAM + Cache + TRIM/F2FS)",
+        btnBoost: "🧹 Giải phóng & nén RAM",
+        btnBoostSub: "Drop Caches · Compact RAM · ZRAM Recompress",
+        btnClean: "🗑️ Dọn cache & log rác",
+        btnCleanSub: "Trim cache app · Xóa tombstones/ANR/dropbox",
+        btnTrim: "💾 FSTRIM & F2FS GC",
+        btnTrimSub: "TRIM /data + gom phân mảnh 6 giây an toàn",
+        btnArtClean: "⚙️ Dọn rác ART",
+        btnArtCleanSub: "pm art cleanup · Gỡ tệp biên dịch mồ côi",
+        safeNote: "An toàn tuyệt đối: Không bao giờ xóa ảnh, video, tài liệu, tin nhắn, đăng nhập, <code>code_cache</code> hay <code>Android/obb</code>.",
+        smoothCardTitle: "🚀 Tăng độ mượt hệ thống (CPU · GPU · ART · Mạng)",
+        swCpuTitle: "CPU WALT Touch Boost & uclamp",
+        swCpuHint: "Giữ xung mượt giữa khung hình 120Hz (<code>down_rate_limit</code>), boost cụm nhân lớn A720 khi chạm, tắt <code>sched_schedstats</code> &amp; ưu tiên <code>top-app</code>.",
+        swGpuTitle: "Tối ưu GPU Adreno (KGSL)",
+        swGpuHint: "Nâng <code>idle_timer</code> tránh GPU ngủ sớm giữa nhịp cuộn 120Hz; đồng bộ bus RAM (<code>bus_split=0</code>) khi Gaming.",
+        swNetTitle: "Giảm độ trễ mạng TCP",
+        swNetHint: "Tắt <code>tcp_slow_start_after_idle</code>, bật Fast Open (3), giảm bufferbloat (<code>notsent_lowat</code> &amp; <code>fq_codel</code>).",
+        animCardTitle: "Tốc độ hoạt ảnh giao diện (Animation Scale)",
+        animCardHint: "<code>0.85x</code> hoặc <code>0.75x</code> giúp chuyển cảnh nhanh gọn mà vẫn giữ độ uyển chuyển mượt mà.",
+        stockWord: "Gốc",
+        artCardTitle: "Biên dịch ứng dụng ART (Mở app nhanh 20–40%)",
+        artCardHint: "Biên dịch mã máy ARM64 cho ứng dụng người dùng để hết khựng JIT lúc cuộn. Chạy nền kèm thanh tiến độ trực tiếp.",
+        btnArtProf: "⚡ Nhanh (speed-profile)",
+        btnArtProfSub: "Khuyên dùng · Nhẹ bộ nhớ · ~1–3 phút",
+        btnArtSpd: "🔥 Tối đa (speed)",
+        btnArtSpdSub: "Biên dịch toàn bộ · Mở app cực nhanh",
+        btnStop: "⏹ Dừng",
+        advCardTitle: "Tinh chỉnh RAM & I/O nâng cao",
+        swMglruTitle: "Bật MGLRU (Multi-Gen LRU)",
+        swMglruHint: "Quản lý trang RAM thế hệ mới trên Kernel 6.1, giảm giật khi thu hồi bộ nhớ.",
+        swVmaTitle: "Tắt Swap VMA Readahead",
+        swVmaHint: "Tránh giải nén thừa các trang lân cận khi đọc từ ZRAM, giảm độ trễ CPU.",
+        swPhantomTitle: "Chống kill tiến trình nền (Phantom Procs)",
+        swPhantomHint: "Tắt giới hạn 32 tiến trình con của Android (hữu ích cho Termux / Linux chroot).",
+        schedTitle: "I/O Scheduler ổ cứng UFS",
+        schedHint: "Mặc định tự động: <code>vkyber</code> cho Cân bằng/Đa nhiệm, <code>none</code> cho Gaming.",
+        autoWord: "Tự động",
+        zramAdvTitle: "Cấu hình ZRAM tùy chỉnh (Nâng cao)",
+        zramOverride: "Ghi đè cấu hình ZRAM gốc",
+        zramOverrideHint: "Tắt = Giữ nguyên ZRAM gốc của OriginOS & ZHP (khuyên dùng nếu bật Mở rộng RAM).",
+        zramSizeLbl: "Dung lượng ZRAM",
+        zramAlgoLbl: "Thuật toán nén",
+        algoLz4: "lz4 (Nhanh nhất)",
+        algoZstd: "zstd (Nén sâu)",
+        btnApplyZram: "Áp dụng cấu hình ZRAM ngay",
+        zramSafeNote: "Kiểm tra an toàn tự động: Nếu RAM trống hiện tại nhỏ hơn dữ liệu trong ZRAM + 1 GB, hệ thống sẽ không swapoff cưỡng bức mà lưu lại để áp dụng sạch khi khởi động lại máy.",
+        inspectorTitle: "Chi tiết thông số Kernel đang hoạt động",
+        kswapdEff: "kswapd hiệu suất",
+        logTitle: "Nhật ký hoạt động (Runtime Log)",
+        btnReloadLog: "Tải lại nhật ký",
+        btnClearLog: "Xóa nhật ký",
+        profNames: { balanced: "Cân bằng", multitask: "Đa nhiệm", gaming: "Gaming", stock: "Mặc định gốc" },
+        profPrefix: "Chế độ",
+        demoBadge: "Xem thử (ngoài KSU)",
+        onWord: "Bật", offWord: "Tắt", noneWord: "không",
+        optWord: "Tối ưu",
+        clustersWord: "cụm",
+        slowOff: "Tắt (Nhanh)", slowOn: "Bật (Gốc)",
+        artRunning: "⏳ Đang biên dịch ART",
+        artDone: "✅ Hoàn tất biên dịch ART",
+        artStopped: "⏹ Đã dừng biên dịch ART",
+        artScan: "Đang quét…",
+        busyApply: "Đang áp dụng chế độ",
+        busyQuick: "Đang chạy tối ưu toàn diện (Kernel + RAM + Cache + FSTRIM & F2FS GC)…",
+        busyBoost: "Đang giải phóng cache sạch, nén RAM & ZRAM Recompress…",
+        busyClean: "Đang dọn cache ứng dụng & log crash hệ thống an toàn…",
+        busyTrim: "Đang chạy FSTRIM và gom phân mảnh F2FS (khoảng 7 giây)…",
+        busyArtClean: "Đang dọn các tệp biên dịch ART thừa…",
+        busyZram: "Đang kiểm tra RAM an toàn và cấu hình lại ZRAM…",
+        noKsu: "WebUI chỉ chạy lệnh root khi mở trong KernelSU / APatch / WebUI-X.",
+        refreshed: "Đã cập nhật thông số trực tiếp.",
+        logEmpty: "(Chưa có nhật ký)",
+        logNoKsu: "(Chỉ đọc được nhật ký khi mở trong KernelSU / APatch Manager)",
+        logCleared: "Đã xóa nhật ký.",
+        quickDone: "Hoàn tất tối ưu nhanh toàn diện!",
+        localeFmt: "vi-VN"
+      },
+      en: {
+        refresh: "Refresh",
+        autoOn: "Auto 5s: ON",
+        autoOff: "Auto 5s: OFF",
+        liveTitle: "Live Resource Monitor",
+        updatedAt: "Updated",
+        ramTitle: "Physical RAM",
+        avail: "Available",
+        zramTitle: "ZRAM / Compressed Swap",
+        algo: "Algorithm",
+        ratio: "Ratio",
+        zramRam: "RAM Used",
+        storageTitle: "Storage (/data · F2FS)",
+        free: "Free",
+        smoothLive: "System Smoothness (CPU · GPU · Net · UI)",
+        animLbl: "Animation",
+        profileCardTitle: "Optimization Profiles",
+        recommended: "Recommended",
+        pBalanced: "⚖️ Balanced",
+        pBalancedDesc: "MGLRU + WALT Touch Boost 15ms + GPU 120ms + UFS 256KB + TCP low-latency. Smooth & cool.",
+        pMultitask: "🧩 Multitask Max",
+        pMultitaskDesc: "Keep max background apps (64 cached), swappiness 130, silky WALT app switching.",
+        pGaming: "🎮 Gaming & Fast",
+        pGamingDesc: "Favor physical RAM (swappiness 40), 3-cluster Touch Boost, GPU 200ms + bus sync, UFS none.",
+        pStock: "↩️ Stock Defaults",
+        pStockDesc: "Restore all RAM, UFS, F2FS, CPU WALT, GPU, TCP & animation settings to factory snapshot.",
+        cleanCardTitle: "1-Tap Maintenance (100% Safe)",
+        btnQuickAll: "⚡ Quick All-in-One Optimize (RAM + Cache + TRIM/F2FS)",
+        btnBoost: "🧹 Boost & Compact RAM",
+        btnBoostSub: "Drop Caches · Compact RAM · ZRAM Recompress",
+        btnClean: "🗑️ Clean Cache & Logs",
+        btnCleanSub: "Trim app caches · Delete tombstones/ANR/dropbox",
+        btnTrim: "💾 FSTRIM & F2FS GC",
+        btnTrimSub: "TRIM /data + safe 6s F2FS GC burst",
+        btnArtClean: "⚙️ ART Cleanup",
+        btnArtCleanSub: "pm art cleanup · Remove orphaned ODEX files",
+        safeNote: "100% Safe: Never touches photos, videos, documents, logins, chats, <code>code_cache</code>, or <code>Android/obb</code>.",
+        smoothCardTitle: "🚀 System Smoothness Suite (CPU · GPU · ART · Net)",
+        swCpuTitle: "CPU WALT Touch Boost & uclamp",
+        swCpuHint: "Prevent 120Hz frame drops (<code>down_rate_limit</code>), boost big A720 cluster on touch, disable <code>sched_schedstats</code> &amp; prioritize <code>top-app</code>.",
+        swGpuTitle: "Adreno GPU (KGSL) Tuning",
+        swGpuHint: "Raise <code>idle_timer</code> so GPU stays warm across 120Hz scrolls; sync memory bus (<code>bus_split=0</code>) in Gaming.",
+        swNetTitle: "TCP Low-Latency Network",
+        swNetHint: "Disable <code>tcp_slow_start_after_idle</code>, enable Fast Open (3), cut bufferbloat (<code>notsent_lowat</code> &amp; <code>fq_codel</code>).",
+        animCardTitle: "UI Animation Scale",
+        animCardHint: "<code>0.85x</code> or <code>0.75x</code> makes transitions crisp while keeping fluid motion.",
+        stockWord: "Stock",
+        artCardTitle: "ART App Compiler (20–40% Faster App Launch)",
+        artCardHint: "Pre-compile user apps to native ARM64 machine code to eliminate JIT scroll jank. Runs in background with live progress.",
+        btnArtProf: "⚡ Fast (speed-profile)",
+        btnArtProfSub: "Recommended · Compact · ~1–3 min",
+        btnArtSpd: "🔥 Full (speed)",
+        btnArtSpdSub: "Compile 100% code · Maximum launch speed",
+        btnStop: "⏹ Stop",
+        advCardTitle: "Advanced RAM & I/O Tuning",
+        swMglruTitle: "Enable MGLRU (Multi-Gen LRU)",
+        swMglruHint: "Modern Linux 6.1 page reclamation, cuts direct reclaim stutter.",
+        swVmaTitle: "Disable Swap VMA Readahead",
+        swVmaHint: "Avoid unnecessary ZRAM decompression overhead on adjacent pages.",
+        swPhantomTitle: "Disable Phantom Process Killer",
+        swPhantomHint: "Lift Android's 32 child-process cap (essential for Termux / Linux chroot).",
+        schedTitle: "UFS Storage I/O Scheduler",
+        schedHint: "Auto default: <code>vkyber</code> for Balanced/Multitask, <code>none</code> for Gaming.",
+        autoWord: "Auto",
+        zramAdvTitle: "Custom ZRAM Configuration (Advanced)",
+        zramOverride: "Override Stock ZRAM Config",
+        zramOverrideHint: "OFF = Keep stock OriginOS ZRAM & ZHP untouched (recommended with Memory Fusion).",
+        zramSizeLbl: "ZRAM Size",
+        zramAlgoLbl: "Compression Algorithm",
+        algoLz4: "lz4 (Fastest)",
+        algoZstd: "zstd (Best Ratio)",
+        btnApplyZram: "Apply ZRAM Config Now",
+        zramSafeNote: "Built-in safety check: If free RAM is lower than ZRAM used + 1 GB, live swapoff is skipped and settings apply cleanly on next reboot.",
+        inspectorTitle: "Live Kernel Parameters Inspector",
+        kswapdEff: "kswapd efficiency",
+        logTitle: "Runtime Log",
+        btnReloadLog: "Reload Log",
+        btnClearLog: "Clear Log",
+        profNames: { balanced: "Balanced", multitask: "Multitask", gaming: "Gaming", stock: "Stock" },
+        profPrefix: "Profile",
+        demoBadge: "Preview (No KSU)",
+        onWord: "ON", offWord: "OFF", noneWord: "none",
+        optWord: "Tuned",
+        clustersWord: "clusters",
+        slowOff: "OFF (Fast)", slowOn: "ON (Stock)",
+        artRunning: "⏳ Compiling ART",
+        artDone: "✅ ART Compile Done",
+        artStopped: "⏹ ART Compile Stopped",
+        artScan: "Scanning…",
+        busyApply: "Applying profile",
+        busyQuick: "Running all-in-one optimization (Kernel + RAM + Cache + TRIM/GC)…",
+        busyBoost: "Dropping clean caches, compacting RAM & ZRAM recompress…",
+        busyClean: "Cleaning app caches & crash logs safely…",
+        busyTrim: "Running FSTRIM & 6s F2FS GC burst…",
+        busyArtClean: "Cleaning orphaned ART files…",
+        busyZram: "Checking RAM safety margin & reconfiguring ZRAM…",
+        noKsu: "Root commands require opening WebUI inside KernelSU / APatch / WebUI-X.",
+        refreshed: "Live telemetry updated.",
+        logEmpty: "(No log entries yet)",
+        logNoKsu: "(Log is only readable inside KernelSU / APatch Manager)",
+        logCleared: "Log cleared.",
+        quickDone: "All-in-one optimization complete!",
+        localeFmt: "en-US"
+      },
+      zh: {
+        refresh: "刷新",
+        autoOn: "5秒自动刷新：开",
+        autoOff: "5秒自动刷新：关",
+        liveTitle: "实时资源监控",
+        updatedAt: "更新",
+        ramTitle: "物理内存 (RAM)",
+        avail: "可用",
+        zramTitle: "ZRAM / 压缩交换",
+        algo: "算法",
+        ratio: "压缩率",
+        zramRam: "占用内存",
+        storageTitle: "存储空间 (/data · F2FS)",
+        free: "剩余",
+        smoothLive: "系统流畅度 (CPU · GPU · 网络 · 动画)",
+        animLbl: "动画速度",
+        profileCardTitle: "综合优化模式",
+        recommended: "推荐",
+        pBalanced: "⚖️ 均衡模式",
+        pBalancedDesc: "MGLRU + WALT 触控加速 15ms + GPU 120ms + UFS 256KB + 低延迟 TCP，流畅且温控佳。",
+        pMultitask: "🧩 极限多任务",
+        pMultitaskDesc: "保留更多后台应用（64 缓存），swappiness 130，频繁切换应用不杀后台。",
+        pGaming: "🎮 游戏与极速响应",
+        pGamingDesc: "优先物理内存（swappiness 40），三丛集触控加速，GPU 200ms + 总线同步，UFS none。",
+        pStock: "↩️ 恢复系统默认",
+        pStockDesc: "依据首次备份还原所有 RAM、UFS、F2FS、CPU WALT、GPU、TCP 与动画设置。",
+        cleanCardTitle: "一键安全清理与维护（100% 安全）",
+        btnQuickAll: "⚡ 一键全面优化（内存 + 缓存 + TRIM/F2FS）",
+        btnBoost: "🧹 释放并压缩内存",
+        btnBoostSub: "释放缓存 · 整理内存碎片 · ZRAM 重压缩",
+        btnClean: "🗑️ 清理缓存与崩溃日志",
+        btnCleanSub: "安全裁剪应用缓存 · 清理 tombstones/ANR/dropbox",
+        btnTrim: "💾 FSTRIM 与 F2FS GC",
+        btnTrimSub: "TRIM /data + 6 秒安全垃圾回收",
+        btnArtClean: "⚙️ 清理 ART 残留",
+        btnArtCleanSub: "pm art cleanup · 清理孤立编译文件",
+        safeNote: "绝对安全：绝不删除照片、视频、文档、聊天记录、登录数据、<code>code_cache</code> 或 <code>Android/obb</code>。",
+        smoothCardTitle: "🚀 系统流畅度增强（CPU · GPU · ART · 网络）",
+        swCpuTitle: "CPU WALT 触控加速与 uclamp",
+        swCpuHint: "保持 120Hz 滑动稳频（<code>down_rate_limit</code>），触控拉升大核 A720，关闭 <code>sched_schedstats</code> 并提升 <code>top-app</code> 优先级。",
+        swGpuTitle: "Adreno GPU (KGSL) 调优",
+        swGpuHint: "提高 <code>idle_timer</code> 避免 120Hz 滑动间 GPU 过早休眠；游戏模式同步内存总线（<code>bus_split=0</code>）。",
+        swNetTitle: "TCP 网络低延迟优化",
+        swNetHint: "关闭 <code>tcp_slow_start_after_idle</code>，开启 Fast Open (3)，降低缓冲膨胀（<code>notsent_lowat</code> 与 <code>fq_codel</code>）。",
+        animCardTitle: "界面动画缩放 (Animation Scale)",
+        animCardHint: "<code>0.85x</code> 或 <code>0.75x</code> 让切屏更跟手，同时保留细腻过渡动效。",
+        stockWord: "默认",
+        artCardTitle: "ART 应用编译（启动提速 20–40%）",
+        artCardHint: "提前将用户应用编译为原生 ARM64 机器码，消除滑动时的 JIT 卡顿。后台运行并实时显示进度。",
+        btnArtProf: "⚡ 快速 (speed-profile)",
+        btnArtProfSub: "推荐 · 省空间 · 约 1–3 分钟",
+        btnArtSpd: "🔥 深度 (speed)",
+        btnArtSpdSub: "100% 全量编译 · 极致启动速度",
+        btnStop: "⏹ 停止",
+        advCardTitle: "高级内存与 I/O 调优",
+        swMglruTitle: "启用 MGLRU（多代 LRU）",
+        swMglruHint: "Linux 6.1 新一代内存页回收机制，显著减少直接回收卡顿。",
+        swVmaTitle: "关闭 Swap VMA 预读",
+        swVmaHint: "避免读取 ZRAM 时多余解压相邻页面，降低 CPU 延迟。",
+        swPhantomTitle: "关闭虚幻进程限制 (Phantom Procs)",
+        swPhantomHint: "解除 Android 32 个后台子进程限制（适用于 Termux / Linux chroot）。",
+        schedTitle: "UFS 闪存 I/O 调度器",
+        schedHint: "自动默认：均衡/多任务用 <code>vkyber</code>，游戏模式切换 <code>none</code>。",
+        autoWord: "自动",
+        zramAdvTitle: "自定义 ZRAM 配置（高级）",
+        zramOverride: "覆盖系统默认 ZRAM",
+        zramOverrideHint: "关闭 = 保留 OriginOS 原厂 ZRAM 与 ZHP（开启内存融合时建议保持关闭）。",
+        zramSizeLbl: "ZRAM 容量",
+        zramAlgoLbl: "压缩算法",
+        algoLz4: "lz4（最快）",
+        algoZstd: "zstd（高压缩率）",
+        btnApplyZram: "立即应用 ZRAM 配置",
+        zramSafeNote: "自动安全检查：若当前可用内存小于 ZRAM 已用 + 1 GB，将跳过热重置并在下次重启后生效。",
+        inspectorTitle: "当前内核实时参数详情",
+        kswapdEff: "kswapd 回收效率",
+        logTitle: "运行日志 (Runtime Log)",
+        btnReloadLog: "刷新日志",
+        btnClearLog: "清空日志",
+        profNames: { balanced: "均衡", multitask: "多任务", gaming: "游戏", stock: "系统默认" },
+        profPrefix: "模式",
+        demoBadge: "预览模式（非 KSU）",
+        onWord: "开", offWord: "关", noneWord: "无",
+        optWord: "已优化",
+        clustersWord: "丛集",
+        slowOff: "关（极速）", slowOn: "开（默认）",
+        artRunning: "⏳ 正在编译 ART",
+        artDone: "✅ ART 编译完成",
+        artStopped: "⏹ 已停止 ART 编译",
+        artScan: "正在扫描…",
+        busyApply: "正在应用模式",
+        busyQuick: "正在执行一键全面优化（内核 + 内存 + 缓存 + TRIM/GC）…",
+        busyBoost: "正在释放缓存、整理内存并重压缩 ZRAM…",
+        busyClean: "正在安全清理应用缓存与崩溃日志…",
+        busyTrim: "正在执行 FSTRIM 与 6 秒 F2FS 垃圾回收…",
+        busyArtClean: "正在清理残留 ART 编译文件…",
+        busyZram: "正在检查安全内存并重新配置 ZRAM…",
+        noKsu: "需在 KernelSU / APatch / WebUI-X 中打开才能执行 root 命令。",
+        refreshed: "实时状态已刷新。",
+        logEmpty: "（暂无运行日志）",
+        logNoKsu: "（仅在 KernelSU / APatch Manager 中可读取日志）",
+        logCleared: "日志已清空。",
+        quickDone: "一键全面优化已完成！",
+        localeFmt: "zh-CN"
+      }
     };
+
+    function detectInitialLang() {
+      const saved = localStorage.getItem("ramopt_lang");
+      if (saved && I18N[saved]) return saved;
+      const nav = (navigator.language || "en").toLowerCase();
+      if (nav.startsWith("vi")) return "vi";
+      if (nav.startsWith("zh")) return "zh";
+      return "en";
+    }
+
+    let curLang = detectInitialLang();
+    let userPickedLang = !!localStorage.getItem("ramopt_lang");
+
+    function L() { return I18N[curLang] || I18N.en; }
+
+    function applyI18n() {
+      const d = L();
+      document.documentElement.lang = curLang === "zh" ? "zh-CN" : curLang;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.dataset.i18n;
+        if (d[k] !== undefined) el.textContent = d[k];
+      });
+      document.querySelectorAll("[data-i18n-html]").forEach(el => {
+        const k = el.dataset.i18nHtml;
+        if (d[k] !== undefined) el.innerHTML = d[k];
+      });
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.lang === curLang);
+      });
+      document.getElementById("btnAutoRefresh").textContent = autoRefresh ? d.autoOn : d.autoOff;
+      if (lastMetrics) updateUI(lastMetrics, lastIsDemo);
+    }
 
     const SOC_FRIENDLY = {
       CLIFFS: "Snapdragon 8s Gen 3",
@@ -910,9 +1151,10 @@
 
     function setBusy(state, label) {
       busy = state;
-      const btns = document.querySelectorAll("button, input[type='checkbox'], select");
-      btns.forEach(el => {
-        if (el.id !== "btnAutoRefresh" && el.id !== "btnArtStop") el.disabled = state;
+      document.querySelectorAll("button, input[type='checkbox'], select").forEach(el => {
+        if (el.id !== "btnAutoRefresh" && el.id !== "btnArtStop" && !el.classList.contains("lang-btn")) {
+          el.disabled = state;
+        }
       });
       if (state && label) showResult("⏳ " + label, "ok");
     }
@@ -937,9 +1179,7 @@
       });
     }
 
-    function runEngine(args) {
-      return execShell(`sh "${ENGINE}" ${args}`);
-    }
+    function runEngine(args) { return execShell(`sh "${ENGINE}" ${args}`); }
 
     function parseKV(text) {
       const map = {};
@@ -951,21 +1191,16 @@
     }
 
     function fmtGBFromKB(kb) {
-      const n = Number(kb) || 0;
-      const gb = n / 1048576;
+      const gb = (Number(kb) || 0) / 1048576;
       return gb >= 10 ? gb.toFixed(1) + " GB" : gb.toFixed(2) + " GB";
     }
-
     function fmtMBOrGBFromKB(kb) {
       const n = Number(kb) || 0;
-      if (n >= 1048576) return (n / 1048576).toFixed(2) + " GB";
-      return Math.round(n / 1024) + " MB";
+      return n >= 1048576 ? (n / 1048576).toFixed(2) + " GB" : Math.round(n / 1024) + " MB";
     }
-
     function fmtBytes(bytes) {
       const n = Number(bytes) || 0;
-      if (n >= 1073741824) return (n / 1073741824).toFixed(2) + " GB";
-      return Math.round(n / 1048576) + " MB";
+      return n >= 1073741824 ? (n / 1073741824).toFixed(2) + " GB" : Math.round(n / 1048576) + " MB";
     }
 
     function setBar(elId, pct, defaultClass) {
@@ -979,6 +1214,7 @@
     }
 
     function updateArtUI(m) {
+      const d = L();
       const st = m.ART_STATE || "idle";
       const box = document.getElementById("artProgressBox");
       const stopBtn = document.getElementById("btnArtStop");
@@ -992,29 +1228,45 @@
       const cur = Number(m.ART_CUR) || 0;
       const tot = Number(m.ART_TOTAL) || 0;
       const pct = tot > 0 ? Math.round((cur * 100) / tot) : (st === "running" ? 8 : 100);
-      document.getElementById("artCounter").textContent = tot > 0 ? `${cur} / ${tot} (${pct}%)` : "Đang quét…";
+      document.getElementById("artCounter").textContent = tot > 0 ? `${cur} / ${tot} (${pct}%)` : d.artScan;
       document.getElementById("artBar").style.width = pct + "%";
       document.getElementById("artPkgText").textContent = m.ART_PKG || "";
 
       if (st === "running") {
-        document.getElementById("artStatusTitle").textContent = `⏳ Đang biên dịch ART (${m.ART_MODE || "speed-profile"})…`;
+        document.getElementById("artStatusTitle").textContent = `${d.artRunning} (${m.ART_MODE || "speed-profile"})…`;
         stopBtn.style.display = "";
         if (!artPollTimer) {
           artPollTimer = setInterval(() => { if (!busy) refreshStatus(true); }, 1800);
         }
       } else if (st === "done") {
-        document.getElementById("artStatusTitle").textContent = `✅ Hoàn tất biên dịch ART (${m.ART_MODE || ""})`;
+        document.getElementById("artStatusTitle").textContent = `${d.artDone} (${m.ART_MODE || ""})`;
         stopBtn.style.display = "none";
         if (artPollTimer) { clearInterval(artPollTimer); artPollTimer = null; }
       } else {
-        document.getElementById("artStatusTitle").textContent = "⏹ Đã dừng biên dịch ART";
+        document.getElementById("artStatusTitle").textContent = d.artStopped;
         stopBtn.style.display = "none";
         if (artPollTimer) { clearInterval(artPollTimer); artPollTimer = null; }
       }
     }
 
     function updateUI(m, isDemo) {
-      // Header
+      lastMetrics = m;
+      lastIsDemo = isDemo;
+      const d = L();
+
+      // Auto-sync system/saved language once on initial load if user hasn't picked explicitly
+      if (!userPickedLang && !isDemo) {
+        const cfgL = m.CFG_LANG_UI;
+        const sysL = m.SYS_LANG;
+        const chosen = (cfgL && I18N[cfgL]) ? cfgL : ((sysL && I18N[sysL]) ? sysL : curLang);
+        if (chosen !== curLang) {
+          curLang = chosen;
+          userPickedLang = true;
+          applyI18n();
+          return;
+        }
+      }
+
       const socRaw = m.SOC_NAME || "";
       const socLabel = SOC_FRIENDLY[socRaw] ? `${SOC_FRIENDLY[socRaw]} (${socRaw})` : (socRaw || "Android");
       const model = [m.DEVICE_BRAND, m.DEVICE_MODEL].filter(Boolean).join(" ").trim();
@@ -1026,10 +1278,10 @@
       const prof = m.CFG_PROFILE || "balanced";
       const badge = document.getElementById("profileBadge");
       if (isDemo) {
-        badge.textContent = "Xem thử (ngoài KSU)";
+        badge.textContent = d.demoBadge;
         badge.className = "pill warn";
       } else {
-        badge.textContent = "Chế độ: " + (PROFILE_NAMES[prof] || prof);
+        badge.textContent = `${d.profPrefix}: ${d.profNames[prof] || prof}`;
         badge.className = "pill " + (prof === "stock" ? "warn" : prof === "gaming" ? "purple" : "ok");
       }
 
@@ -1037,18 +1289,17 @@
       const mglruOn = mglruEn !== "0x0000" && mglruEn !== "0" && mglruEn !== "N/A";
       const mglruPill = document.getElementById("mglruPill");
       mglruPill.textContent = m.MGLRU_AVAIL === "1"
-        ? (mglruOn ? `MGLRU: Bật (${mglruEn})` : "MGLRU: Tắt")
+        ? (mglruOn ? `MGLRU: ${d.onWord} (${mglruEn})` : `MGLRU: ${d.offWord}`)
         : "MGLRU: N/A";
       mglruPill.className = "pill " + (mglruOn ? "ok" : "warn");
 
       const smoothOn = prof !== "stock" && (m.CFG_CPU_OPT !== "0" || m.CFG_GPU_OPT !== "0");
       const smoothPill = document.getElementById("smoothPill");
-      smoothPill.textContent = smoothOn ? "WALT/GPU: Tối ưu" : "WALT/GPU: Gốc";
+      smoothPill.textContent = smoothOn ? `WALT/GPU: ${d.optWord}` : `WALT/GPU: ${d.stockWord}`;
       smoothPill.className = "pill " + (smoothOn ? "purple" : "warn");
 
       document.getElementById("lastApplyText").textContent = m.LAST_APPLY_TIME
-        ? `Cập nhật: ${m.LAST_APPLY_TIME.slice(11, 16)}`
-        : "";
+        ? `${d.updatedAt}: ${m.LAST_APPLY_TIME.slice(11, 16)}` : "";
 
       // RAM
       const memTot = Number(m.MEM_TOTAL_KB) || 1;
@@ -1073,7 +1324,7 @@
       const swUsed = Number(m.SWAP_USED_KB) || 0;
       const swPct = swTot > 0 ? (swUsed * 100) / swTot : 0;
       document.getElementById("zramUsedText").textContent = fmtGBFromKB(swUsed);
-      document.getElementById("zramTotalText").textContent = swTot > 0 ? fmtGBFromKB(swTot) : "Tắt";
+      document.getElementById("zramTotalText").textContent = swTot > 0 ? fmtGBFromKB(swTot) : d.offWord;
       document.getElementById("zramPctText").textContent = Math.round(swPct) + "%";
       setBar("zramBar", swPct, "purple");
       document.getElementById("zramAlgoText").textContent = m.ZRAM_ALGO || "--";
@@ -1081,7 +1332,7 @@
       const compB = Number(m.ZRAM_COMPR_BYTES) || 0;
       document.getElementById("zramRatioText").textContent = compB > 0 ? (origB / compB).toFixed(2) + "x" : "--";
       document.getElementById("zramMemText").textContent = fmtBytes(m.ZRAM_MEM_USED_BYTES);
-      document.getElementById("zramRecompText").textContent = m.ZRAM_RECOMP_ALGO || "không";
+      document.getElementById("zramRecompText").textContent = m.ZRAM_RECOMP_ALGO || d.noneWord;
 
       // Storage / F2FS / UFS
       const dTot = Number(m.DATA_TOTAL_KB) || 1;
@@ -1094,36 +1345,31 @@
       setBar("dataBar", dPct, "ok");
       document.getElementById("dataAvailText").textContent = fmtGBFromKB(dAvail);
       document.getElementById("f2fsDirtyText").textContent = m.F2FS_DIRTY_SEGS
-        ? Number(m.F2FS_DIRTY_SEGS).toLocaleString("vi-VN") : "--";
+        ? Number(m.F2FS_DIRTY_SEGS).toLocaleString(d.localeFmt) : "--";
       document.getElementById("f2fsFreeText").textContent = m.F2FS_FREE_SEGS
-        ? Number(m.F2FS_FREE_SEGS).toLocaleString("vi-VN") : "--";
+        ? Number(m.F2FS_FREE_SEGS).toLocaleString(d.localeFmt) : "--";
       document.getElementById("ufsSchedText").textContent = m.UFS_SCHED || "--";
       document.getElementById("ufsRaText").textContent = m.UFS_RA_KB ? (m.UFS_RA_KB + " KB") : "--";
       if (m.UFS_WB_ON !== undefined && m.UFS_WB_ON !== "") {
         document.getElementById("wbChip").style.display = "";
         document.getElementById("ufsWbText").textContent = m.UFS_WB_ON === "1"
-          ? `Bật (${m.UFS_WB_AVAIL_HEX || "OK"})` : "Tắt";
+          ? `${d.onWord} (${m.UFS_WB_AVAIL_HEX || "OK"})` : d.offWord;
       }
 
-      // Smoothness telemetry strip
+      // Smoothness strip
       document.getElementById("animLiveText").textContent = (m.ANIM_DUR || "1.0") + "x";
       document.getElementById("cpuGovText").textContent = m.CPU_GOV || "--";
       const d3 = Number(m.CPU_P3_DOWN_US || 0);
       document.getElementById("cpuDownText").textContent = d3 > 0 ? Math.round(d3 / 1000) + " ms" : "0 ms";
       const ibToks = (m.CPU_INPUT_BOOST || "").split(/\s+/).filter(x => Number(x) > 0);
       document.getElementById("cpuIbText").textContent = ibToks.length
-        ? `${ibToks.length} cụm (${m.CPU_INPUT_MS || 0}ms)` : "Tắt";
-      document.getElementById("gpuIdleText").textContent = m.GPU_IDLE_TIMER
-        ? `${m.GPU_IDLE_TIMER} ms` : "--";
-      document.getElementById("netSlowText").textContent = m.NET_SLOW_START === "0" ? "Tắt (Nhanh)" : "Bật (Gốc)";
+        ? `${ibToks.length} ${d.clustersWord} (${m.CPU_INPUT_MS || 0}ms)` : d.offWord;
+      document.getElementById("gpuIdleText").textContent = m.GPU_IDLE_TIMER ? `${m.GPU_IDLE_TIMER} ms` : "--";
+      document.getElementById("netSlowText").textContent = m.NET_SLOW_START === "0" ? d.slowOff : d.slowOn;
       document.getElementById("netQdiscText").textContent = m.NET_QDISC || "--";
 
-      // Profile buttons
-      document.querySelectorAll(".prof-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.profile === prof);
-      });
-
-      // Toggles & selects
+      // Active states
+      document.querySelectorAll(".prof-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.profile === prof));
       document.getElementById("swCpuOpt").checked = m.CFG_CPU_OPT !== "0";
       document.getElementById("swGpuOpt").checked = m.CFG_GPU_OPT !== "0";
       document.getElementById("swNetOpt").checked = m.CFG_NET_OPT !== "0";
@@ -1132,28 +1378,18 @@
       document.getElementById("swPhantom").checked = m.CFG_PHANTOM_FIX === "1";
 
       const cfgAnim = m.CFG_ANIM_SCALE || "0.85";
-      document.querySelectorAll("#animGroup .seg-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.anim === cfgAnim);
-      });
+      document.querySelectorAll("#animGroup .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.anim === cfgAnim));
 
       const selSched = document.getElementById("selSched");
       const cfgSched = m.CFG_IO_SCHED || "auto";
-      if ([...selSched.options].some(o => o.value === cfgSched)) {
-        selSched.value = cfgSched;
-      }
+      if ([...selSched.options].some(o => o.value === cfgSched)) selSched.value = cfgSched;
 
-      // ZRAM custom panel
       const zCustom = m.CFG_ZRAM_CUSTOM === "1";
       document.getElementById("swZramCustom").checked = zCustom;
       document.getElementById("zramPanel").classList.toggle("show", zCustom);
-      document.querySelectorAll("#zramSizeGroup .seg-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.zsize === (m.CFG_ZRAM_SIZE_GB || "12"));
-      });
-      document.querySelectorAll("#zramAlgoGroup .seg-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.zalgo === (m.CFG_ZRAM_ALGO || "lz4"));
-      });
+      document.querySelectorAll("#zramSizeGroup .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.zsize === (m.CFG_ZRAM_SIZE_GB || "12")));
+      document.querySelectorAll("#zramAlgoGroup .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.zalgo === (m.CFG_ZRAM_ALGO || "lz4")));
 
-      // ART live job
       updateArtUI(m);
 
       // Kernel inspector
@@ -1171,18 +1407,16 @@
       document.getElementById("kvTcp").textContent = `slow=${m.NET_SLOW_START || "?"} · TFO=${m.NET_TFO || "?"} · lat=${m.NET_LOW_LAT || "?"}`;
       const scanK = Number(m.VM_PGSCAN_KSWAPD) || 0;
       const stealK = Number(m.VM_PGSTEAL_KSWAPD) || 0;
-      document.getElementById("kvKswapd").textContent = scanK > 0
-        ? ((stealK * 100) / scanK).toFixed(1) + "%" : "--";
+      document.getElementById("kvKswapd").textContent = scanK > 0 ? ((stealK * 100) / scanK).toFixed(1) + "%" : "--";
       document.getElementById("kvDirect").textContent =
-        `${Number(m.VM_PGSCAN_DIRECT || 0).toLocaleString("vi-VN")} / ${m.VM_COMPACT_STALL || 0}`;
+        `${Number(m.VM_PGSCAN_DIRECT || 0).toLocaleString(d.localeFmt)} / ${m.VM_COMPACT_STALL || 0}`;
     }
 
     async function refreshStatus(silent) {
       if (busy) return;
       try {
         const res = await runEngine("status");
-        const m = parseKV(res.stdout);
-        updateUI(m, false);
+        updateUI(parseKV(res.stdout), false);
       } catch (e) {
         if (!silent) {
           updateUI({
@@ -1215,9 +1449,9 @@
     async function loadLog() {
       try {
         const res = await runEngine("get_log");
-        document.getElementById("logBox").textContent = res.stdout.trim() || "(Chưa có nhật ký)";
+        document.getElementById("logBox").textContent = res.stdout.trim() || L().logEmpty;
       } catch (e) {
-        document.getElementById("logBox").textContent = "(Chỉ đọc được nhật ký khi mở trong KernelSU / APatch Manager)";
+        document.getElementById("logBox").textContent = L().logNoKsu;
       }
     }
 
@@ -1228,21 +1462,43 @@
         if (lines[i].startsWith("WARN=")) return { kind: "warn", text: lines[i].slice(5) };
         if (lines[i].startsWith("ERROR=")) return { kind: "err", text: lines[i].slice(6) };
       }
-      return { kind: "ok", text: stdout.trim() || "Hoàn tất." };
+      return { kind: "ok", text: stdout.trim() || "OK" };
     }
+
+    function setLanguage(lang, persistBackend) {
+      if (!I18N[lang]) return;
+      curLang = lang;
+      userPickedLang = true;
+      localStorage.setItem("ramopt_lang", lang);
+      applyI18n();
+      if (persistBackend) {
+        runEngine(`set_config LANG_UI ${lang}`).catch(() => {});
+      }
+    }
+
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => setLanguage(btn.dataset.lang, true));
+    });
+
+    // Listen to parent GitHub Pages language sync
+    window.addEventListener("message", ev => {
+      if (ev.data && ev.data.type === "setLang" && I18N[ev.data.lang]) {
+        setLanguage(ev.data.lang, false);
+      }
+    });
 
     // Profiles
     document.querySelectorAll(".prof-btn").forEach(btn => {
       btn.addEventListener("click", async () => {
         const prof = btn.dataset.profile;
-        setBusy(true, `Đang áp dụng chế độ ${PROFILE_NAMES[prof] || prof}…`);
+        setBusy(true, `${L().busyApply}: ${L().profNames[prof] || prof}…`);
         try {
           const res = await runEngine(`apply ${prof}`);
           const r = parseActionReply(res.stdout);
           showResult(r.text, r.kind);
           showToast(r.text);
         } catch (e) {
-          showToast("Cần mở WebUI trong KernelSU / APatch / WebUI-X");
+          showToast(L().noKsu);
         } finally {
           setBusy(false);
           await refreshStatus(true);
@@ -1252,21 +1508,21 @@
     });
 
     // Maintenance tools
-    async function runTool(cmd, busyMsg) {
-      setBusy(true, busyMsg);
+    async function runTool(cmd, busyKey) {
+      setBusy(true, L()[busyKey] || "…");
       try {
         const res = await runEngine(cmd);
         if (cmd === "quick_all") {
           showResult(res.stdout.trim(), "ok");
-          showToast("Hoàn tất tối ưu nhanh toàn diện!");
+          showToast(L().quickDone);
         } else {
           const r = parseActionReply(res.stdout);
           showResult(r.text, r.kind);
           showToast(r.text);
         }
       } catch (e) {
-        showResult("WebUI chỉ chạy lệnh root khi mở trong KernelSU / APatch / WebUI-X.", "warn");
-        showToast("Không kết nối được KernelSU / APatch");
+        showResult(L().noKsu, "warn");
+        showToast(L().noKsu);
       } finally {
         setBusy(false);
         await refreshStatus(true);
@@ -1274,27 +1530,19 @@
       }
     }
 
-    document.getElementById("btnQuickAll").addEventListener("click", () =>
-      runTool("quick_all", "Đang chạy tối ưu toàn diện (Kernel + RAM + Cache + FSTRIM & F2FS GC)…"));
-    document.getElementById("btnBoostRam").addEventListener("click", () =>
-      runTool("boost_ram", "Đang giải phóng cache sạch, nén RAM & ZRAM Recompress…"));
-    document.getElementById("btnCleanCache").addEventListener("click", () =>
-      runTool("clean_cache", "Đang dọn cache ứng dụng & log crash hệ thống an toàn…"));
-    document.getElementById("btnTrimF2fs").addEventListener("click", () =>
-      runTool("trim_f2fs", "Đang chạy FSTRIM và gom phân mảnh F2FS (khoảng 7 giây)…"));
-    document.getElementById("btnArtClean").addEventListener("click", () =>
-      runTool("art_cleanup", "Đang dọn các tệp biên dịch ART thừa…"));
+    document.getElementById("btnQuickAll").addEventListener("click", () => runTool("quick_all", "busyQuick"));
+    document.getElementById("btnBoostRam").addEventListener("click", () => runTool("boost_ram", "busyBoost"));
+    document.getElementById("btnCleanCache").addEventListener("click", () => runTool("clean_cache", "busyClean"));
+    document.getElementById("btnTrimF2fs").addEventListener("click", () => runTool("trim_f2fs", "busyTrim"));
+    document.getElementById("btnArtClean").addEventListener("click", () => runTool("art_cleanup", "busyArtClean"));
 
     // ART Compile controls
     async function startArt(mode) {
       try {
         const res = await runEngine(`art_compile_start ${mode}`);
-        const r = parseActionReply(res.stdout);
-        showToast(r.text);
+        showToast(parseActionReply(res.stdout).text);
         await refreshStatus(true);
-      } catch (e) {
-        showToast("Không kết nối được KernelSU / APatch");
-      }
+      } catch (e) { showToast(L().noKsu); }
     }
     document.getElementById("btnArtProfile").addEventListener("click", () => startArt("speed-profile"));
     document.getElementById("btnArtSpeed").addEventListener("click", () => startArt("speed"));
@@ -1303,20 +1551,16 @@
         const res = await runEngine("art_compile_stop");
         showToast(parseActionReply(res.stdout).text);
         await refreshStatus(true);
-      } catch (e) {
-        showToast("Lỗi khi dừng ART");
-      }
+      } catch (e) { showToast(L().noKsu); }
     });
 
-    // Config updates
-    async function updateCfg(key, val, toastMsg) {
+    async function updateCfg(key, val) {
       setBusy(true);
       try {
         const res = await runEngine(`set_config ${key} ${val}`);
-        const r = parseActionReply(res.stdout);
-        showToast(toastMsg || r.text);
+        showToast(parseActionReply(res.stdout).text);
       } catch (e) {
-        showToast("Không kết nối được KernelSU / APatch");
+        showToast(L().noKsu);
       } finally {
         setBusy(false);
         await refreshStatus(true);
@@ -1324,92 +1568,60 @@
       }
     }
 
-    document.getElementById("swCpuOpt").addEventListener("change", e =>
-      updateCfg("CPU_OPT", e.target.checked ? "1" : "0",
-        e.target.checked ? "Đã bật tối ưu CPU WALT & uclamp." : "Đã trả CPU WALT về mặc định gốc."));
-    document.getElementById("swGpuOpt").addEventListener("change", e =>
-      updateCfg("GPU_OPT", e.target.checked ? "1" : "0",
-        e.target.checked ? "Đã bật tối ưu GPU Adreno." : "Đã trả GPU Adreno về mặc định gốc."));
-    document.getElementById("swNetOpt").addEventListener("change", e =>
-      updateCfg("NET_OPT", e.target.checked ? "1" : "0",
-        e.target.checked ? "Đã bật giảm độ trễ mạng TCP." : "Đã trả mạng TCP về mặc định gốc."));
+    document.getElementById("swCpuOpt").addEventListener("change", e => updateCfg("CPU_OPT", e.target.checked ? "1" : "0"));
+    document.getElementById("swGpuOpt").addEventListener("change", e => updateCfg("GPU_OPT", e.target.checked ? "1" : "0"));
+    document.getElementById("swNetOpt").addEventListener("change", e => updateCfg("NET_OPT", e.target.checked ? "1" : "0"));
+    document.querySelectorAll("#animGroup .seg-btn").forEach(btn =>
+      btn.addEventListener("click", () => updateCfg("ANIM_SCALE", btn.dataset.anim)));
+    document.getElementById("swMglru").addEventListener("change", e => updateCfg("MGLRU", e.target.checked ? "1" : "0"));
+    document.getElementById("swVmaRa").addEventListener("change", e => updateCfg("VMA_RA_OFF", e.target.checked ? "1" : "0"));
+    document.getElementById("swPhantom").addEventListener("change", e => updateCfg("PHANTOM_FIX", e.target.checked ? "1" : "0"));
+    document.getElementById("selSched").addEventListener("change", e => updateCfg("IO_SCHED", e.target.value));
 
-    document.querySelectorAll("#animGroup .seg-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const v = btn.dataset.anim;
-        updateCfg("ANIM_SCALE", v, v === "stock" ? "Đã khôi phục tốc độ hoạt ảnh gốc." : `Đã đặt tốc độ hoạt ảnh: ${v}x`);
-      });
-    });
-
-    document.getElementById("swMglru").addEventListener("change", e =>
-      updateCfg("MGLRU", e.target.checked ? "1" : "0",
-        e.target.checked ? "Đã bật MGLRU (Multi-Gen LRU)." : "Đã tắt MGLRU."));
-    document.getElementById("swVmaRa").addEventListener("change", e =>
-      updateCfg("VMA_RA_OFF", e.target.checked ? "1" : "0",
-        e.target.checked ? "Đã tắt Swap VMA Readahead." : "Đã bật lại Swap VMA Readahead."));
-    document.getElementById("swPhantom").addEventListener("change", e =>
-      updateCfg("PHANTOM_FIX", e.target.checked ? "1" : "0",
-        e.target.checked ? "Đã bật chống kill tiến trình nền." : "Đã khôi phục giám sát tiến trình gốc."));
-    document.getElementById("selSched").addEventListener("change", e =>
-      updateCfg("IO_SCHED", e.target.value, `Đã đặt UFS Scheduler: ${e.target.value}`));
-
-    // ZRAM customizer
     document.getElementById("swZramCustom").addEventListener("change", e => {
-      const on = e.target.checked;
-      document.getElementById("zramPanel").classList.toggle("show", on);
-      updateCfg("ZRAM_CUSTOM", on ? "1" : "0",
-        on ? "Đã bật tùy chỉnh ZRAM. Chọn thông số rồi bấm Áp dụng." : "Đã chuyển về giữ ZRAM gốc hệ thống.");
+      document.getElementById("zramPanel").classList.toggle("show", e.target.checked);
+      updateCfg("ZRAM_CUSTOM", e.target.checked ? "1" : "0");
     });
     document.querySelectorAll("#zramSizeGroup .seg-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("#zramSizeGroup .seg-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
-        updateCfg("ZRAM_SIZE_GB", btn.dataset.zsize, `Đã chọn ZRAM ${btn.dataset.zsize} GB (bấm Áp dụng để chạy).`);
+        updateCfg("ZRAM_SIZE_GB", btn.dataset.zsize);
       });
     });
     document.querySelectorAll("#zramAlgoGroup .seg-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("#zramAlgoGroup .seg-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
-        updateCfg("ZRAM_ALGO", btn.dataset.zalgo, `Đã chọn thuật toán ${btn.dataset.zalgo} (bấm Áp dụng để chạy).`);
+        updateCfg("ZRAM_ALGO", btn.dataset.zalgo);
       });
     });
-    document.getElementById("btnApplyZram").addEventListener("click", () =>
-      runTool("apply_zram", "Đang kiểm tra RAM an toàn và cấu hình lại ZRAM…"));
+    document.getElementById("btnApplyZram").addEventListener("click", () => runTool("apply_zram", "busyZram"));
 
-    // Header refresh & logs
     document.getElementById("btnRefresh").addEventListener("click", async () => {
       await refreshStatus(false);
-      showToast("Đã cập nhật thông số trực tiếp.");
+      showToast(L().refreshed);
     });
-    document.getElementById("btnAutoRefresh").addEventListener("click", e => {
+    document.getElementById("btnAutoRefresh").addEventListener("click", () => {
       autoRefresh = !autoRefresh;
-      e.target.textContent = "Tự cập nhật 5s: " + (autoRefresh ? "Bật" : "Tắt");
+      document.getElementById("btnAutoRefresh").textContent = autoRefresh ? L().autoOn : L().autoOff;
       setupTimer();
     });
-    document.getElementById("logDetails").addEventListener("toggle", e => {
-      if (e.target.open) loadLog();
-    });
+    document.getElementById("logDetails").addEventListener("toggle", e => { if (e.target.open) loadLog(); });
     document.getElementById("btnReloadLog").addEventListener("click", loadLog);
     document.getElementById("btnClearLog").addEventListener("click", async () => {
-      try {
-        await runEngine("clear_log");
-        loadLog();
-        showToast("Đã xóa nhật ký.");
-      } catch (e) {
-        showToast("Không thể xóa nhật ký ngoài KSU.");
-      }
+      try { await runEngine("clear_log"); loadLog(); showToast(L().logCleared); }
+      catch (e) { showToast(L().noKsu); }
     });
 
     function setupTimer() {
       if (refreshTimer) clearInterval(refreshTimer);
       if (autoRefresh) {
-        refreshTimer = setInterval(() => {
-          if (!busy && !document.hidden) refreshStatus(true);
-        }, 5000);
+        refreshTimer = setInterval(() => { if (!busy && !document.hidden) refreshStatus(true); }, 5000);
       }
     }
 
+    applyI18n();
     refreshStatus(false);
     setupTimer();
   </script>

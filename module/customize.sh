@@ -1,8 +1,25 @@
 #!/system/bin/sh
-# customize.sh — RAM & Storage Optimizer v2.0.0 (@huyzxr)
+# customize.sh — RAM & Storage Optimizer v2.1.0 (@huyzxr) · VI / EN / 中文
+
+_loc="$(getprop persist.sys.locale 2>/dev/null)"
+[ -z "$_loc" ] && _loc="$(getprop persist.sys.language 2>/dev/null)"
+[ -z "$_loc" ] && _loc="$(getprop ro.product.locale 2>/dev/null)"
+case "$_loc" in
+  vi*|VI*) UI_LANG="vi" ;;
+  zh*|ZH*) UI_LANG="zh" ;;
+  *) UI_LANG="en" ;;
+esac
+
+t() {
+  case "$UI_LANG" in
+    vi) printf '%s' "$1" ;;
+    zh) printf '%s' "$3" ;;
+    *)  printf '%s' "$2" ;;
+  esac
+}
 
 ui_print "================================================"
-ui_print "   RAM & Storage Optimizer v2.0.0 (Full Smooth) "
+ui_print "   RAM & Storage Optimizer v2.1.0 (VI/EN/中文)  "
 ui_print "   GKI 6.1+ · WALT · Adreno · UFS/F2FS · @huyzxr"
 ui_print "================================================"
 
@@ -21,13 +38,25 @@ while IFS=': ' read -r k v _; do
 done < /proc/meminfo 2>/dev/null
 MEM_TOTAL_MB=$((MEM_TOTAL_KB / 1024))
 
-ui_print "- Thiết bị: ${BRAND:-Android} ${MODEL:-unknown} (Android ${ANDROID_VER:-?})"
+ui_print "- $(t 'Thiết bị' 'Device' '设备'): ${BRAND:-Android} ${MODEL:-unknown} (Android ${ANDROID_VER:-?})"
 [ -n "$SOC_MACHINE" ] && ui_print "- SoC: $SOC_MACHINE"
 ui_print "- Kernel: ${KERNEL_VER:-unknown} · RAM: ${MEM_TOTAL_MB} MB"
 
-[ -f /sys/kernel/mm/lru_gen/enabled ] && ui_print "- MGLRU (Multi-Gen LRU): Hỗ trợ" || ui_print "- MGLRU: Không có (tự bỏ qua)"
-[ -d /proc/sys/walt ] && ui_print "- CPU WALT Scheduler & Touch Boost: Hỗ trợ" || ui_print "- CPU WALT: Không có (dùng chế độ cơ bản)"
-[ -d /sys/class/kgsl/kgsl-3d0 ] && ui_print "- GPU Adreno KGSL: Hỗ trợ" || ui_print "- GPU Adreno: Không có (tự bỏ qua)"
+if [ -f /sys/kernel/mm/lru_gen/enabled ]; then
+  ui_print "- MGLRU: $(t 'Hỗ trợ' 'Supported' '已支持')"
+else
+  ui_print "- MGLRU: $(t 'Không có (tự bỏ qua)' 'Unavailable (auto-skipped)' '不支持（自动跳过）')"
+fi
+if [ -d /proc/sys/walt ]; then
+  ui_print "- CPU WALT & Touch Boost: $(t 'Hỗ trợ' 'Supported' '已支持')"
+else
+  ui_print "- CPU WALT: $(t 'Không có (chế độ cơ bản)' 'Unavailable (basic mode)' '不支持（基础模式）')"
+fi
+if [ -d /sys/class/kgsl/kgsl-3d0 ]; then
+  ui_print "- GPU Adreno KGSL: $(t 'Hỗ trợ' 'Supported' '已支持')"
+else
+  ui_print "- GPU Adreno: $(t 'Không có (tự bỏ qua)' 'Unavailable (auto-skipped)' '不支持（自动跳过）')"
+fi
 
 if [ -d /sys/block/zram0 ]; then
   ZSIZE="$(cat /sys/block/zram0/disksize 2>/dev/null || echo 0)"
@@ -39,17 +68,15 @@ if [ -d /sys/block/zram0 ]; then
     ZSIZE_MB=0
   fi
   ZALGO="$(cat /sys/block/zram0/comp_algorithm 2>/dev/null)"
-  ui_print "- ZRAM hiện tại: ${ZSIZE_MB} MB (${ZALGO})"
+  ui_print "- ZRAM: ${ZSIZE_MB} MB (${ZALGO})"
 fi
 
-# Cấp quyền thực thi cho toàn bộ script
 set_perm_recursive "$MODPATH/bin" 0 0 0755 0755
 set_perm_recursive "$MODPATH/webroot" 0 0 0755 0644
 set_perm "$MODPATH/service.sh" 0 0 0755
 set_perm "$MODPATH/action.sh" 0 0 0755
 set_perm "$MODPATH/uninstall.sh" 0 0 0755
 
-# Khởi tạo / nâng cấp cấu hình bền vững
 DATA_DIR="/data/adb/ram_storage_opt"
 CFG="$DATA_DIR/config.conf"
 mkdir -p "$DATA_DIR" 2>/dev/null
@@ -57,6 +84,7 @@ mkdir -p "$DATA_DIR" 2>/dev/null
 if [ ! -f "$CFG" ]; then
   cat <<'EOF' > "$CFG"
 PROFILE=balanced
+LANG_UI=auto
 MGLRU=1
 VMA_RA_OFF=1
 PHANTOM_FIX=0
@@ -69,24 +97,19 @@ ZRAM_CUSTOM=0
 ZRAM_SIZE_GB=12
 ZRAM_ALGO=lz4
 EOF
-  ui_print "- Đã tạo cấu hình mặc định v2.0.0 (Cân bằng + Mượt toàn diện)"
+  ui_print "- $(t 'Đã tạo cấu hình mặc định v2.1.0 (Cân bằng + Mượt toàn diện)' 'Created default v2.1.0 config (Balanced + Full Smoothness)' '已创建 v2.1.0 默认配置（均衡 + 全面流畅）')"
 else
-  # Nâng cấp mượt từ v1.0.0: giữ nguyên tùy chọn cũ, bổ sung khóa mới v2.0.0
+  grep -q '^LANG_UI=' "$CFG" 2>/dev/null || echo "LANG_UI=auto" >> "$CFG"
   grep -q '^CPU_OPT=' "$CFG" 2>/dev/null || echo "CPU_OPT=1" >> "$CFG"
   grep -q '^GPU_OPT=' "$CFG" 2>/dev/null || echo "GPU_OPT=1" >> "$CFG"
   grep -q '^NET_OPT=' "$CFG" 2>/dev/null || echo "NET_OPT=1" >> "$CFG"
   grep -q '^ANIM_SCALE=' "$CFG" 2>/dev/null || echo "ANIM_SCALE=0.85" >> "$CFG"
-  ui_print "- Đã giữ cấu hình cũ và bổ sung các tính năng mới v2.0.0"
+  ui_print "- $(t 'Giữ nguyên cấu hình cũ và nâng cấp lên v2.1.0' 'Preserved existing config and upgraded to v2.1.0' '已保留旧配置并升级至 v2.1.0')"
 fi
 
 ui_print ""
-ui_print "=== MỚI TRONG v2.0.0 ==="
-ui_print "+ CPU WALT Touch Boost, down_rate_limit, upmigrate & uclamp"
-ui_print "+ Tắt sched_schedstats giảm overhead chuyển ngữ cảnh"
-ui_print "+ GPU Adreno (idle_timer & bus_split) chống hụt FPS"
-ui_print "+ Biên dịch ứng dụng ART (speed-profile / speed) có tiến độ"
-ui_print "+ Chỉnh tốc độ hoạt ảnh mượt (0.5x / 0.75x / 0.85x / 1.0x)"
-ui_print "+ Giảm độ trễ mạng TCP (slow_start, TFO, notsent_lowat, qdisc)"
-ui_print ""
-ui_print "Hãy khởi động lại máy để áp dụng đầy đủ & mở WebUI!"
+ui_print "=== $(t 'HƯỚNG DẪN' 'INSTRUCTIONS' '使用说明') ==="
+ui_print "1. $(t 'Khởi động lại máy để kích hoạt đầy đủ.' 'Reboot your device to activate all tweaks.' '请重启设备以完整启用所有优化。')"
+ui_print "2. $(t 'Mở WebUI (VI / EN / 中文) trong KernelSU / APatch / WebUI-X.' 'Open WebUI (VI / EN / 中文) in KernelSU / APatch / WebUI-X.' '在 KernelSU / APatch / WebUI-X 中打开多语言 WebUI。')"
+ui_print "3. $(t 'Nhấn nút Action trên module để tối ưu nhanh 1 chạm.' 'Tap the module Action button anytime for 1-tap optimization.' '随时点击模块 Action 按钮即可一键快速优化。')"
 ui_print "================================================"

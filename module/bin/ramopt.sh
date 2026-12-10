@@ -2,7 +2,7 @@
 # ramopt.sh — Core engine cho RAM & Storage Optimizer v2.0.0 (@huyzxr)
 # Tương thích POSIX /system/bin/sh (mksh 32-bit, toybox, busybox, Magisk, KernelSU, APatch)
 
-MOD_VER="2.0.0"
+MOD_VER="2.1.0"
 DATA_DIR="/data/adb/ram_storage_opt"
 CFG_FILE="$DATA_DIR/config.conf"
 SNAP_FILE="$DATA_DIR/stock_snapshot.conf"
@@ -22,8 +22,9 @@ for _p in /system/bin /system/xbin /vendor/bin /data/adb/ksu/bin /data/adb/ap/bi
 done
 export PATH
 
-# Giá trị mặc định cấu hình v2.0.0
+# Giá trị mặc định cấu hình v2.1.0
 PROFILE="balanced"
+LANG_UI="auto"
 MGLRU="1"
 VMA_RA_OFF="1"
 PHANTOM_FIX="0"
@@ -63,11 +64,38 @@ log_msg() {
   fi
 }
 
+detect_sys_lang() {
+  _loc="$(getprop persist.sys.locale 2>/dev/null)"
+  [ -z "$_loc" ] && _loc="$(getprop persist.sys.language 2>/dev/null)"
+  [ -z "$_loc" ] && _loc="$(getprop ro.product.locale 2>/dev/null)"
+  case "$_loc" in
+    vi*|VI*) printf 'vi' ;;
+    zh*|ZH*) printf 'zh' ;;
+    *) printf 'en' ;;
+  esac
+}
+
+eff_lang() {
+  case "$LANG_UI" in
+    vi|en|zh) printf '%s' "$LANG_UI" ;;
+    *) detect_sys_lang ;;
+  esac
+}
+
+t() {
+  case "$(eff_lang)" in
+    vi) printf '%s' "$1" ;;
+    zh) printf '%s' "$3" ;;
+    *)  printf '%s' "$2" ;;
+  esac
+}
+
 load_config() {
   if [ -f "$CFG_FILE" ]; then
     while IFS='=' read -r _k _v; do
       case "$_k" in
         PROFILE) PROFILE="$_v" ;;
+        LANG_UI) LANG_UI="$_v" ;;
         MGLRU) MGLRU="$_v" ;;
         VMA_RA_OFF) VMA_RA_OFF="$_v" ;;
         PHANTOM_FIX) PHANTOM_FIX="$_v" ;;
@@ -97,6 +125,7 @@ save_config() {
   ensure_dirs
   cat <<EOF > "$CFG_FILE" 2>/dev/null
 PROFILE=$PROFILE
+LANG_UI=$LANG_UI
 MGLRU=$MGLRU
 VMA_RA_OFF=$VMA_RA_OFF
 PHANTOM_FIX=$PHANTOM_FIX
@@ -705,8 +734,8 @@ cmd_apply() {
 
     LAST_APPLY_TIME="$(now_str)"
     save_state
-    [ "$_silent" = "0" ] && log_msg "Đã khôi phục toàn bộ chế độ Gốc hệ thống (Stock)."
-    [ "$_silent" = "0" ] && echo "OK=Đã khôi phục toàn bộ thông số gốc của máy (RAM, UFS, CPU, GPU, Mạng, Hoạt ảnh)."
+    [ "$_silent" = "0" ] && log_msg "Restored Stock defaults."
+    [ "$_silent" = "0" ] && echo "OK=$(t 'Đã khôi phục toàn bộ thông số gốc của máy (RAM, UFS, CPU, GPU, Mạng, Hoạt ảnh).' 'Restored all stock device defaults (RAM, UFS, CPU, GPU, Network, Animation).' '已完整恢复系统默认参数（RAM、UFS、CPU、GPU、网络、动画）。')"
     return 0
   fi
 
@@ -912,8 +941,8 @@ cmd_apply() {
 
   LAST_APPLY_TIME="$(now_str)"
   save_state
-  [ "$_silent" = "0" ] && log_msg "Đã áp dụng chế độ $PROFILE (MGLRU=$MGLRU, CPU=$CPU_OPT, GPU=$GPU_OPT, NET=$NET_OPT, ANIM=$ANIM_SCALE, SCHED=$_target_sched)."
-  [ "$_silent" = "0" ] && echo "OK=Đã áp dụng chế độ $PROFILE thành công."
+  [ "$_silent" = "0" ] && log_msg "Applied profile=$PROFILE (MGLRU=$MGLRU, CPU=$CPU_OPT, GPU=$GPU_OPT, NET=$NET_OPT, ANIM=$ANIM_SCALE, SCHED=$_target_sched)."
+  [ "$_silent" = "0" ] && echo "OK=$(t "Đã áp dụng chế độ $PROFILE thành công." "Applied profile '$PROFILE' successfully." "已成功应用模式：$PROFILE。")"
   return 0
 }
 
@@ -928,7 +957,9 @@ cmd_set_config() {
 
   case "$_k" in
     PROFILE)
-      case "$_v" in balanced|multitask|gaming|stock) PROFILE="$_v" ;; *) echo "ERROR=PROFILE không hợp lệ"; return 1 ;; esac ;;
+      case "$_v" in balanced|multitask|gaming|stock) PROFILE="$_v" ;; *) echo "ERROR=Invalid PROFILE"; return 1 ;; esac ;;
+    LANG_UI)
+      case "$_v" in auto|vi|en|zh) LANG_UI="$_v"; _reapply=0 ;; *) echo "ERROR=Invalid LANG_UI"; return 1 ;; esac ;;
     MGLRU)
       case "$_v" in 0|1) MGLRU="$_v" ;; *) echo "ERROR=MGLRU phải là 0 hoặc 1"; return 1 ;; esac ;;
     VMA_RA_OFF)
@@ -1011,8 +1042,9 @@ cmd_apply_zram() {
     read_meminfo
     _need_kb=$((SWAP_USED_KB + 786432))
     if [ "$MEM_AVAIL_KB" -lt "$_need_kb" ]; then
-      _msg="RAM trống ($((MEM_AVAIL_KB / 1024)) MB) chưa đủ an toàn để swapoff $((SWAP_USED_KB / 1024)) MB ZRAM lúc này. Cấu hình đã được lưu và sẽ tự áp dụng khi khởi động lại máy!"
-      log_msg "Bỏ qua đổi ZRAM trực tiếp do RAM trống thấp."
+      _avmb=$((MEM_AVAIL_KB / 1024)); _swmb=$((SWAP_USED_KB / 1024))
+      _msg="$(t "RAM trống (${_avmb} MB) chưa đủ an toàn để swapoff ${_swmb} MB ZRAM lúc này. Cấu hình đã lưu và sẽ tự áp dụng khi khởi động lại máy!" "Available RAM (${_avmb} MB) is too low to safely swapoff ${_swmb} MB ZRAM right now. Config saved and will apply cleanly on reboot!" "当前可用内存（${_avmb} MB）不足以安全卸载 ${_swmb} MB ZRAM。配置已保存，将在下次重启后自动生效！")"
+      log_msg "Skipped live ZRAM reconfigure due to low free RAM."
       echo "WARN=$_msg"
       return 2
     fi
@@ -1050,8 +1082,8 @@ cmd_apply_zram() {
 
   [ "$_had_zhp" = "1" ] && write_node /sys/block/zram0/zhp/zhpd_pause 0
 
-  log_msg "Đã áp dụng ZRAM tùy chỉnh: ${ZRAM_SIZE_GB} GB (${ZRAM_ALGO}, ${_cpus} luồng)."
-  echo "OK=Đã đổi ZRAM sang ${ZRAM_SIZE_GB} GB (${ZRAM_ALGO}) thành công!"
+  log_msg "Applied custom ZRAM: ${ZRAM_SIZE_GB} GB (${ZRAM_ALGO}, ${_cpus} streams)."
+  echo "OK=$(t "Đã đổi ZRAM sang ${ZRAM_SIZE_GB} GB (${ZRAM_ALGO}) thành công!" "Switched ZRAM to ${ZRAM_SIZE_GB} GB (${ZRAM_ALGO}) successfully!" "已成功切换 ZRAM 为 ${ZRAM_SIZE_GB} GB（${ZRAM_ALGO}）！")"
   return 0
 }
 
@@ -1094,8 +1126,10 @@ cmd_boost_ram() {
   _sign="+"
   if [ "$_gain_mb" -lt 0 ]; then _sign=""; fi
 
-  log_msg "Giải phóng & nén RAM: khả dụng ${_sign}${_gain_mb} MB (hiện $((MEM_AVAIL_KB / 1024)) MB), ZRAM thu gọn ${_zram_saved_mb} MB."
-  echo "OK=RAM khả dụng: $((MEM_AVAIL_KB / 1024)) MB (${_sign}${_gain_mb} MB) · ZRAM thu gọn: ${_zram_saved_mb} MB · Trang huge nén lại: ${_huge_reduced}"
+  load_config
+  log_msg "Boost RAM: avail ${_sign}${_gain_mb} MB (now $((MEM_AVAIL_KB / 1024)) MB), ZRAM compacted ${_zram_saved_mb} MB."
+  _curmb=$((MEM_AVAIL_KB / 1024))
+  echo "OK=$(t "RAM khả dụng: ${_curmb} MB (${_sign}${_gain_mb} MB) · ZRAM thu gọn: ${_zram_saved_mb} MB · Trang huge nén lại: ${_huge_reduced}" "Available RAM: ${_curmb} MB (${_sign}${_gain_mb} MB) · ZRAM saved: ${_zram_saved_mb} MB · Recompressed huge pages: ${_huge_reduced}" "可用内存：${_curmb} MB（${_sign}${_gain_mb} MB）· ZRAM 缩减：${_zram_saved_mb} MB · 重压缩大页：${_huge_reduced}")"
 }
 
 # =========================================================
@@ -1152,8 +1186,8 @@ cmd_clean_cache() {
 
   LAST_CLEAN_TIME="$(now_str)"
   save_state
-  log_msg "Dọn cache & log rác an toàn: giải phóng ~${_freed_mb} MB (${_ext_dirs} app cache ngoài, ${_log_files} file log/crash)."
-  echo "OK=Đã dọn an toàn ~${_freed_mb} MB trống thêm · ${_ext_dirs} app cache ngoài · ${_log_files} file crash/log hệ thống."
+  log_msg "Safe cache & crash log clean: freed ~${_freed_mb} MB (${_ext_dirs} ext cache dirs, ${_log_files} crash/log files)."
+  echo "OK=$(t "Đã dọn an toàn ~${_freed_mb} MB trống thêm · ${_ext_dirs} app cache ngoài · ${_log_files} file crash/log hệ thống." "Safely freed ~${_freed_mb} MB · ${_ext_dirs} external cache dirs · ${_log_files} crash/log files." "已安全释放约 ${_freed_mb} MB · ${_ext_dirs} 个外部缓存目录 · ${_log_files} 个崩溃/日志文件。")"
 }
 
 # =========================================================
@@ -1205,22 +1239,23 @@ cmd_trim_f2fs() {
   LAST_TRIM_TIME="$(now_str)"
   save_state
   log_msg "FSTRIM ($_trim_method) & F2FS GC ($_f2fs, ran=$_gc_ran): dirty $_dirty_before->$_dirty_after, free $_free_before->$_free_after."
-  echo "OK=TRIM (${_trim_method}) & F2FS GC xong · Dirty segs: ${_dirty_before} → ${_dirty_after} (giảm ${_dirty_diff}) · Free segs: ${_free_before} → ${_free_after} (+${_free_diff})"
+  echo "OK=$(t "TRIM (${_trim_method}) & F2FS GC xong · Dirty segs: ${_dirty_before} → ${_dirty_after} (giảm ${_dirty_diff}) · Free segs: ${_free_before} → ${_free_after} (+${_free_diff})" "TRIM (${_trim_method}) & F2FS GC done · Dirty segs: ${_dirty_before} → ${_dirty_after} (-${_dirty_diff}) · Free segs: ${_free_before} → ${_free_after} (+${_free_diff})" "TRIM（${_trim_method}）与 F2FS GC 完成 · 脏段：${_dirty_before} → ${_dirty_after}（减少 ${_dirty_diff}）· 空闲段：+${_free_diff}")"
 }
 
 # =========================================================
 # 8. ART CLEANUP & BIÊN DỊCH ỨNG DỤNG ART CÓ TIẾN ĐỘ NỀN
 # =========================================================
 cmd_art_cleanup() {
+  load_config
   if command -v pm >/dev/null 2>&1; then
     _out="$(pm art cleanup 2>&1)"
     if [ $? -eq 0 ]; then
-      log_msg "Đã dọn tệp ART thừa (pm art cleanup)."
-      echo "OK=Đã dọn sạch các tệp biên dịch ART/ODEX thừa an toàn."
+      log_msg "Ran pm art cleanup."
+      echo "OK=$(t 'Đã dọn sạch các tệp biên dịch ART/ODEX thừa an toàn.' 'Cleaned orphaned ART/ODEX compilation artifacts safely.' '已安全清理残留的 ART/ODEX 编译文件。')"
       return 0
     fi
   fi
-  echo "WARN=Thiết bị hoặc phiên bản Android không hỗ trợ 'pm art cleanup'."
+  echo "WARN=$(t "Thiết bị hoặc phiên bản Android không hỗ trợ 'pm art cleanup'." "This device/Android version does not support 'pm art cleanup'." "当前设备或系统版本不支持 pm art cleanup。")"
 }
 
 write_art_state() {
@@ -1243,23 +1278,24 @@ art_is_running() {
 }
 
 cmd_art_compile_start() {
+  load_config
   _mode="$1"
   case "$_mode" in
     speed-profile|speed) ;;
-    *) echo "ERROR=Chế độ ART chỉ hỗ trợ speed-profile hoặc speed"; return 1 ;;
+    *) echo "ERROR=ART mode must be speed-profile or speed"; return 1 ;;
   esac
   if ! command -v cmd >/dev/null 2>&1 || ! command -v pm >/dev/null 2>&1; then
-    echo "ERROR=Không tìm thấy lệnh cmd/pm trên hệ thống."
+    echo "ERROR=$(t 'Không tìm thấy lệnh cmd/pm trên hệ thống.' 'cmd/pm binary not found.' '未找到系统 cmd/pm 命令。')"
     return 1
   fi
   if art_is_running; then
-    echo "WARN=Tiến trình biên dịch ART đang chạy rồi."
+    echo "WARN=$(t 'Tiến trình biên dịch ART đang chạy rồi.' 'ART compilation is already running.' 'ART 编译任务正在运行中。')"
     return 0
   fi
   ensure_dirs
-  write_art_state running "$_mode" 0 0 0 "Đang quét danh sách ứng dụng..."
+  write_art_state running "$_mode" 0 0 0 "..."
   nohup sh "$0" _art_worker "$_mode" </dev/null >/dev/null 2>&1 &
-  echo "OK=Đã khởi chạy biên dịch ART (${_mode}) cho các ứng dụng đã cài!"
+  echo "OK=$(t "Đã khởi chạy biên dịch ART (${_mode}) cho các ứng dụng đã cài!" "Started ART compilation (${_mode}) for installed user apps!" "已启动用户应用 ART 编译（${_mode}）！")"
 }
 
 cmd_art_worker() {
@@ -1295,16 +1331,17 @@ cmd_art_worker() {
 }
 
 cmd_art_compile_stop() {
+  load_config
   if art_is_running; then
     _pid="$(cat "$ART_PID_FILE" 2>/dev/null | tr -d ' \n\r')"
     kill "$_pid" 2>/dev/null || true
     rm -f "$ART_PID_FILE"
-    write_art_state stopped "" 0 0 0 "Đã dừng theo yêu cầu"
-    log_msg "Đã dừng tiến trình biên dịch ART."
-    echo "OK=Đã dừng biên dịch ART."
+    write_art_state stopped "" 0 0 0 ""
+    log_msg "Stopped ART compilation job."
+    echo "OK=$(t 'Đã dừng biên dịch ART.' 'Stopped ART compilation.' '已停止 ART 编译。')"
   else
     rm -f "$ART_PID_FILE"
-    echo "OK=Không có tiến trình biên dịch ART nào đang chạy."
+    echo "OK=$(t 'Không có tiến trình biên dịch ART nào đang chạy.' 'No ART compilation job is currently running.' '当前没有运行中的 ART 编译任务。')"
   fi
 }
 
@@ -1315,22 +1352,22 @@ cmd_quick_all() {
   load_config
   echo "============================================"
   echo "  RAM & Storage Optimizer v${MOD_VER} (@huyzxr)"
-  echo "  Chế độ: ${PROFILE} · CPU=${CPU_OPT} GPU=${GPU_OPT} NET=${NET_OPT}"
+  echo "  $(t 'Chế độ' 'Profile' '当前模式'): ${PROFILE} · CPU=${CPU_OPT} GPU=${GPU_OPT} NET=${NET_OPT}"
   echo "============================================"
-  echo "[1/4] Đồng bộ cấu hình Kernel (${PROFILE})..."
+  echo "[1/4] $(t "Đồng bộ cấu hình Kernel (${PROFILE})..." "Syncing kernel tweaks (${PROFILE})..." "同步内核优化参数（${PROFILE}）...")"
   cmd_apply --silent
-  echo "  -> Đã đồng bộ RAM, MGLRU, UFS/F2FS, CPU WALT, GPU, TCP."
-  echo "[2/4] Giải phóng & nén RAM / ZRAM..."
+  echo "  -> $(t 'Đã đồng bộ RAM, MGLRU, UFS/F2FS, CPU WALT, GPU, TCP.' 'Synced RAM, MGLRU, UFS/F2FS, CPU WALT, GPU, TCP.' '已同步 RAM、MGLRU、UFS/F2FS、CPU WALT、GPU 与 TCP。')"
+  echo "[2/4] $(t 'Giải phóng & nén RAM / ZRAM...' 'Boosting & compacting RAM / ZRAM...' '释放并压缩 RAM / ZRAM...')"
   _r1="$(cmd_boost_ram)"
   echo "  -> ${_r1#OK=}"
-  echo "[3/4] Dọn cache rác & file crash/log an toàn..."
+  echo "[3/4] $(t 'Dọn cache rác & file crash/log an toàn...' 'Cleaning app cache & crash logs safely...' '安全清理应用缓存与崩溃日志...')"
   _r2="$(cmd_clean_cache)"
   echo "  -> ${_r2#OK=}"
-  echo "[4/4] Chạy FSTRIM & F2FS GC tối ưu UFS..."
+  echo "[4/4] $(t 'Chạy FSTRIM & F2FS GC tối ưu UFS...' 'Running FSTRIM & F2FS GC...' '执行 FSTRIM 与 F2FS 垃圾回收...')"
   _r3="$(cmd_trim_f2fs)"
   echo "  -> ${_r3#OK=}"
   echo "============================================"
-  echo "Hoàn tất tối ưu toàn diện!"
+  echo "$(t 'Hoàn tất tối ưu toàn diện!' 'All-in-one optimization complete!' '一键全面优化已完成！')"
   echo "============================================"
 }
 
@@ -1571,6 +1608,8 @@ ART_TOTAL=$ART_TOTAL
 ART_OK=$ART_OK
 ART_PKG=$ART_PKG
 CFG_PROFILE=$PROFILE
+CFG_LANG_UI=$LANG_UI
+SYS_LANG=$(detect_sys_lang)
 CFG_MGLRU=$MGLRU
 CFG_VMA_RA_OFF=$VMA_RA_OFF
 CFG_PHANTOM_FIX=$PHANTOM_FIX
