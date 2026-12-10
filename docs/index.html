@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RAM &amp; Storage Optimizer — Module tối ưu Kernel GKI 6.1+ · @huyzxr</title>
+  <meta name="description" content="Module Magisk / KernelSU / APatch tối ưu RAM (MGLRU, VM, ZRAM) và bộ nhớ lưu trữ (UFS 4.0, F2FS GC/TRIM, dọn cache an toàn) kèm WebUI tiếng Việt cho OriginOS 5 & 6 và Android 14–16." />
+  <style>
+    :root {
+      --bg: #060913;
+      --bg-elev: #0d1323;
+      --card: rgba(15, 23, 42, 0.72);
+      --card-solid: #11192e;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(96, 165, 250, 0.36);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-2: #8b5cf6;
+      --accent-3: #10b981;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --purple-soft: rgba(139, 92, 246, 0.15);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
+      --nav-bg: rgba(6, 9, 19, 0.76);
+    }
+    html[data-theme="light"] {
+      --bg: #f5f7fc;
+      --bg-elev: #ffffff;
+      --card: rgba(255, 255, 255, 0.88);
+      --card-solid: #ffffff;
+      --border: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(37, 99, 235, 0.35);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-2: #7c3aed;
+      --accent-3: #059669;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --ok-soft: rgba(5, 150, 105, 0.11);
+      --purple-soft: rgba(124, 58, 237, 0.11);
+      --shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+      --nav-bg: rgba(245, 247, 252, 0.82);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Ambient background mesh */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      background:
+        radial-gradient(640px 420px at 14% 8%, rgba(59, 130, 246, 0.18), transparent 70%),
+        radial-gradient(560px 420px at 86% 14%, rgba(139, 92, 246, 0.16), transparent 70%),
+        radial-gradient(520px 380px at 50% 92%, rgba(16, 185, 129, 0.11), transparent 70%);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Sticky Navbar */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--nav-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      height: 64px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 15.5px;
+      letter-spacing: -0.015em;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      box-shadow: 0 6px 18px rgba(59, 130, 246, 0.35);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: color 0.15s ease;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 13px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--card-solid);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.18s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--border-strong); }
+    .btn:active { transform: translateY(0); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 10px 26px rgba(59, 130, 246, 0.35);
+    }
+    .btn-primary:hover { box-shadow: 0 14px 32px rgba(59, 130, 246, 0.45); }
+    .btn-sm { padding: 8px 13px; font-size: 13px; border-radius: 10px; }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 68px 0 46px;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-3);
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25);
+    }
+    .hero h1 {
+      margin: 0 auto 16px;
+      max-width: 840px;
+      font-size: clamp(34px, 6vw, 58px);
+      font-weight: 850;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+    }
+    .grad-text {
+      background: linear-gradient(120deg, #60a5fa 0%, #a78bfa 52%, #34d399 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero p {
+      margin: 0 auto 28px;
+      max-width: 680px;
+      font-size: 16.5px;
+      color: var(--muted);
+    }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 14px;
+      backdrop-filter: blur(10px);
+    }
+    .stat-num {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 2px;
+    }
+    .stat-lbl { font-size: 12.5px; color: var(--muted); }
+
+    /* Sections */
+    section { padding: 48px 0; }
+    .sec-head {
+      text-align: center;
+      max-width: 660px;
+      margin: 0 auto 30px;
+    }
+    .sec-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .sec-head h2 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 3.8vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .sec-head p { margin: 0; color: var(--muted); font-size: 15px; }
+
+    /* Bento Features */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .f-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      backdrop-filter: blur(12px);
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .f-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-strong);
+    }
+    .f-ico {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      margin-bottom: 14px;
+      background: var(--accent-soft);
+    }
+    .f-ico.green { background: var(--ok-soft); }
+    .f-ico.purple { background: var(--purple-soft); }
+    .f-card h3 {
+      margin: 0 0 8px;
+      font-size: 16.5px;
+      font-weight: 750;
+    }
+    .f-card p {
+      margin: 0;
+      font-size: 13.8px;
+      color: var(--muted);
+    }
+
+    /* Profile Interactive Explorer */
+    .explorer-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      padding: 13px 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .prof-summary {
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .prof-summary strong { color: var(--text); }
+    .param-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 11px;
+    }
+    .param-item {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+    }
+    .param-k {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .param-v {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 4px 0 3px;
+      color: var(--accent);
+    }
+    .param-note { font-size: 12px; color: var(--muted); line-height: 1.38; }
+
+    /* Live WebUI Demo Section */
+    .demo-wrap {
+      display: grid;
+      grid-template-columns: 1fr 410px;
+      gap: 32px;
+      align-items: center;
+    }
+    .demo-points {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .demo-point {
+      display: flex;
+      gap: 13px;
+      align-items: flex-start;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 16px;
+    }
+    .dp-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .demo-point h4 { margin: 0 0 3px; font-size: 15px; font-weight: 700; }
+    .demo-point p { margin: 0; font-size: 13.5px; color: var(--muted); }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto;
+      background: #0b0f19;
+      border-radius: 40px;
+      padding: 12px;
+      border: 2px solid rgba(148, 163, 184, 0.28);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+    }
+    .phone-notch {
+      width: 96px;
+      height: 18px;
+      background: #06080e;
+      border-radius: 999px;
+      margin: 2px auto 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .phone-screen {
+      width: 100%;
+      height: 670px;
+      border: none;
+      border-radius: 28px;
+      background: #0c1017;
+      display: block;
+    }
+
+    /* Compatibility & Install */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+    }
+    .panel h3 { margin: 0 0 14px; font-size: 17px; font-weight: 750; }
+    .compat-list { display: flex; flex-direction: column; gap: 10px; }
+    .compat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+    .tag-ok {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--ok-soft);
+      color: var(--accent-3);
+      white-space: nowrap;
+    }
+
+    .steps { display: flex; flex-direction: column; gap: 12px; }
+    .step {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 11px 13px;
+      border-radius: 13px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+    .step b { color: var(--accent); }
+    .code-box {
+      margin-top: 14px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: #090d16;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: #93c5fd;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      word-break: break-all;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 40px;
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+    .foot-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .foot-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .foot-links a { color: var(--muted); text-decoration: none; font-weight: 600; }
+    .foot-links a:hover { color: var(--text); }
+
+    @media (max-width: 960px) {
+      .bento { grid-template-columns: repeat(2, 1fr); }
+      .demo-wrap { grid-template-columns: 1fr; }
+      .two-col { grid-template-columns: 1fr; }
+      .param-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 680px) {
+      .nav-links { display: none; }
+      .stat-strip { grid-template-columns: repeat(2, 1fr); }
+      .bento, .tabs, .param-grid { grid-template-columns: 1fr; }
+      .hero { padding-top: 42px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient"></div>
+
+  <nav>
+    <div class="container nav-inner">
+      <a class="brand" href="#">
+        <span class="brand-icon">RS</span>
+        <span>RAM &amp; Storage Optimizer</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Tính năng</a>
+        <a href="#profiles">4 Chế độ</a>
+        <a href="#webui-demo">Demo WebUI</a>
+        <a href="#install">Cài đặt</a>
+      </div>
+      <div class="nav-right">
+        <button id="themeBtn" class="btn icon-btn" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện">☀️</button>
+        <a class="btn btn-primary btn-sm" href="https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v1.0.0/RAM_Storage_Optimizer_v1.0.0_huyzxr.zip">⬇ Tải v1.0.0</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- HERO -->
+    <header class="hero">
+      <div class="hero-badge">
+        <span class="pulse-dot"></span>
+        v1.0.0 · OriginOS 5 &amp; 6 · Android 14–16 · GKI 6.1+
+      </div>
+      <h1>Tối ưu <span class="grad-text">RAM &amp; Bộ nhớ</span> thực thụ ở cấp độ Kernel</h1>
+      <p>
+        Module Magisk / KernelSU / APatch mở khóa <strong>MGLRU</strong>, tối ưu <strong>ZRAM</strong>, tăng tốc I/O <strong>UFS 4.0 &amp; F2FS</strong> và dọn rác an toàn 1 chạm — kèm <strong>WebUI tiếng Việt</strong> trực quan và kiến trúc <strong>Zero Daemon</strong> không hao pin nền.
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v1.0.0/RAM_Storage_Optimizer_v1.0.0_huyzxr.zip">
+          ⬇ Tải Module (.zip) — v1.0.0
+        </a>
+        <a class="btn" href="#webui-demo">✨ Dùng thử WebUI trực tiếp</a>
+        <a class="btn" href="https://github.com/huyzxr/RAM-Storage-Optimizer" target="_blank" rel="noopener">
+          ⭐ GitHub Repo
+        </a>
+      </div>
+
+      <div class="stat-strip">
+        <div class="stat-card">
+          <div class="stat-num grad-text">4 Chế độ</div>
+          <div class="stat-lbl">Chuyển trực tiếp không cần reboot</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" style="color:var(--accent-3);">0 KB</div>
+          <div class="stat-lbl">Zero Daemon — không chạy nền</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" style="color:#60a5fa;">MGLRU</div>
+          <div class="stat-lbl">Kích hoạt Multi-Gen LRU Kernel 6.1</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" style="color:#a78bfa;">100%</div>
+          <div class="stat-lbl">Tự sao lưu gốc &amp; an toàn dữ liệu</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- FEATURES -->
+    <section id="features">
+      <div class="sec-head">
+        <span class="sec-tag">Kỹ thuật thực chất</span>
+        <h2>Không placebo — Mọi thông số đều kiểm chứng trên Kernel</h2>
+        <p>Thiết kế từ đo đạc thực tế trên Snapdragon 8s Gen 3 (12 GB RAM, UFS 4.0 F2FS) và tự động dò sysfs cho mọi máy Android 14–16.</p>
+      </div>
+      <div class="bento">
+        <div class="f-card">
+          <div class="f-ico">🧠</div>
+          <h3>Mở khóa MGLRU (Kernel 6.1+)</h3>
+          <p>Kích hoạt <code>lru_gen/enabled = 0x0007</code> cùng <code>min_ttl_ms</code> bảo vệ trang RAM đang hoạt động, giảm <code>direct reclaim</code> gây khựng khung hình.</p>
+        </div>
+        <div class="f-card">
+          <div class="f-ico purple">⚡</div>
+          <h3>ZRAM Compact &amp; Recompress</h3>
+          <p>Tắt <code>swap/vma_ra_enabled</code> giảm giải nén thừa. Thu gọn phân mảnh ZRAM và nén lại trang huge/idle bằng <code>lz4m/zstd</code> ngay lúc đang chạy, tương thích ZHP gốc.</p>
+        </div>
+        <div class="f-card">
+          <div class="f-ico green">💾</div>
+          <h3>Tối ưu UFS 4.0 &amp; F2FS</h3>
+          <p>Giảm <code>read_ahead_kb</code> chống đọc thừa trên UFS, tắt <code>iostats</code>, giữ nguyên <strong>WriteBooster</strong>, tích hợp <code>sm fstrim</code> + F2FS GC burst 6s tự tắt an toàn.</p>
+        </div>
+        <div class="f-card">
+          <div class="f-ico">🧹</div>
+          <h3>Dọn rác 1 chạm an toàn 100%</h3>
+          <p>Dùng <code>pm trim-caches</code>, dọn cache ngoài, xóa <code>tombstones/anr/dropbox</code> và <code>pm art cleanup</code>. Tuyệt đối không xóa ảnh, tài liệu, đăng nhập hay <code>Android/obb</code>.</p>
+        </div>
+        <div class="f-card">
+          <div class="f-ico purple">📱</div>
+          <h3>WebUI Tiếng Việt + Action</h3>
+          <p>Giám sát trực tiếp RAM, ZRAM, F2FS Dirty Segments, UFS WriteBooster. Tích hợp công tắc chống kill Phantom Processes cho Termux/chroot và bảng kiểm tra thông số Kernel.</p>
+        </div>
+        <div class="f-card">
+          <div class="f-ico green">🛡️</div>
+          <h3>Tự sao lưu gốc &amp; Zero Daemon</h3>
+          <p>Lần khởi động đầu tiên tự chụp <code>stock_snapshot.conf</code>. Chuyển về <em>Mặc định gốc</em> hoặc gỡ module đều khôi phục nguyên trạng. Không chạy dịch vụ ngầm tốn pin.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE PROFILES -->
+    <section id="profiles">
+      <div class="sec-head">
+        <span class="sec-tag">Tùy biến theo nhu cầu</span>
+        <h2>Khám phá chi tiết 4 chế độ tối ưu</h2>
+        <p>Chọn từng chế độ bên dưới để xem chính xác các tham số Kernel sẽ được áp dụng tức thì.</p>
+      </div>
+      <div class="explorer-box">
+        <div class="tabs" id="profileTabs">
+          <button class="tab-btn active" data-p="balanced">⚖️ Cân bằng</button>
+          <button class="tab-btn" data-p="multitask">🧩 Đa nhiệm tối đa</button>
+          <button class="tab-btn" data-p="gaming">🎮 Gaming &amp; Phản hồi</button>
+          <button class="tab-btn" data-p="stock">↩️ Mặc định gốc</button>
+        </div>
+        <div id="profSummary" class="prof-summary"></div>
+        <div id="paramGrid" class="param-grid"></div>
+      </div>
+    </section>
+
+    <!-- LIVE WEBUI DEMO -->
+    <section id="webui-demo">
+      <div class="sec-head">
+        <span class="sec-tag">Trải nghiệm trực tiếp</span>
+        <h2>Dùng thử WebUI ngay trên trình duyệt</h2>
+        <p>Khung điện thoại bên cạnh chạy giao diện WebUI thật của module ở chế độ mô phỏng tương tác — bạn có thể bấm đổi chế độ, bật công tắc và chạy dọn RAM thử ngay!</p>
+      </div>
+      <div class="demo-wrap">
+        <div class="demo-points">
+          <div class="demo-point">
+            <div class="dp-num">1</div>
+            <div>
+              <h4>Giám sát thời gian thực</h4>
+              <p>Theo dõi RAM vật lý, Vital RAM (OriginOS), tỉ lệ nén ZRAM, F2FS Dirty/Free Segments, UFS Scheduler và trạng thái WriteBooster.</p>
+            </div>
+          </div>
+          <div class="demo-point">
+            <div class="dp-num">2</div>
+            <div>
+              <h4>Chuyển chế độ &amp; tinh chỉnh tức thì</h4>
+              <p>Đổi giữa 4 chế độ, bật/tắt MGLRU, Swap VMA Readahead, Phantom Process Fix và UFS Scheduler mà không cần khởi động lại máy.</p>
+            </div>
+          </div>
+          <div class="demo-point">
+            <div class="dp-num">3</div>
+            <div>
+              <h4>Tùy chỉnh ZRAM có bảo vệ chống treo</h4>
+              <p>Mặc định giữ ZRAM gốc của hãng. Khi bật tùy chỉnh 4–16 GB (`lz4`/`zstd`), engine luôn kiểm tra dư RAM vật lý trước khi `swapoff`.</p>
+            </div>
+          </div>
+          <div class="demo-point">
+            <div class="dp-num">4</div>
+            <div>
+              <h4>Minh bạch 100% thông số Kernel</h4>
+              <p>Mở rộng mục <em>Chi tiết thông số Kernel</em> và <em>Nhật ký hoạt động</em> để kiểm chứng mọi thay đổi ngay sau khi bấm.</p>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
+            <a class="btn btn-sm" href="webui-preview.html" target="_blank" rel="noopener">↗ Mở Demo toàn màn hình</a>
+            <a class="btn btn-primary btn-sm" href="https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v1.0.0/RAM_Storage_Optimizer_v1.0.0_huyzxr.zip">⬇ Tải file Flash (.zip)</a>
+          </div>
+        </div>
+
+        <div class="phone-frame">
+          <div class="phone-notch"></div>
+          <iframe class="phone-screen" src="webui-preview.html" title="RAM and Storage Optimizer WebUI Preview" loading="lazy"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPATIBILITY & INSTALL -->
+    <section id="install">
+      <div class="sec-head">
+        <span class="sec-tag">Cài đặt nhanh</span>
+        <h2>Tương thích &amp; Hướng dẫn cài đặt</h2>
+        <p>Tương thích hoàn hảo OriginOS 5, OriginOS 6 và hỗ trợ cập nhật trực tiếp qua <code>updateJson</code>.</p>
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <h3>Mức độ tương thích</h3>
+          <div class="compat-list">
+            <div class="compat-row">
+              <span><strong>OriginOS 6</strong> (Android 16 · GKI 6.1)</span>
+              <span class="tag-ok">Hoàn hảo</span>
+            </div>
+            <div class="compat-row">
+              <span><strong>OriginOS 5</strong> (Android 15 · vivo/iQOO)</span>
+              <span class="tag-ok">Chạy ổn định</span>
+            </div>
+            <div class="compat-row">
+              <span><strong>Android 14 – 16</strong> (Snapdragon / GKI 6.1+)</span>
+              <span class="tag-ok">Tự dò sysfs</span>
+            </div>
+            <div class="compat-row">
+              <span><strong>KernelSU / KSU Next / APatch</strong></span>
+              <span class="tag-ok">WebUI + Action</span>
+            </div>
+            <div class="compat-row">
+              <span><strong>Magisk 27+</strong> (dùng kèm WebUI-X)</span>
+              <span class="tag-ok">Hỗ trợ đầy đủ</span>
+            </div>
+          </div>
+          <p style="margin:14px 0 0;font-size:12.5px;color:var(--muted);">
+            <strong>Mẹo cho OriginOS 5/6:</strong> Nếu đang bật <em>Mở rộng RAM (Memory Fusion)</em> trong Cài đặt, hãy giữ tắt mục <em>Ghi đè cấu hình ZRAM gốc</em> để tránh xung đột với <code>zhpd</code> của hãng.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>Cài đặt trong 3 bước</h3>
+          <div class="steps">
+            <div class="step"><b>01</b><span>Tải file <code>RAM_Storage_Optimizer_v1.0.0_huyzxr.zip</code> từ GitHub Releases.</span></div>
+            <div class="step"><b>02</b><span>Mở <strong>KernelSU / APatch / Magisk Manager</strong> → <strong>Modules</strong> → chọn cài file <code>.zip</code> vừa tải.</span></div>
+            <div class="step"><b>03</b><span><strong>Khởi động lại máy</strong>. Mở WebUI để theo dõi thông số hoặc bấm nút <strong>Action</strong> bất cứ lúc nào để tối ưu nhanh.</span></div>
+          </div>
+          <div class="code-box">
+            SHA-256 (v1.0.0):<br/>
+            0dfe94839d6d9ff2d3891eb2b8e8da4a134095986aeb580c028ca69c0598cf9f
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot-inner">
+      <div>Phát triển bởi <strong>@huyzxr</strong> · Phát hành theo giấy phép MIT</div>
+      <div class="foot-links">
+        <a href="https://github.com/huyzxr/RAM-Storage-Optimizer" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://github.com/huyzxr/RAM-Storage-Optimizer/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/huyzxr/RAM-Storage-Optimizer/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
+        <a href="https://raw.githubusercontent.com/huyzxr/RAM-Storage-Optimizer/main/update.json" target="_blank" rel="noopener">update.json</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const PROFILES = {
+      balanced: {
+        summary: "<strong>⚖️ Cân bằng (Khuyên dùng hằng ngày):</strong> Bật MGLRU bảo vệ tập trang 1 giây, giảm khuếch đại đọc UFS 4.0 xuống 256/128 KB, tăng headroom kswapd vừa đủ để máy mượt, đa nhiệm ổn định và mát pin.",
+        params: [
+          ["MGLRU (lru_gen)", "0x0007 · 1000 ms", "Quản lý trang RAM thế hệ mới, giảm direct reclaim"],
+          ["vm.swappiness", "80", "Cân bằng giữa giữ app trên RAM thật và nén ZRAM"],
+          ["vfs_cache_pressure", "80", "Giữ cache thư mục/inode lâu hơn cho mở app nhanh"],
+          ["min_free / wm_scale", "24 MB / 64", "Đệm trống vừa đủ giúp kswapd chạy mượt không khựng"],
+          ["UFS Scheduler & RA", "vkyber · 256 KB", "Giảm read_ahead từ 1024 KB, tắt iostats thừa"],
+          ["max_cached_processes", "48", "Tối ưu số tiến trình chờ cho máy 12 GB RAM"]
+        ]
+      },
+      multitask: {
+        summary: "<strong>🧩 Đa nhiệm tối đa:</strong> Nới giới hạn tiến trình nền lên 64, ưu tiên nén trang ẩn ít dùng vào ZRAM (swappiness 130) và giữ trang mã thực thi/file cache lâu hơn để chuyển qua lại nhiều app không bị tải lại.",
+        params: [
+          ["MGLRU (lru_gen)", "0x0007 · 1500 ms", "Bảo vệ tập trang hoạt động mạnh hơn (1.5 giây)"],
+          ["vm.swappiness", "130", "Linux 6.1 hỗ trợ 0–200: nén cold anon thay vì đá file code"],
+          ["vfs_cache_pressure", "65", "Giữ metadata & page cache của app nền lâu nhất"],
+          ["compaction_proact", "15", "Chống phân mảnh RAM chủ động mức nhẹ"],
+          ["UFS / dm Read-Ahead", "128 / 128 KB", "Tiết kiệm page cache cho app đang chạy nền"],
+          ["max_cached_processes", "64", "Giữ nhiều ứng dụng nền sẵn sàng mở lại tức thì"]
+        ]
+      },
+      gaming: {
+        summary: "<strong>🎮 Gaming & Phản hồi nhanh:</strong> Ưu tiên giữ tài nguyên game trên RAM vật lý LPDDR5X (swappiness 40), mở rộng vùng đệm chống stall, tắt compaction nền và dùng UFS scheduler <code>none</code> độ trễ thấp nhất.",
+        params: [
+          ["MGLRU (lru_gen)", "0x0007 · 500 ms", "Phản hồi thu hồi nhanh, không giữ trang thừa"],
+          ["vm.swappiness", "40", "Hạn chế đẩy dữ liệu game vào ZRAM gây tụt FPS"],
+          ["min_free / wm_scale", "32 MB / 96", "Dự trữ ~110 MB đệm cho cấp phát đột biến của game"],
+          ["compaction / stat_int", "0 / 10s", "Không chạy nén phân mảnh ngầm hay ngắt thống kê liên tục"],
+          ["UFS Scheduler & NR", "none · 256 req", "Bỏ hàng đợi phần mềm trên UFS 4.0, giảm trễ I/O"],
+          ["max_cached_processes", "32", "Tập trung tối đa bộ nhớ cho game đang chạy tiền cảnh"]
+        ]
+      },
+      stock: {
+        summary: "<strong>↩️ Mặc định gốc (Stock):</strong> Khôi phục toàn bộ thông số VM, MGLRU, Swap VMA RA, UFS scheduler/read_ahead, F2FS và xóa ghi đè <code>device_config</code> dựa trên bản chụp <code>stock_snapshot.conf</code> của chính thiết bị.",
+        params: [
+          ["MGLRU (lru_gen)", "Theo máy gốc", "Khôi phục đúng trạng thái ban đầu (0x0000 trên PD2352)"],
+          ["vm.swappiness", "Theo máy gốc", "Khôi phục từ stock_snapshot.conf (mặc định 100)"],
+          ["vfs_cache_pressure", "Theo máy gốc", "Khôi phục từ stock_snapshot.conf (mặc định 100)"],
+          ["swap/vma_ra_enabled", "Theo máy gốc", "Khôi phục về true theo cấu hình gốc kernel"],
+          ["UFS & F2FS sysfs", "Theo máy gốc", "Khôi phục scheduler, read_ahead_kb, iostats ban đầu"],
+          ["device_config", "Đã xóa ghi đè", "Trả quyền quản lý tiến trình về mặc định hệ thống"]
+        ]
+      }
+    };
+
+    function renderProfile(key) {
+      const p = PROFILES[key] || PROFILES.balanced;
+      document.getElementById("profSummary").innerHTML = p.summary;
+      const grid = document.getElementById("paramGrid");
+      grid.innerHTML = p.params.map(([k, v, n]) => `
+        <div class="param-item">
+          <div class="param-k">${k}</div>
+          <div class="param-v">${v}</div>
+          <div class="param-note">${n}</div>
+        </div>
+      `).join("");
+      document.querySelectorAll("#profileTabs .tab-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.p === key);
+      });
+    }
+
+    document.querySelectorAll("#profileTabs .tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => renderProfile(btn.dataset.p));
+    });
+    renderProfile("balanced");
+
+    // Theme toggle
+    const themeBtn = document.getElementById("themeBtn");
+    const savedTheme = localStorage.getItem("ramopt_theme");
+    if (savedTheme === "light") {
+      document.documentElement.setAttribute("data-theme", "light");
+      themeBtn.textContent = "🌙";
+    }
+    themeBtn.addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      const next = cur === "light" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("ramopt_theme", next);
+      themeBtn.textContent = next === "light" ? "🌙" : "☀️";
+    });
+  </script>
+</body>
+</html>

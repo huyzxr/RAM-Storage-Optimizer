@@ -1,0 +1,1266 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>RAM &amp; Storage Optimizer · @huyzxr</title>
+  <style>
+    :root {
+      --bg: #f3f5fa;
+      --card: #ffffff;
+      --card-sub: #f7f9fd;
+      --text: #141923;
+      --muted: #5d677a;
+      --border: #e2e8f3;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --ok: #15803d;
+      --ok-bg: rgba(21, 128, 61, 0.12);
+      --warn: #b45309;
+      --warn-bg: rgba(180, 83, 9, 0.13);
+      --danger: #dc2626;
+      --danger-bg: rgba(220, 38, 38, 0.12);
+      --purple: #7c3aed;
+      --purple-bg: rgba(124, 58, 237, 0.12);
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0c1017;
+        --card: #151b26;
+        --card-sub: #1b2230;
+        --text: #eef2fa;
+        --muted: #98a4b8;
+        --border: #252f42;
+        --accent: #60a5fa;
+        --accent-soft: rgba(96, 165, 250, 0.16);
+        --ok: #4ade80;
+        --ok-bg: rgba(74, 222, 128, 0.14);
+        --warn: #fbbf24;
+        --warn-bg: rgba(251, 191, 36, 0.14);
+        --danger: #f87171;
+        --danger-bg: rgba(248, 113, 113, 0.14);
+        --purple: #a78bfa;
+        --purple-bg: rgba(167, 139, 250, 0.16);
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 14px calc(38px + env(safe-area-inset-bottom, 0px));
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px 17px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .header {
+      background: linear-gradient(135deg, var(--card) 0%, var(--card-sub) 100%);
+    }
+    .head-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 750;
+      letter-spacing: -0.015em;
+    }
+    .sub {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    .pill.ok { background: var(--ok-bg); color: var(--ok); }
+    .pill.warn { background: var(--warn-bg); color: var(--warn); }
+    .pill.accent { background: var(--accent-soft); color: var(--accent); }
+    .pill.purple { background: var(--purple-bg); color: var(--purple); }
+    .pill.danger { background: var(--danger-bg); color: var(--danger); }
+
+    /* Telemetry meter blocks */
+    .meter-block {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .meter-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .meter-label { font-size: 13.5px; font-weight: 650; }
+    .meter-val { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .meter-val strong { color: var(--text); font-weight: 700; }
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.35s ease, background 0.25s ease;
+    }
+    .bar-fill.ok { background: var(--ok); }
+    .bar-fill.warn { background: var(--warn); }
+    .bar-fill.danger { background: var(--danger); }
+    .bar-fill.purple { background: var(--purple); }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      font-size: 11.5px;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .chip strong { color: var(--text); font-weight: 650; }
+
+    /* Profile selector grid */
+    .profiles {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+    .prof-btn {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 12px 13px;
+      border-radius: 15px;
+      border: 1.5px solid var(--border);
+      background: var(--card-sub);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.08s ease;
+    }
+    .prof-btn:active { transform: scale(0.985); }
+    .prof-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .prof-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+    .prof-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .prof-btn.active .prof-title { color: var(--accent); }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      border: 1px solid var(--border);
+      background: var(--card-sub);
+      color: var(--text);
+      padding: 10px 13px;
+      border-radius: 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: transparent;
+      font-weight: 700;
+    }
+    button.sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+    .hero-btn {
+      width: 100%;
+      padding: 13px 16px;
+      font-size: 14px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+    .tool-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      gap: 3px;
+      padding: 11px 12px;
+      border-radius: 14px;
+    }
+    .tool-btn span.t-main { font-size: 13px; font-weight: 650; }
+    .tool-btn span.t-sub { font-size: 11px; color: var(--muted); font-weight: 450; }
+
+    .result-box {
+      display: none;
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--accent);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .result-box.show { display: block; }
+    .result-box.ok { border-left-color: var(--ok); }
+    .result-box.warn { border-left-color: var(--warn); }
+    .result-box.err { border-left-color: var(--danger); }
+
+    /* Toggles & selects */
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .setting-info { display: flex; flex-direction: column; gap: 2px; }
+    .setting-name { font-size: 13.5px; font-weight: 650; }
+    .setting-hint { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--border);
+      border-radius: 999px;
+      transition: 0.2s ease;
+      cursor: pointer;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      transition: 0.2s ease;
+    }
+    .switch input:checked + .slider { background: var(--accent); }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    select {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      outline: none;
+    }
+
+    .zram-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 4px;
+    }
+    .zram-panel.show { display: flex; }
+    .seg-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .seg-btn {
+      flex: 1 1 60px;
+      padding: 7px 8px;
+      font-size: 12.5px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .seg-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Details / Inspector */
+    details summary {
+      cursor: pointer;
+      list-style: none;
+      font-size: 14.5px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+    details summary::-webkit-details-marker { display: none; }
+    details summary::after {
+      content: "▾";
+      font-size: 15px;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+    }
+    details[open] summary::after { transform: rotate(180deg); }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .kv-item {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .kv-k { font-size: 11px; color: var(--muted); font-family: monospace; }
+    .kv-v { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    .log-box {
+      margin-top: 10px;
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--muted);
+      max-height: 220px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--card-sub);
+      border-radius: 12px;
+      padding: 9px 11px;
+      line-height: 1.45;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(22px);
+      background: #111827;
+      color: #f9fafb;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 92vw;
+      text-align: center;
+      z-index: 999;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 400px) {
+      .profiles, .tool-grid, .kv-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- HEADER -->
+    <div class="card header">
+      <div class="head-top">
+        <div>
+          <h1 class="title">RAM &amp; Storage Optimizer</h1>
+          <p id="deviceSub" class="sub">Đang đọc thông số thiết bị… · @huyzxr</p>
+        </div>
+        <span id="profileBadge" class="pill accent">Đang tải…</span>
+      </div>
+      <div class="head-actions">
+        <button id="btnRefresh" class="sm">Làm mới ngay</button>
+        <button id="btnAutoRefresh" class="sm">Demo tương tác</button>
+        <span id="mglruPill" class="pill warn">MGLRU: --</span>
+      </div>
+    </div>
+
+    <!-- LIVE TELEMETRY -->
+    <div class="card">
+      <div class="row">
+        <h2>Giám sát tài nguyên trực tiếp</h2>
+        <span id="lastApplyText" style="font-size:11.5px;color:var(--muted);"></span>
+      </div>
+
+      <!-- RAM -->
+      <div class="meter-block">
+        <div class="meter-head">
+          <span class="meter-label">RAM Vật lý</span>
+          <span class="meter-val"><strong id="ramUsedText">--</strong> / <span id="ramTotalText">--</span> (<span id="ramPctText">0%</span>)</span>
+        </div>
+        <div class="bar-track"><div id="ramBar" class="bar-fill"></div></div>
+        <div class="chips">
+          <span class="chip">Khả dụng: <strong id="ramAvailText">--</strong></span>
+          <span class="chip">Cache: <strong id="ramCacheText">--</strong></span>
+          <span class="chip">Slab: <strong id="ramSlabText">--</strong></span>
+          <span id="vitalChip" class="chip" style="display:none;">Vital: <strong id="ramVitalText">--</strong></span>
+        </div>
+      </div>
+
+      <!-- ZRAM -->
+      <div class="meter-block">
+        <div class="meter-head">
+          <span class="meter-label">ZRAM / Swap nén</span>
+          <span class="meter-val"><strong id="zramUsedText">--</strong> / <span id="zramTotalText">--</span> (<span id="zramPctText">0%</span>)</span>
+        </div>
+        <div class="bar-track"><div id="zramBar" class="bar-fill purple"></div></div>
+        <div class="chips">
+          <span class="chip">Thuật toán: <strong id="zramAlgoText">--</strong></span>
+          <span class="chip">Tỉ lệ nén: <strong id="zramRatioText">--</strong></span>
+          <span class="chip">RAM chiếm: <strong id="zramMemText">--</strong></span>
+          <span class="chip">Recomp: <strong id="zramRecompText">--</strong></span>
+        </div>
+      </div>
+
+      <!-- STORAGE / UFS / F2FS -->
+      <div class="meter-block">
+        <div class="meter-head">
+          <span class="meter-label">Bộ nhớ lưu trữ (/data · F2FS)</span>
+          <span class="meter-val"><strong id="dataUsedText">--</strong> / <span id="dataTotalText">--</span> (<span id="dataPctText">0%</span>)</span>
+        </div>
+        <div class="bar-track"><div id="dataBar" class="bar-fill ok"></div></div>
+        <div class="chips">
+          <span class="chip">Còn trống: <strong id="dataAvailText">--</strong></span>
+          <span class="chip">F2FS Dirty: <strong id="f2fsDirtyText">--</strong></span>
+          <span class="chip">Free Segs: <strong id="f2fsFreeText">--</strong></span>
+          <span class="chip">UFS Sched: <strong id="ufsSchedText">--</strong></span>
+          <span class="chip">Read-Ahead: <strong id="ufsRaText">--</strong></span>
+          <span id="wbChip" class="chip" style="display:none;">WriteBooster: <strong id="ufsWbText">--</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE SELECTOR -->
+    <div class="card">
+      <h2>Chế độ tối ưu hệ thống</h2>
+      <div class="profiles">
+        <button class="prof-btn" data-profile="balanced">
+          <span class="prof-title">⚖️ Cân bằng <span class="pill ok" style="font-size:10px;padding:2px 7px;">Khuyên dùng</span></span>
+          <span class="prof-desc">MGLRU bật, swappiness 80, Read-Ahead tối ưu UFS 4.0. Mượt đa nhiệm &amp; mát máy.</span>
+        </button>
+        <button class="prof-btn" data-profile="multitask">
+          <span class="prof-title">🧩 Đa nhiệm tối đa</span>
+          <span class="prof-desc">Giữ nhiều app nền (64 cached), nén cold pages vào ZRAM ưu tiên, giữ file cache lâu hơn.</span>
+        </button>
+        <button class="prof-btn" data-profile="gaming">
+          <span class="prof-title">🎮 Gaming &amp; Phản hồi</span>
+          <span class="prof-desc">Ưu tiên RAM vật lý (swappiness 40), headroom lớn tránh stall, I/O scheduler trễ thấp nhất.</span>
+        </button>
+        <button class="prof-btn" data-profile="stock">
+          <span class="prof-title">↩️ Mặc định gốc</span>
+          <span class="prof-desc">Khôi phục toàn bộ thông số VM, MGLRU, UFS và F2FS về đúng bản sao lưu gốc của máy.</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ONE-TAP MAINTENANCE -->
+    <div class="card">
+      <h2>Dọn dẹp &amp; tối ưu 1 chạm (An toàn 100%)</h2>
+      <button id="btnQuickAll" class="primary hero-btn">⚡ Tối ưu nhanh toàn diện (RAM + Cache + TRIM/F2FS)</button>
+      <div class="tool-grid">
+        <button id="btnBoostRam" class="tool-btn">
+          <span class="t-main">🧹 Giải phóng &amp; nén RAM</span>
+          <span class="t-sub">Drop Caches · Compact RAM · ZRAM Recompress</span>
+        </button>
+        <button id="btnCleanCache" class="tool-btn">
+          <span class="t-main">🗑️ Dọn cache &amp; log rác</span>
+          <span class="t-sub">Trim cache app · Xóa tombstones/ANR/dropbox</span>
+        </button>
+        <button id="btnTrimF2fs" class="tool-btn">
+          <span class="t-main">💾 FSTRIM &amp; F2FS GC</span>
+          <span class="t-sub">TRIM phân vùng /data + gom phân mảnh 6 giây</span>
+        </button>
+        <button id="btnArtClean" class="tool-btn">
+          <span class="t-main">⚙️ Dọn rác ART</span>
+          <span class="t-sub">pm art cleanup · Gỡ file biên dịch thừa</span>
+        </button>
+      </div>
+      <div id="actionResult" class="result-box"></div>
+      <div class="note">
+        An toàn tuyệt đối: Không bao giờ xóa ảnh, video, tài liệu, tin nhắn, tài khoản đăng nhập hay dữ liệu trong <code>Android/obb</code> và <code>files</code>.
+      </div>
+    </div>
+
+    <!-- ADVANCED TUNING -->
+    <div class="card">
+      <h2>Tinh chỉnh kernel nâng cao</h2>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <span class="setting-name">Bật MGLRU (Multi-Gen LRU)</span>
+          <span class="setting-hint">Quản lý trang RAM thế hệ mới trên Kernel 6.1, giảm giật khi thu hồi bộ nhớ.</span>
+        </div>
+        <label class="switch">
+          <input id="swMglru" type="checkbox" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <span class="setting-name">Tắt Swap VMA Readahead</span>
+          <span class="setting-hint">Tránh giải nén thừa các trang lân cận khi đọc từ ZRAM, giảm độ trễ CPU.</span>
+        </div>
+        <label class="switch">
+          <input id="swVmaRa" type="checkbox" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <span class="setting-name">Chống kill tiến trình nền (Phantom Procs)</span>
+          <span class="setting-hint">Tắt giới hạn 32 tiến trình con của Android (rất hữu ích cho Termux / Linux chroot).</span>
+        </div>
+        <label class="switch">
+          <input id="swPhantom" type="checkbox" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <span class="setting-name">I/O Scheduler ổ cứng UFS</span>
+          <span class="setting-hint">Mặc định tự động: <code>vkyber</code> cho Cân bằng/Đa nhiệm, <code>none</code> cho Gaming.</span>
+        </div>
+        <select id="selSched">
+          <option value="auto">Tự động</option>
+          <option value="vkyber">vkyber</option>
+          <option value="kyber">kyber</option>
+          <option value="mq-deadline">mq-deadline</option>
+          <option value="none">none</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- OPTIONAL ZRAM CUSTOMIZER -->
+    <div class="card">
+      <details id="zramDetails">
+        <summary>Cấu hình ZRAM tùy chỉnh (Nâng cao)</summary>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">Ghi đè cấu hình ZRAM gốc</span>
+              <span class="setting-hint">Tắt = Giữ nguyên ZRAM gốc của OriginOS &amp; ZHP (khuyên dùng nếu ổn định).</span>
+            </div>
+            <label class="switch">
+              <input id="swZramCustom" type="checkbox" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div id="zramPanel" class="zram-panel">
+            <div>
+              <div style="font-size:12.5px;font-weight:650;margin-bottom:6px;">Dung lượng ZRAM</div>
+              <div class="seg-group" id="zramSizeGroup">
+                <button class="seg-btn" data-zsize="4">4 GB</button>
+                <button class="seg-btn" data-zsize="6">6 GB</button>
+                <button class="seg-btn" data-zsize="8">8 GB</button>
+                <button class="seg-btn" data-zsize="10">10 GB</button>
+                <button class="seg-btn" data-zsize="12">12 GB</button>
+                <button class="seg-btn" data-zsize="16">16 GB</button>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:12.5px;font-weight:650;margin-bottom:6px;">Thuật toán nén</div>
+              <div class="seg-group" id="zramAlgoGroup">
+                <button class="seg-btn" data-zalgo="lz4">lz4 (Nhanh nhất)</button>
+                <button class="seg-btn" data-zalgo="zstd">zstd (Nén sâu)</button>
+                <button class="seg-btn" data-zalgo="lzo-rle">lzo-rle</button>
+              </div>
+            </div>
+
+            <button id="btnApplyZram" class="primary">Áp dụng cấu hình ZRAM ngay</button>
+            <div class="note">
+              Kiểm tra an toàn tự động: Nếu RAM trống hiện tại nhỏ hơn dữ liệu đang nằm trong ZRAM + 1 GB, hệ thống sẽ không swapoff cưỡng bức mà lưu lại để áp dụng sạch khi khởi động lại máy.
+            </div>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- KERNEL INSPECTOR -->
+    <div class="card">
+      <details>
+        <summary>Chi tiết thông số Kernel đang hoạt động</summary>
+        <div class="kv-grid" id="kvGrid">
+          <div class="kv-item"><span class="kv-k">vm.swappiness</span><span class="kv-v" id="kvSwap">--</span></div>
+          <div class="kv-item"><span class="kv-k">vfs_cache_pressure</span><span class="kv-v" id="kvVfs">--</span></div>
+          <div class="kv-item"><span class="kv-k">lru_gen/enabled</span><span class="kv-v" id="kvMglru">--</span></div>
+          <div class="kv-item"><span class="kv-k">lru_gen/min_ttl_ms</span><span class="kv-v" id="kvTtl">--</span></div>
+          <div class="kv-item"><span class="kv-k">min_free_kbytes</span><span class="kv-v" id="kvMinFree">--</span></div>
+          <div class="kv-item"><span class="kv-k">watermark_scale_factor</span><span class="kv-v" id="kvWmScale">--</span></div>
+          <div class="kv-item"><span class="kv-k">compaction_proactiveness</span><span class="kv-v" id="kvCompact">--</span></div>
+          <div class="kv-item"><span class="kv-k">swap/vma_ra_enabled</span><span class="kv-v" id="kvVmaRa">--</span></div>
+          <div class="kv-item"><span class="kv-k">sda / dm-data RA</span><span class="kv-v" id="kvRa">--</span></div>
+          <div class="kv-item"><span class="kv-k">iostats (UFS / F2FS)</span><span class="kv-v" id="kvIostat">--</span></div>
+          <div class="kv-item"><span class="kv-k">kswapd hiệu suất</span><span class="kv-v" id="kvKswapd">--</span></div>
+          <div class="kv-item"><span class="kv-k">Direct Reclaim / Stall</span><span class="kv-v" id="kvDirect">--</span></div>
+        </div>
+      </details>
+    </div>
+
+    <!-- RUNTIME LOG -->
+    <div class="card">
+      <details id="logDetails">
+        <summary>Nhật ký hoạt động (Runtime Log)</summary>
+        <div id="logBox" class="log-box">Đang tải nhật ký…</div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button id="btnReloadLog" class="sm" style="flex:1;">Tải lại nhật ký</button>
+          <button id="btnClearLog" class="sm" style="flex:1;">Xóa nhật ký</button>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const ENGINE = "/data/adb/modules/ram_storage_opt_huyzxr/bin/ramopt.sh";
+    let cbSeq = 0;
+    let busy = false;
+    let autoRefresh = false;
+    let refreshTimer = null;
+    let currentState = {};
+
+    const PROFILE_NAMES = {
+      balanced: "Cân bằng",
+      multitask: "Đa nhiệm",
+      gaming: "Gaming",
+      stock: "Mặc định gốc"
+    };
+
+    const SOC_FRIENDLY = {
+      CLIFFS: "Snapdragon 8s Gen 3",
+      PINEAPPLE: "Snapdragon 8 Gen 3",
+      KALAMA: "Snapdragon 8 Gen 2",
+      SUN: "Snapdragon 8 Elite"
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 3000);
+    }
+
+    function showResult(text, kind) {
+      const box = document.getElementById("actionResult");
+      box.textContent = text;
+      box.className = "result-box show " + (kind || "ok");
+    }
+
+    function setBusy(state, label) {
+      busy = state;
+      const btns = document.querySelectorAll("button, input[type='checkbox'], select");
+      btns.forEach(el => {
+        if (el.id !== "btnAutoRefresh") el.disabled = state;
+      });
+      if (state && label) showResult("⏳ " + label, "ok");
+    }
+
+    // Interactive browser simulator for GitHub Pages live preview
+    const demoState = {
+      MOD_VER: "1.0.0", DEVICE_BRAND: "iQOO", DEVICE_MODEL: "PD2352", ANDROID_VER: "16",
+      SOC_NAME: "CLIFFS", KERNEL_VER: "6.1.145-android14-11",
+      MEM_TOTAL_KB: 11555136, MEM_USED_KB: 5620000, MEM_AVAIL_KB: 5935136,
+      MEM_CACHED_KB: 4412000, MEM_SLAB_RECLAIM_KB: 325000, MEM_SLAB_UNRECLAIM_KB: 498000,
+      MEM_VITAL_KB: 767668, SWAP_TOTAL_KB: 12582908, SWAP_USED_KB: 2384760,
+      ZRAM_ALGO: "lz4", ZRAM_RECOMP_ALGO: "lz4m", ZRAM_ORIG_BYTES: 2439389184,
+      ZRAM_COMPR_BYTES: 827588778, ZRAM_MEM_USED_BYTES: 867446784,
+      DATA_TOTAL_KB: 233905740, DATA_USED_KB: 142383140, DATA_AVAIL_KB: 91391528, DATA_USE_PCT: 61,
+      F2FS_DIRTY_SEGS: 44434, F2FS_FREE_SEGS: 14951, UFS_SCHED: "vkyber", UFS_RA_KB: 256,
+      UFS_WB_ON: "1", UFS_WB_AVAIL_HEX: "0x0A", MGLRU_AVAIL: "1", MGLRU_ENABLED: "0x0007",
+      MGLRU_MIN_TTL_MS: "1000", VM_SWAPPINESS: "80", VM_VFS_CACHE: "80",
+      VM_MIN_FREE_KB: "24576", VM_WATERMARK_SCALE: "64", VM_COMPACT_PROACT: "10",
+      SWAP_VMA_RA: "false", DM_DATA_RA_KB: "128", UFS_IOSTATS: "0", F2FS_IOSTAT: "0",
+      VM_PGSCAN_KSWAPD: 37277699, VM_PGSTEAL_KSWAPD: 29822159,
+      VM_PGSCAN_DIRECT: 142000, VM_COMPACT_STALL: 12,
+      CFG_PROFILE: "balanced", CFG_MGLRU: "1", CFG_VMA_RA_OFF: "1", CFG_PHANTOM_FIX: "0",
+      CFG_IO_SCHED: "auto", CFG_ZRAM_CUSTOM: "0", CFG_ZRAM_SIZE_GB: "12", CFG_ZRAM_ALGO: "lz4",
+      LAST_APPLY_TIME: "2026-12-10 13:05:00"
+    };
+    const demoLogs = [
+      "[2026-12-10 13:04:10] Đã chụp bản sao lưu thông số gốc hệ thống (stock_snapshot.conf).",
+      "[2026-12-10 13:05:00] Đã áp dụng chế độ: balanced (MGLRU=1, VMA_RA_OFF=1, SCHED=vkyber, PHANTOM_FIX=0)."
+    ];
+    function demoApplyProfile(p) {
+      demoState.CFG_PROFILE = p;
+      const presets = {
+        balanced:  { sw:"80",  vfs:"80",  mf:"24576", wm:"64", cp:"10", ttl:"1000", sch:"vkyber", ra:256, dm:"128", io:"0" },
+        multitask: { sw:"130", vfs:"65",  mf:"16384", wm:"48", cp:"15", ttl:"1500", sch:"vkyber", ra:128, dm:"128", io:"0" },
+        gaming:    { sw:"40",  vfs:"100", mf:"32768", wm:"96", cp:"0",  ttl:"500",  sch:"none",   ra:128, dm:"128", io:"0" },
+        stock:     { sw:"100", vfs:"100", mf:"16384", wm:"48", cp:"0",  ttl:"0",    sch:"vkyber", ra:1024, dm:"256", io:"1" }
+      };
+      const t = presets[p] || presets.balanced;
+      demoState.VM_SWAPPINESS = t.sw;
+      demoState.VM_VFS_CACHE = t.vfs;
+      demoState.VM_MIN_FREE_KB = t.mf;
+      demoState.VM_WATERMARK_SCALE = t.wm;
+      demoState.VM_COMPACT_PROACT = t.cp;
+      demoState.MGLRU_ENABLED = (p === "stock" || demoState.CFG_MGLRU === "0") ? "0x0000" : "0x0007";
+      demoState.MGLRU_MIN_TTL_MS = (p === "stock" || demoState.CFG_MGLRU === "0") ? "0" : t.ttl;
+      demoState.SWAP_VMA_RA = (p === "stock" || demoState.CFG_VMA_RA_OFF === "0") ? "true" : "false";
+      demoState.UFS_SCHED = (p !== "stock" && demoState.CFG_IO_SCHED !== "auto") ? demoState.CFG_IO_SCHED : t.sch;
+      demoState.UFS_RA_KB = t.ra;
+      demoState.DM_DATA_RA_KB = t.dm;
+      demoState.UFS_IOSTATS = t.io;
+      demoState.F2FS_IOSTAT = t.io;
+      demoState.LAST_APPLY_TIME = new Date().toISOString().replace("T", " ").slice(0, 19);
+      demoLogs.push(`[${demoState.LAST_APPLY_TIME}] Đã áp dụng chế độ: ${p} (Demo tương tác).`);
+    }
+    function execShell(cmd) {
+      return new Promise((resolve) => {
+        const after = cmd.split(/ramopt\.sh"\s+/)[1] || "";
+        const parts = after.trim().split(/\s+/);
+        const sub = parts[0] || "status";
+        const delay = (sub === "quick_all" || sub === "trim_f2fs") ? 650 : 180;
+        setTimeout(() => {
+          if (sub === "status") {
+            const out = Object.entries(demoState).map(([k, v]) => `${k}=${v}`).join("\n");
+            resolve({ errno: 0, stdout: out, stderr: "" });
+          } else if (sub === "apply") {
+            const p = parts[1] || demoState.CFG_PROFILE;
+            demoApplyProfile(p);
+            resolve({ errno: 0, stdout: `OK=Đã áp dụng chế độ ${p} thành công (Demo).`, stderr: "" });
+          } else if (sub === "set_config") {
+            const k = parts[1], v = parts[2];
+            demoState["CFG_" + k] = v;
+            if (!["ZRAM_CUSTOM", "ZRAM_SIZE_GB", "ZRAM_ALGO"].includes(k)) demoApplyProfile(demoState.CFG_PROFILE);
+            resolve({ errno: 0, stdout: `OK=Đã lưu ${k}=${v} (Demo).`, stderr: "" });
+          } else if (sub === "apply_zram") {
+            const gb = Number(demoState.CFG_ZRAM_SIZE_GB) || 12;
+            demoState.SWAP_TOTAL_KB = gb * 1048576;
+            demoState.ZRAM_ALGO = demoState.CFG_ZRAM_ALGO || "lz4";
+            demoLogs.push(`[Demo] Đã đổi ZRAM sang ${gb} GB (${demoState.ZRAM_ALGO}).`);
+            resolve({ errno: 0, stdout: `OK=Đã đổi ZRAM sang ${gb} GB (${demoState.ZRAM_ALGO}) thành công!`, stderr: "" });
+          } else if (sub === "boost_ram") {
+            demoState.MEM_AVAIL_KB = Math.min(demoState.MEM_TOTAL_KB - 3600000, demoState.MEM_AVAIL_KB + 580000);
+            demoState.MEM_USED_KB = demoState.MEM_TOTAL_KB - demoState.MEM_AVAIL_KB;
+            demoState.ZRAM_MEM_USED_BYTES = Math.max(420000000, demoState.ZRAM_MEM_USED_BYTES - 72000000);
+            demoLogs.push("[Demo] Giải phóng & nén RAM: +566 MB khả dụng, ZRAM thu gọn 68 MB.");
+            resolve({ errno: 0, stdout: `OK=RAM khả dụng: ${Math.round(demoState.MEM_AVAIL_KB/1024)} MB (+566 MB) · ZRAM thu gọn: 68 MB · Trang huge nén lại: 4210`, stderr: "" });
+          } else if (sub === "clean_cache") {
+            demoState.DATA_AVAIL_KB += 348160;
+            demoState.DATA_USED_KB = Math.max(0, demoState.DATA_USED_KB - 348160);
+            demoLogs.push("[Demo] Dọn cache & log rác an toàn: giải phóng ~340 MB.");
+            resolve({ errno: 0, stdout: "OK=Đã dọn an toàn ~340 MB trống thêm · 18 app cache ngoài · 14 file crash/log hệ thống.", stderr: "" });
+          } else if (sub === "trim_f2fs") {
+            const before = demoState.F2FS_DIRTY_SEGS;
+            demoState.F2FS_DIRTY_SEGS = Math.max(8000, demoState.F2FS_DIRTY_SEGS - 1840);
+            demoState.F2FS_FREE_SEGS += 1840;
+            demoLogs.push(`[Demo] FSTRIM & F2FS GC: dirty ${before}->${demoState.F2FS_DIRTY_SEGS}.`);
+            resolve({ errno: 0, stdout: `OK=TRIM (sm fstrim) & F2FS GC xong · Dirty segs: ${before} → ${demoState.F2FS_DIRTY_SEGS} (giảm ${before - demoState.F2FS_DIRTY_SEGS}) · Free segs: +1840`, stderr: "" });
+          } else if (sub === "art_cleanup") {
+            demoLogs.push("[Demo] Đã dọn tệp biên dịch ART thừa.");
+            resolve({ errno: 0, stdout: "OK=Đã dọn sạch các tệp biên dịch ART/ODEX thừa an toàn.", stderr: "" });
+          } else if (sub === "quick_all") {
+            demoState.MEM_AVAIL_KB = Math.min(demoState.MEM_TOTAL_KB - 3500000, demoState.MEM_AVAIL_KB + 610000);
+            demoState.MEM_USED_KB = demoState.MEM_TOTAL_KB - demoState.MEM_AVAIL_KB;
+            demoState.F2FS_DIRTY_SEGS = Math.max(8000, demoState.F2FS_DIRTY_SEGS - 1920);
+            demoState.F2FS_FREE_SEGS += 1920;
+            demoLogs.push("[Demo] Hoàn tất tối ưu nhanh toàn diện 4 bước.");
+            resolve({ errno: 0, stdout: [
+              "============================================",
+              "  RAM & Storage Optimizer v1.0.0 (@huyzxr)",
+              `  Chế độ hiện tại: ${demoState.CFG_PROFILE}`,
+              "============================================",
+              "[1/4] Đồng bộ cấu hình kernel... -> Xong.",
+              `[2/4] RAM khả dụng: ${Math.round(demoState.MEM_AVAIL_KB/1024)} MB (+595 MB) · ZRAM thu gọn 72 MB`,
+              "[3/4] Đã dọn an toàn ~340 MB cache rác & 14 file crash/log.",
+              `[4/4] FSTRIM & F2FS GC xong · Dirty segs còn ${demoState.F2FS_DIRTY_SEGS} (-1920).`,
+              "Hoàn tất tối ưu toàn diện!"
+            ].join("\n"), stderr: "" });
+          } else if (sub === "get_log") {
+            resolve({ errno: 0, stdout: demoLogs.join("\n"), stderr: "" });
+          } else if (sub === "clear_log") {
+            demoLogs.length = 0;
+            resolve({ errno: 0, stdout: "OK=Đã xóa nhật ký.", stderr: "" });
+          } else {
+            resolve({ errno: 0, stdout: "OK=Done", stderr: "" });
+          }
+        }, delay);
+      });
+    }
+
+    function runEngine(args) {
+      return execShell(`sh "${ENGINE}" ${args}`);
+    }
+
+    function parseKV(text) {
+      const map = {};
+      text.split(/\r?\n/).forEach(line => {
+        const idx = line.indexOf("=");
+        if (idx > 0) map[line.slice(0, idx).trim()] = line.slice(idx + 1).trim();
+      });
+      return map;
+    }
+
+    function fmtGBFromKB(kb) {
+      const n = Number(kb) || 0;
+      const gb = n / 1048576;
+      return gb >= 10 ? gb.toFixed(1) + " GB" : gb.toFixed(2) + " GB";
+    }
+
+    function fmtMBOrGBFromKB(kb) {
+      const n = Number(kb) || 0;
+      if (n >= 1048576) return (n / 1048576).toFixed(2) + " GB";
+      return Math.round(n / 1024) + " MB";
+    }
+
+    function fmtBytes(bytes) {
+      const n = Number(bytes) || 0;
+      if (n >= 1073741824) return (n / 1073741824).toFixed(2) + " GB";
+      return Math.round(n / 1048576) + " MB";
+    }
+
+    function setBar(elId, pct, defaultClass) {
+      const el = document.getElementById(elId);
+      const p = Math.max(0, Math.min(100, Math.round(pct)));
+      el.style.width = p + "%";
+      let cls = defaultClass || "";
+      if (p >= 90) cls = "danger";
+      else if (p >= 78) cls = "warn";
+      el.className = "bar-fill" + (cls ? " " + cls : "");
+    }
+
+    function updateUI(m, isDemo) {
+      currentState = m;
+
+      // Header
+      const socRaw = m.SOC_NAME || "";
+      const socLabel = SOC_FRIENDLY[socRaw] ? `${SOC_FRIENDLY[socRaw]} (${socRaw})` : (socRaw || "Android");
+      const model = [m.DEVICE_BRAND, m.DEVICE_MODEL].filter(Boolean).join(" ").trim();
+      const kernShort = (m.KERNEL_VER || "").split("-")[0] || "6.1";
+      const ramGbRound = Math.round((Number(m.MEM_TOTAL_KB) || 0) / 1048576);
+      document.getElementById("deviceSub").textContent =
+        `${model ? model + " · " : ""}${socLabel} · ${ramGbRound || 12} GB RAM · Kernel ${kernShort} · @huyzxr`;
+
+      const prof = m.CFG_PROFILE || "balanced";
+      const badge = document.getElementById("profileBadge");
+      if (isDemo) {
+        badge.textContent = "Xem thử (ngoài KSU)";
+        badge.className = "pill warn";
+      } else {
+        badge.textContent = "Chế độ: " + (PROFILE_NAMES[prof] || prof);
+        badge.className = "pill " + (prof === "stock" ? "warn" : prof === "gaming" ? "purple" : "ok");
+      }
+
+      const mglruEn = m.MGLRU_ENABLED || "0x0000";
+      const mglruOn = mglruEn !== "0x0000" && mglruEn !== "0" && mglruEn !== "N/A";
+      const mglruPill = document.getElementById("mglruPill");
+      mglruPill.textContent = m.MGLRU_AVAIL === "1"
+        ? (mglruOn ? `MGLRU: Bật (${mglruEn})` : "MGLRU: Đang tắt")
+        : "MGLRU: Không hỗ trợ";
+      mglruPill.className = "pill " + (mglruOn ? "ok" : "warn");
+
+      document.getElementById("lastApplyText").textContent = m.LAST_APPLY_TIME
+        ? `Cập nhật: ${m.LAST_APPLY_TIME.slice(11, 16)}`
+        : "";
+
+      // RAM
+      const memTot = Number(m.MEM_TOTAL_KB) || 1;
+      const memUsed = Number(m.MEM_USED_KB) || 0;
+      const memAvail = Number(m.MEM_AVAIL_KB) || 0;
+      const ramPct = (memUsed * 100) / memTot;
+      document.getElementById("ramUsedText").textContent = fmtGBFromKB(memUsed);
+      document.getElementById("ramTotalText").textContent = fmtGBFromKB(memTot);
+      document.getElementById("ramPctText").textContent = Math.round(ramPct) + "%";
+      setBar("ramBar", ramPct, "");
+      document.getElementById("ramAvailText").textContent = fmtMBOrGBFromKB(memAvail);
+      document.getElementById("ramCacheText").textContent = fmtMBOrGBFromKB(m.MEM_CACHED_KB);
+      const slabTot = (Number(m.MEM_SLAB_RECLAIM_KB) || 0) + (Number(m.MEM_SLAB_UNRECLAIM_KB) || 0);
+      document.getElementById("ramSlabText").textContent = fmtMBOrGBFromKB(slabTot);
+      if (Number(m.MEM_VITAL_KB) > 0) {
+        document.getElementById("vitalChip").style.display = "";
+        document.getElementById("ramVitalText").textContent = fmtMBOrGBFromKB(m.MEM_VITAL_KB);
+      }
+
+      // ZRAM
+      const swTot = Number(m.SWAP_TOTAL_KB) || 0;
+      const swUsed = Number(m.SWAP_USED_KB) || 0;
+      const swPct = swTot > 0 ? (swUsed * 100) / swTot : 0;
+      document.getElementById("zramUsedText").textContent = fmtGBFromKB(swUsed);
+      document.getElementById("zramTotalText").textContent = swTot > 0 ? fmtGBFromKB(swTot) : "Tắt";
+      document.getElementById("zramPctText").textContent = Math.round(swPct) + "%";
+      setBar("zramBar", swPct, "purple");
+      document.getElementById("zramAlgoText").textContent = m.ZRAM_ALGO || "--";
+      const origB = Number(m.ZRAM_ORIG_BYTES) || 0;
+      const compB = Number(m.ZRAM_COMPR_BYTES) || 0;
+      const ratio = compB > 0 ? (origB / compB).toFixed(2) + "x" : "--";
+      document.getElementById("zramRatioText").textContent = ratio;
+      document.getElementById("zramMemText").textContent = fmtBytes(m.ZRAM_MEM_USED_BYTES);
+      document.getElementById("zramRecompText").textContent = m.ZRAM_RECOMP_ALGO || "không";
+
+      // Storage / F2FS / UFS
+      const dTot = Number(m.DATA_TOTAL_KB) || 1;
+      const dUsed = Number(m.DATA_USED_KB) || 0;
+      const dAvail = Number(m.DATA_AVAIL_KB) || 0;
+      const dPct = Number(m.DATA_USE_PCT) || Math.round((dUsed * 100) / dTot);
+      document.getElementById("dataUsedText").textContent = fmtGBFromKB(dUsed);
+      document.getElementById("dataTotalText").textContent = fmtGBFromKB(dTot);
+      document.getElementById("dataPctText").textContent = dPct + "%";
+      setBar("dataBar", dPct, "ok");
+      document.getElementById("dataAvailText").textContent = fmtGBFromKB(dAvail);
+      document.getElementById("f2fsDirtyText").textContent = m.F2FS_DIRTY_SEGS
+        ? Number(m.F2FS_DIRTY_SEGS).toLocaleString("vi-VN") : "--";
+      document.getElementById("f2fsFreeText").textContent = m.F2FS_FREE_SEGS
+        ? Number(m.F2FS_FREE_SEGS).toLocaleString("vi-VN") : "--";
+      document.getElementById("ufsSchedText").textContent = m.UFS_SCHED || "--";
+      document.getElementById("ufsRaText").textContent = m.UFS_RA_KB ? (m.UFS_RA_KB + " KB") : "--";
+      if (m.UFS_WB_ON !== undefined && m.UFS_WB_ON !== "") {
+        document.getElementById("wbChip").style.display = "";
+        document.getElementById("ufsWbText").textContent = m.UFS_WB_ON === "1"
+          ? `Bật (${m.UFS_WB_AVAIL_HEX || "OK"})` : "Tắt";
+      }
+
+      // Profile buttons
+      document.querySelectorAll(".prof-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.profile === prof);
+      });
+
+      // Toggles & selects
+      document.getElementById("swMglru").checked = m.CFG_MGLRU !== "0";
+      document.getElementById("swVmaRa").checked = m.CFG_VMA_RA_OFF !== "0";
+      document.getElementById("swPhantom").checked = m.CFG_PHANTOM_FIX === "1";
+
+      const selSched = document.getElementById("selSched");
+      const cfgSched = m.CFG_IO_SCHED || "auto";
+      if ([...selSched.options].some(o => o.value === cfgSched)) {
+        selSched.value = cfgSched;
+      }
+
+      // ZRAM custom panel
+      const zCustom = m.CFG_ZRAM_CUSTOM === "1";
+      document.getElementById("swZramCustom").checked = zCustom;
+      document.getElementById("zramPanel").classList.toggle("show", zCustom);
+      document.querySelectorAll("#zramSizeGroup .seg-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.zsize === (m.CFG_ZRAM_SIZE_GB || "12"));
+      });
+      document.querySelectorAll("#zramAlgoGroup .seg-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.zalgo === (m.CFG_ZRAM_ALGO || "lz4"));
+      });
+
+      // Kernel inspector
+      document.getElementById("kvSwap").textContent = m.VM_SWAPPINESS || "--";
+      document.getElementById("kvVfs").textContent = m.VM_VFS_CACHE || "--";
+      document.getElementById("kvMglru").textContent = m.MGLRU_ENABLED || "--";
+      document.getElementById("kvTtl").textContent = (m.MGLRU_MIN_TTL_MS || "0") + " ms";
+      document.getElementById("kvMinFree").textContent = (m.VM_MIN_FREE_KB || "--") + " KB";
+      document.getElementById("kvWmScale").textContent = m.VM_WATERMARK_SCALE || "--";
+      document.getElementById("kvCompact").textContent = m.VM_COMPACT_PROACT || "--";
+      document.getElementById("kvVmaRa").textContent = m.SWAP_VMA_RA || "--";
+      document.getElementById("kvRa").textContent = `${m.UFS_RA_KB || "?"} / ${m.DM_DATA_RA_KB || "?"} KB`;
+      document.getElementById("kvIostat").textContent = `${m.UFS_IOSTATS || "?"} / ${m.F2FS_IOSTAT || "?"}`;
+      const scanK = Number(m.VM_PGSCAN_KSWAPD) || 0;
+      const stealK = Number(m.VM_PGSTEAL_KSWAPD) || 0;
+      document.getElementById("kvKswapd").textContent = scanK > 0
+        ? ((stealK * 100) / scanK).toFixed(1) + "%" : "--";
+      document.getElementById("kvDirect").textContent =
+        `${Number(m.VM_PGSCAN_DIRECT || 0).toLocaleString("vi-VN")} / ${m.VM_COMPACT_STALL || 0}`;
+    }
+
+    async function refreshStatus(silent) {
+      if (busy) return;
+      try {
+        const res = await runEngine("status");
+        const m = parseKV(res.stdout);
+        updateUI(m, false);
+      } catch (e) {
+        if (!silent) {
+          updateUI({
+            DEVICE_BRAND: "iQOO", DEVICE_MODEL: "PD2352", SOC_NAME: "CLIFFS", KERNEL_VER: "6.1.145",
+            MEM_TOTAL_KB: 11555136, MEM_USED_KB: 5856468, MEM_AVAIL_KB: 5698668,
+            MEM_CACHED_KB: 4800196, MEM_SLAB_RECLAIM_KB: 338420, MEM_SLAB_UNRECLAIM_KB: 510608,
+            MEM_VITAL_KB: 767668, SWAP_TOTAL_KB: 12582908, SWAP_USED_KB: 2384760,
+            ZRAM_ALGO: "lz4", ZRAM_RECOMP_ALGO: "lz4m", ZRAM_ORIG_BYTES: 2439389184,
+            ZRAM_COMPR_BYTES: 827588778, ZRAM_MEM_USED_BYTES: 867446784,
+            DATA_TOTAL_KB: 233905740, DATA_USED_KB: 142383140, DATA_AVAIL_KB: 91391528, DATA_USE_PCT: 61,
+            F2FS_DIRTY_SEGS: 44434, F2FS_FREE_SEGS: 14951, UFS_SCHED: "vkyber", UFS_RA_KB: 256,
+            UFS_WB_ON: "1", UFS_WB_AVAIL_HEX: "0x0A", MGLRU_AVAIL: "1", MGLRU_ENABLED: "0x0007",
+            MGLRU_MIN_TTL_MS: "1000", VM_SWAPPINESS: "80", VM_VFS_CACHE: "80",
+            VM_MIN_FREE_KB: "24576", VM_WATERMARK_SCALE: "64", VM_COMPACT_PROACT: "10",
+            SWAP_VMA_RA: "false", DM_DATA_RA_KB: "128", UFS_IOSTATS: "0", F2FS_IOSTAT: "0",
+            CFG_PROFILE: "balanced", CFG_MGLRU: "1", CFG_VMA_RA_OFF: "1", CFG_PHANTOM_FIX: "0",
+            CFG_IO_SCHED: "auto", CFG_ZRAM_CUSTOM: "0", CFG_ZRAM_SIZE_GB: "12", CFG_ZRAM_ALGO: "lz4"
+          }, true);
+        }
+      }
+    }
+
+    async function loadLog() {
+      try {
+        const res = await runEngine("get_log");
+        document.getElementById("logBox").textContent = res.stdout.trim() || "(Chưa có nhật ký)";
+      } catch (e) {
+        document.getElementById("logBox").textContent = "(Chỉ đọc được nhật ký khi mở trong KernelSU / APatch Manager)";
+      }
+    }
+
+    function parseActionReply(stdout) {
+      const lines = stdout.trim().split(/\r?\n/);
+      for (let i = lines.length - 1; i >= 0; i--) {
+        if (lines[i].startsWith("OK=")) return { kind: "ok", text: lines[i].slice(3) };
+        if (lines[i].startsWith("WARN=")) return { kind: "warn", text: lines[i].slice(5) };
+        if (lines[i].startsWith("ERROR=")) return { kind: "err", text: lines[i].slice(6) };
+      }
+      return { kind: "ok", text: stdout.trim() || "Hoàn tất." };
+    }
+
+    // Event bindings: Profiles
+    document.querySelectorAll(".prof-btn").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const prof = btn.dataset.profile;
+        setBusy(true, `Đang áp dụng chế độ ${PROFILE_NAMES[prof] || prof}…`);
+        try {
+          const res = await runEngine(`apply ${prof}`);
+          const r = parseActionReply(res.stdout);
+          showResult(r.text, r.kind);
+          showToast(r.text);
+        } catch (e) {
+          showToast("Cần mở WebUI trong KernelSU / APatch / WebUI-X");
+        } finally {
+          setBusy(false);
+          await refreshStatus(true);
+          if (document.getElementById("logDetails").open) loadLog();
+        }
+      });
+    });
+
+    // Event bindings: Maintenance tools
+    async function runTool(cmd, busyMsg) {
+      setBusy(true, busyMsg);
+      try {
+        const res = await runEngine(cmd);
+        if (cmd === "quick_all") {
+          showResult(res.stdout.trim(), "ok");
+          showToast("Hoàn tất tối ưu nhanh toàn diện!");
+        } else {
+          const r = parseActionReply(res.stdout);
+          showResult(r.text, r.kind);
+          showToast(r.text);
+        }
+      } catch (e) {
+        showResult("WebUI chỉ chạy lệnh root khi mở trong KernelSU / APatch / WebUI-X.", "warn");
+        showToast("Không kết nối được KernelSU / APatch");
+      } finally {
+        setBusy(false);
+        await refreshStatus(true);
+        if (document.getElementById("logDetails").open) loadLog();
+      }
+    }
+
+    document.getElementById("btnQuickAll").addEventListener("click", () =>
+      runTool("quick_all", "Đang chạy tối ưu toàn diện (RAM + Cache + FSTRIM & F2FS GC ~8 giây)…"));
+    document.getElementById("btnBoostRam").addEventListener("click", () =>
+      runTool("boost_ram", "Đang giải phóng cache sạch, nén RAM & ZRAM Recompress…"));
+    document.getElementById("btnCleanCache").addEventListener("click", () =>
+      runTool("clean_cache", "Đang dọn cache ứng dụng & log crash hệ thống an toàn…"));
+    document.getElementById("btnTrimF2fs").addEventListener("click", () =>
+      runTool("trim_f2fs", "Đang chạy FSTRIM và gom phân mảnh F2FS (khoảng 7 giây)…"));
+    document.getElementById("btnArtClean").addEventListener("click", () =>
+      runTool("art_cleanup", "Đang dọn các tệp biên dịch ART thừa…"));
+
+    // Advanced toggles
+    async function updateCfg(key, val, toastMsg) {
+      setBusy(true);
+      try {
+        const res = await runEngine(`set_config ${key} ${val}`);
+        const r = parseActionReply(res.stdout);
+        showToast(toastMsg || r.text);
+      } catch (e) {
+        showToast("Không kết nối được KernelSU / APatch");
+      } finally {
+        setBusy(false);
+        await refreshStatus(true);
+      }
+    }
+
+    document.getElementById("swMglru").addEventListener("change", e =>
+      updateCfg("MGLRU", e.target.checked ? "1" : "0",
+        e.target.checked ? "Đã bật MGLRU (Multi-Gen LRU)." : "Đã tắt MGLRU."));
+    document.getElementById("swVmaRa").addEventListener("change", e =>
+      updateCfg("VMA_RA_OFF", e.target.checked ? "1" : "0",
+        e.target.checked ? "Đã tắt Swap VMA Readahead." : "Đã bật lại Swap VMA Readahead."));
+    document.getElementById("swPhantom").addEventListener("change", e =>
+      updateCfg("PHANTOM_FIX", e.target.checked ? "1" : "0",
+        e.target.checked ? "Đã bật chống kill tiến trình nền." : "Đã khôi phục giám sát tiến trình gốc."));
+    document.getElementById("selSched").addEventListener("change", e =>
+      updateCfg("IO_SCHED", e.target.value, `Đã đặt UFS Scheduler: ${e.target.value}`));
+
+    // ZRAM customizer
+    document.getElementById("swZramCustom").addEventListener("change", e => {
+      const on = e.target.checked;
+      document.getElementById("zramPanel").classList.toggle("show", on);
+      updateCfg("ZRAM_CUSTOM", on ? "1" : "0",
+        on ? "Đã bật tùy chỉnh ZRAM. Chọn thông số rồi bấm Áp dụng." : "Đã chuyển về giữ ZRAM gốc hệ thống.");
+    });
+
+    document.querySelectorAll("#zramSizeGroup .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#zramSizeGroup .seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        updateCfg("ZRAM_SIZE_GB", btn.dataset.zsize, `Đã chọn ZRAM ${btn.dataset.zsize} GB (bấm Áp dụng để chạy).`);
+      });
+    });
+
+    document.querySelectorAll("#zramAlgoGroup .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#zramAlgoGroup .seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        updateCfg("ZRAM_ALGO", btn.dataset.zalgo, `Đã chọn thuật toán ${btn.dataset.zalgo} (bấm Áp dụng để chạy).`);
+      });
+    });
+
+    document.getElementById("btnApplyZram").addEventListener("click", () =>
+      runTool("apply_zram", "Đang kiểm tra RAM an toàn và cấu hình lại ZRAM…"));
+
+    // Header refresh & log buttons
+    document.getElementById("btnRefresh").addEventListener("click", async () => {
+      await refreshStatus(false);
+      showToast("Đã cập nhật thông số trực tiếp.");
+    });
+
+    document.getElementById("btnAutoRefresh").addEventListener("click", e => {
+      autoRefresh = !autoRefresh;
+      e.target.textContent = "Tự cập nhật 5s: " + (autoRefresh ? "Bật" : "Tắt");
+      setupTimer();
+    });
+
+    document.getElementById("logDetails").addEventListener("toggle", e => {
+      if (e.target.open) loadLog();
+    });
+    document.getElementById("btnReloadLog").addEventListener("click", loadLog);
+    document.getElementById("btnClearLog").addEventListener("click", async () => {
+      try {
+        await runEngine("clear_log");
+        loadLog();
+        showToast("Đã xóa nhật ký.");
+      } catch (e) {
+        showToast("Không thể xóa nhật ký ngoài KSU.");
+      }
+    });
+
+    function setupTimer() {
+      if (refreshTimer) clearInterval(refreshTimer);
+      if (autoRefresh) {
+        refreshTimer = setInterval(() => {
+          if (!busy && !document.hidden) refreshStatus(true);
+        }, 5000);
+      }
+    }
+
+    refreshStatus(false);
+    setupTimer();
+  </script>
+</body>
+</html>
