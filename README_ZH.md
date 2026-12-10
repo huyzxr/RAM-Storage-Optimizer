@@ -1,13 +1,13 @@
 <div align="center">
-  <img src="assets/banner.svg" alt="RAM & Storage Optimizer Banner" width="100%" />
+  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.3.0 iOS Liquid Glass Banner" width="100%" />
 
   <br/><br/>
 
-  [![Release](https://img.shields.io/github/v/release/huyzxr/RAM-Storage-Optimizer?style=for-the-badge&color=2563eb&label=最新版本)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/latest)
-  [![Downloads](https://img.shields.io/github/downloads/huyzxr/RAM-Storage-Optimizer/total?style=for-the-badge&color=10b981&label=总下载量)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases)
-  [![Android](https://img.shields.io/badge/Android-14%20%E2%80%93%2016-3ddc84?style=for-the-badge&logo=android&logoColor=white)](#兼容性与安装)
-  [![Kernel](https://img.shields.io/badge/Linux%20GKI-6.1%2B-7c3aed?style=for-the-badge&logo=linux&logoColor=white)](#核心亮点)
-  [![License](https://img.shields.io/badge/License-MIT-475569?style=for-the-badge)](LICENSE)
+  [![Release](https://img.shields.io/github/v/release/huyzxr/RAM-Storage-Optimizer?style=for-the-badge&color=007aff&label=版本)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/latest)
+  [![Downloads](https://img.shields.io/github/downloads/huyzxr/RAM-Storage-Optimizer/total?style=for-the-badge&color=34c759&label=下载量)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases)
+  [![UI](https://img.shields.io/badge/WebUI-iOS%20Liquid%20Glass-5856d6?style=for-the-badge)](https://huyzxr.github.io/RAM-Storage-Optimizer/)
+  [![Kernel](https://img.shields.io/badge/Linux%20GKI-6.1%2B-af52de?style=for-the-badge&logo=linux&logoColor=white)](#核心特性)
+  [![License](https://img.shields.io/badge/License-MIT-636366?style=for-the-badge)](LICENSE)
 
   <br/>
 
@@ -15,63 +15,53 @@
 
   <br/>
 
-  **[🌐 官网介绍与在线 WebUI 演示](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
-  **[⬇️ 下载模块 v2.2.0 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.2.0/RAM_Storage_Optimizer_v2.2.0_huyzxr.zip)** ·
+  **[🌐 展示页面与 iOS WebUI 交互演示](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
+  **[⬇️ 下载 v2.3.0 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.0/RAM_Storage_Optimizer_v2.3.0_huyzxr.zip)** ·
   **[📜 更新日志](CHANGELOG.md)**
 
 </div>
 
 ---
 
-## 项目简介
+## 简介
 
-**RAM & Storage Optimizer v2.2.0** 是一款支持多语言（**越南语 · English · 简体中文 · Русский**）的 **KernelSU / KernelSU Next / APatch / Magisk** 内核级优化模块，默认仅开启零副作用核心项（MGLRU、VMA RA、UFS/F2FS、`sched_schedstats=0`、TCP `fq_codel`），新增温控稳帧游戏模式与实时温度/降频监控。，针对 **Linux GKI 6.1+** 提供全面且真实的 **内存 (RAM/ZRAM)**、**闪存 (UFS 4.0 / F2FS)** 与 **系统流畅度 (CPU WALT 触控加速、uclamp、Adreno GPU、ART 应用编译、动画缩放、TCP 低延迟)** 调优——**无玄学参数、不锁高频、零常驻后台守护进程**。
+**RAM & Storage Optimizer v2.3.0** 是一款支持四语（**Tiếng Việt · English · 简体中文 · Русский**）的 **KernelSU / APatch / Magisk** 内核级优化模块，全新采用 **iOS 18 / 26 液态玻璃风格 WebUI（支持自动 / 浅色 / 深色模式）**，专注 **RAM (MGLRU、ZRAM)**、**UFS 4.0 / F2FS**、**TCP (`fq_codel`)** 与 **温控稳帧游戏模式**。
 
-基于 **骁龙 8s Gen 3 (SM8635 / PD2352)** 实测打造，采用全动态节点与频表探测，完美兼容 **OriginOS 5 (Android 15)**、**OriginOS 6 (Android 16)** 及其他 Android 14–16 设备。
-
----
-
-## 核心亮点
-
-### 1. 内核级内存与 ZRAM 优化
-- **启用 MGLRU（多代 LRU）**：开启 `/sys/kernel/mm/lru_gen/enabled`（`0x0007`）并按模式配置 `min_ttl_ms`，显著减少直接内存回收卡顿，提高 `kswapd` 回收效率。
-- **关闭 Swap VMA 预读（`vma_ra_enabled=false`）**：减少 ZRAM 换入时的无效相邻页解压开销。
-- **零中断实时内存整理**：支持 `drop_caches=3` → `compact_memory=1` → `zram0/recompress`（`lz4m`/`zstd`）→ `zram0/compact=1`，无需 `swapoff`。
-- **安全自定义 ZRAM（可选）**：默认保留系统原厂 ZRAM 与 OriginOS ZHP / 内存融合；若启用自定义（`4–16 GB`，`lz4`/`zstd`/`lzo-rle`），内置 `可用内存 > ZRAM 已用 + 1 GB` 安全检查并自动暂停/恢复 `zhpd`。
-
-### 2. 系统流畅度全面增强
-- **CPU WALT 触控加速与 uclamp**：自动探测 CPU 策略与频表，将触控加速扩展至大核丛集（`Cortex-A720`），设置 `down_rate_limit_us`（`15–25 ms`）防止 120Hz 滑动掉频，关闭 `sched_schedstats=0` 并提升 `top-app` 调度优先级。
-- **Adreno GPU (KGSL) 调优**：提升 `idle_timer`（`100–200 ms`）防止滑动帧间过早休眠，游戏模式同步内存总线（`bus_split=0`）。
-- **ART 应用编译（带实时进度条）**：支持后台运行 `speed-profile` / `speed` 编译用户应用为原生 ARM64 机器码，实时显示进度并可随时停止，启动提速 20–40%。
-- **界面动画缩放与 TCP 低延迟**：一键切换 `默认 / 0.5x / 0.75x / 0.85x / 1.0x`；关闭 `tcp_slow_start_after_idle`、开启 TFO (`3`)、降低缓冲膨胀（`notsent_lowat` 与 `fq_codel`）。
-
-### 3. UFS 4.0 / F2FS 存储优化与 100% 安全清理
-- 降低 UFS `read_ahead_kb`（`256 / 128 KB`）避免随机读取放大，关闭冗余 `iostats`，完整保留 **UFS WriteBooster**。
-- **FSTRIM + 6 秒安全 F2FS GC**：带 `trap` 异常保护，确保 `gc_urgent` 始终归零。
-- **100% 安全缓存与日志清理**：仅调用 `pm trim-caches`、清理 `Android/data/*/cache/*`、清理 `tombstones`/`anr`/`dropbox` 及 `pm art cleanup`，绝不触碰个人照片、聊天、登录数据、`code_cache` 或 `Android/obb`。
-
-### 4. 多语言 WebUI（VI / EN / 中文 / RU）与零守护进程
-- 自动匹配系统语言并支持右上角一键切换 `VI | EN | 中文 | RU`；首次开机自动备份 `stock_snapshot.conf`，切换系统默认或卸载模块均可完整还原。
-- **0 KB 后台常驻**：`service.sh` 开机应用后立即退出，零额外耗电。
+- **零副作用精简默认**：仅默认开启真正有效的内核优化项，不增加发热或耗电。
+- **Zero Daemon 零后台**：开机应用后立即退出，0 常驻进程。
+- **0% 冲突黄金搭档**：可与 **[@huyzxr/Snapdragon-Perf-Engine](https://github.com/huyzxr/Snapdragon-Perf-Engine)** 完美共存。
 
 ---
 
-## 兼容性与安装
+## v2.3.0 更新亮点 — iOS 18/26 液态玻璃 UI
 
-| 环境 | 状态 | 说明 |
-| :--- | :---: | :--- |
-| **OriginOS 6 (Android 16)** | ✅ 实测完美 | 已在 PD2352（骁龙 8s Gen 3）实机验证 |
-| **OriginOS 5 (Android 15)** | ✅ 稳定运行 | 开启内存融合时建议保持关闭“覆盖原厂 ZRAM” |
-| **Android 14 – 16 (GKI 6.1+)** | ✅ 广泛支持 | 自动探测 `f2fs`、`sd*`、`ufshc`、`walt`、`kgsl`、`lru_gen` |
-| **KernelSU / KSU Next / APatch** | ✅ 完整支持 | 原生 WebUI + Action 按钮 + `updateJson` 在线更新 |
-| **Magisk 27+** | ✅ 完整支持 | Action + `updateJson`（搭配 **WebUI-X** 打开 WebUI） |
+- **自动 / 浅色 / 深色三态主题**：跟随系统自动切换，亦可在悬浮毛玻璃顶栏一键切换。
+- **Apple 小组件风格三环监控**：直观显示 **物理内存 RAM**、**ZRAM 交换** 与 **`/data` F2FS 存储** 的实时占用。
+- **原汁原味 iOS 设计语言**：Inset Grouped 分组玻璃卡片、SF 风格圆角矩形图标、绿色弹簧开关 (`51×31px`)、分段控制器与控制中心 2×2 模式卡片。
+- **实时温度与 GPU 降频监控**：同屏监测电池/CPU/机身温度及 GPU/CPU X4 上限频率。
 
-1. 前往 **[Releases](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/latest)** 下载 `RAM_Storage_Optimizer_v2.2.0_huyzxr.zip`。
-2. 在 **KernelSU / APatch / Magisk Manager** 中刷入并**重启设备**。
-3. 打开模块 **WebUI** 实时查看系统状态、切换模式或一键优化。
+---
+
+## 核心特性
+
+- **Kernel 6.1 内存调优**：MGLRU (`0x0007`)、关闭 Swap VMA 预读、一键无重启内存整理与 ZRAM 重压缩、安全自定义 ZRAM（默认关闭保留原厂 ZHP）。
+- **UFS 4.0 & F2FS 维护**：智能 `read_ahead_kb` (`256 / 128 KB`)、关闭 `iostats`、保留 WriteBooster、FSTRIM + 6 秒安全 F2FS GC、100% 安全缓存与崩溃日志清理。
+- **TCP 低缓冲膨胀与 ART 编译**：`tcp_slow_start_after_idle=0`、`TFO=3`、`fq_codel`，支持后台 ARM64 ART 编译（`speed-profile` / `speed`）与实时进度控制。
+
+---
+
+## 安装与校验
+
+1. 下载 **[RAM_Storage_Optimizer_v2.3.0_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.0/RAM_Storage_Optimizer_v2.3.0_huyzxr.zip)**。
+2. 在 **KernelSU / APatch / Magisk** 中刷入并重启。
+3. 打开 **WebUI**（Magisk 可配合 **WebUI-X**）体验全新 iOS 液态玻璃面板。
+
+```text
+SHA-256: c64fdff7c1a08445aaaf6fbce47322046e455a0f4fd8a6fd3fa5d3f439eecd2b
+```
 
 ---
 
 ## 作者与许可
 
-- 开发者：**[@huyzxr](https://github.com/huyzxr)** · 基于 **[MIT License](LICENSE)** 开源
+- 由 **[@huyzxr](https://github.com/huyzxr)** 开发 · 基于 **[MIT License](LICENSE)** 开源。

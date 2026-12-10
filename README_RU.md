@@ -1,13 +1,13 @@
 <div align="center">
-  <img src="assets/banner.svg" alt="RAM & Storage Optimizer Banner" width="100%" />
+  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.3.0 iOS Liquid Glass Banner" width="100%" />
 
   <br/><br/>
 
-  [![Release](https://img.shields.io/github/v/release/huyzxr/RAM-Storage-Optimizer?style=for-the-badge&color=2563eb&label=Релиз)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/latest)
-  [![Downloads](https://img.shields.io/github/downloads/huyzxr/RAM-Storage-Optimizer/total?style=for-the-badge&color=10b981&label=Загрузки)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases)
-  [![Android](https://img.shields.io/badge/Android-14%20%E2%80%93%2016-3ddc84?style=for-the-badge&logo=android&logoColor=white)](#совместимость-и-установка)
-  [![Kernel](https://img.shields.io/badge/Linux%20GKI-6.1%2B-7c3aed?style=for-the-badge&logo=linux&logoColor=white)](#основные-возможности)
-  [![License](https://img.shields.io/badge/License-MIT-475569?style=for-the-badge)](LICENSE)
+  [![Release](https://img.shields.io/github/v/release/huyzxr/RAM-Storage-Optimizer?style=for-the-badge&color=007aff&label=Версия)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/latest)
+  [![Downloads](https://img.shields.io/github/downloads/huyzxr/RAM-Storage-Optimizer/total?style=for-the-badge&color=34c759&label=Загрузки)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases)
+  [![UI](https://img.shields.io/badge/WebUI-iOS%20Liquid%20Glass-5856d6?style=for-the-badge)](https://huyzxr.github.io/RAM-Storage-Optimizer/)
+  [![Kernel](https://img.shields.io/badge/Linux%20GKI-6.1%2B-af52de?style=for-the-badge&logo=linux&logoColor=white)](#основные-возможности)
+  [![License](https://img.shields.io/badge/License-MIT-636366?style=for-the-badge)](LICENSE)
 
   <br/>
 
@@ -15,9 +15,9 @@
 
   <br/>
 
-  **[🌐 Сайт проекта и живое демо WebUI](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
-  **[⬇️ Скачать v2.2.0 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.2.0/RAM_Storage_Optimizer_v2.2.0_huyzxr.zip)** ·
-  **[📜 Список изменений](CHANGELOG.md)**
+  **[🌐 Страница проекта и демо iOS WebUI](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
+  **[⬇️ Скачать v2.3.0 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.0/RAM_Storage_Optimizer_v2.3.0_huyzxr.zip)** ·
+  **[📜 История изменений](CHANGELOG.md)**
 
 </div>
 
@@ -25,54 +25,43 @@
 
 ## Описание
 
-**RAM & Storage Optimizer v2.2.0** — мультиязычный (**VI · EN · 中文 · Русский**) root-модуль для **KernelSU / KernelSU Next / APatch / Magisk** с умными настройками по умолчанию (только чистая польза без нагрева: MGLRU, VMA RA, `sched_schedstats=0`, UFS/F2FS, TCP `fq_codel`), термо-оптимизированным игровым режимом Perf-per-Watt и мониторингом троттлинга CPU/GPU в реальном времени.
+**RAM & Storage Optimizer v2.3.0** — мультиязычный (**VI · EN · 中文 · RU**) root-модуль для **KernelSU / APatch / Magisk** с полностью новым **WebUI в стиле iOS 18 / 26 Liquid Glass (Авто / Светлая / Тёмная тема)** и тонкой оптимизацией ядра Linux `GKI 6.1+`: **RAM (MGLRU, ZRAM)**, **UFS 4.0 / F2FS**, **TCP (`fq_codel`)** и **игрового режима Perf-per-Watt**.
 
-Настроен и протестирован на **Snapdragon 8s Gen 3 (SM8635 / PD2352)** с динамическим определением узлов `sysfs` и таблиц частот — стабильно работает на **OriginOS 5 (Android 15)**, **OriginOS 6 (Android 16)** и других устройствах Android 14–16.
+- **Умные настройки по умолчанию**: Включены только оптимизации без компромиссов по нагреву и батарее.
+- **Zero Daemon**: Применяет параметры при старте и завершается — **0 фоновых процессов**.
+- **0% конфликтов**: Полностью совместим с парным модулем **[@huyzxr/Snapdragon-Perf-Engine](https://github.com/huyzxr/Snapdragon-Perf-Engine)**.
+
+---
+
+## Новое в v2.3.0 — Стиль iOS 18/26 Liquid Glass
+
+- **Адаптивные темы (Авто / Светлая / Тёмная)**: Подстраивается под систему и мгновенно переключается кнопкой на парящей стеклянной панели.
+- **3 круговых виджета в стиле Apple**: Наглядный мониторинг **RAM**, **ZRAM** и **`/data` F2FS** в реальном времени.
+- **Аутентичные компоненты iOS**: Списки **Inset Grouped**, иконки-сквирклы в стиле SF Symbols, зелёные пружинные тумблеры (`51×31px`), сегментные переключатели и плитки профилей в стиле Control Center.
+- **Мониторинг температуры и троттлинга GPU**: Отображение нагрева батареи/CPU/корпуса и лимитов GPU/CPU X4.
 
 ---
 
 ## Основные возможности
 
-### 1. Оптимизация RAM и ZRAM на уровне ядра
-- **Активация MGLRU (Multi-Gen LRU)**: включает `/sys/kernel/mm/lru_gen/enabled` (`0x0007`) с `min_ttl_ms` под каждый профиль, уменьшая статтеры от `direct reclaim` и повышая эффективность `kswapd`.
-- **Отключение Swap VMA Readahead (`vma_ra_enabled=false`)**: устраняет лишнюю распаковку соседних страниц ZRAM.
-- **Мгновенная очистка и сжатие без простоя**: `drop_caches=3` → `compact_memory=1` → `zram0/recompress` (`lz4m`/`zstd`) → `zram0/compact=1` без `swapoff`.
-- **Безопасная настройка ZRAM (опционально)**: по умолчанию сохраняет штатный ZRAM и ZHP / Расширение ОЗУ OriginOS; при ручной настройке (`4–16 ГБ`, `lz4`/`zstd`/`lzo-rle`) проверяет запас `MemAvailable > SwapUsed + 1 ГБ` и корректно приостанавливает `zhpd`.
-
-### 2. Комплексное повышение плавности
-- **CPU WALT Touch Boost и uclamp**: автоматически читает таблицу частот SoC, добавляет буст на кластер больших ядер (`Cortex-A720`), задаёт `down_rate_limit_us` (`15–25 мс`) для плавных 120 Гц, отключает `sched_schedstats=0` и повышает приоритет `top-app`.
-- **Оптимизация GPU Adreno (KGSL)**: увеличивает `idle_timer` (`100–200 мс`) против раннего сна GPU при прокрутке и синхронизирует шину памяти (`bus_split=0`) в игровом режиме.
-- **Компилятор приложений ART с живым прогрессом**: фоновая компиляция пользовательских приложений (`speed-profile` / `speed`) в нативный код ARM64 с прогресс-баром и кнопкой Стоп в WebUI — запуск приложений быстрее на 20–40%.
-- **Скорость анимаций и низкий пинг TCP**: выбор `Сток / 0.5x / 0.75x / 0.85x / 1.0x`; отключение `tcp_slow_start_after_idle=0`, Fast Open (`3`), снижение bufferbloat (`notsent_lowat` и `fq_codel`).
-
-### 3. UFS 4.0 / F2FS и 100% безопасная очистка
-- Снижает `read_ahead_kb` (`256 / 128 КБ`) против избыточного чтения, отключает `iostats`, сохраняет **UFS WriteBooster**.
-- **FSTRIM + 6-секундный F2FS GC** с гарантированным сбросом `gc_urgent=0` через `trap`.
-- **100% безопасная очистка кэша и краш-логов**: `pm trim-caches`, содержимое `Android/data/*/cache/`, `tombstones`/`anr`/`dropbox` и `pm art cleanup`. Фото, видео, чаты, аккаунты, `code_cache` и `Android/obb` не затрагиваются.
-
-### 4. Мультиязычный WebUI (VI / EN / 中文 / RU) и Zero Daemon
-- Автоопределение языка системы и мгновенное переключение `VI | EN | 中文 | RU` в шапке WebUI.
-- Автоматический снимок заводских настроек `stock_snapshot.conf` при первом запуске — режим **Сток** и удаление модуля полностью возвращают исходные параметры.
-- **0 КБ фонового демона**: `service.sh` применяет настройки после загрузки и завершается.
+- **Память ядра 6.1**: MGLRU (`0x0007`), отключение Swap VMA Readahead, сжатие ОЗУ и ZRAM Recompress в 1 клик, опциональная безопасная настройка ZRAM.
+- **UFS 4.0 и F2FS**: Оптимальный `read_ahead_kb` (`256 / 128 КБ`), отключение `iostats`, сохранение WriteBooster, FSTRIM + безопасный 6с цикл F2FS GC и 100% безопасная очистка кэша/краш-логов.
+- **Сеть TCP и ART-компилятор**: `tcp_slow_start_after_idle=0`, `TFO=3`, `fq_codel`, плюс фоновая компиляция ARM64 ART (`speed-profile` / `speed`) с прогресс-баром.
 
 ---
 
-## Совместимость и установка
+## Установка и контрольная сумма
 
-| Среда | Статус | Примечание |
-| :--- | :---: | :--- |
-| **OriginOS 6 (Android 16)** | ✅ Проверено | Протестировано напрямую на PD2352 (Snapdragon 8s Gen 3) |
-| **OriginOS 5 (Android 15)** | ✅ Стабильно | Оставьте *Переопределить ZRAM* выкл., если активно Расширение ОЗУ |
-| **Android 14 – 16 (GKI 6.1+)** | ✅ Поддержка | Автоопределение `f2fs`, `sd*`, `ufshc`, `policy*`, `walt`, `kgsl`, `lru_gen` |
-| **KernelSU / KSU Next / APatch** | ✅ Полная | Встроенный WebUI + кнопка Action + автообновления `updateJson` |
-| **Magisk 27+** | ✅ Полная | Action + `updateJson` (для WebUI используйте **WebUI-X**) |
+1. Скачайте **[RAM_Storage_Optimizer_v2.3.0_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.0/RAM_Storage_Optimizer_v2.3.0_huyzxr.zip)**.
+2. Установите через **KernelSU / APatch / Magisk** и перезагрузите смартфон.
+3. Откройте **WebUI** (в Magisk используйте **WebUI-X**) и оцените интерфейс iOS Liquid Glass.
 
-1. Скачайте `RAM_Storage_Optimizer_v2.2.0_huyzxr.zip` со страницы **[Releases](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/latest)**.
-2. Установите модуль в **KernelSU / APatch / Magisk Manager** и **перезагрузите устройство**.
-3. Откройте **WebUI** для мониторинга, выбора профиля и оптимизации в 1 клик.
+```text
+SHA-256: c64fdff7c1a08445aaaf6fbce47322046e455a0f4fd8a6fd3fa5d3f439eecd2b
+```
 
 ---
 
 ## Автор и лицензия
 
-- Разработчик: **[@huyzxr](https://github.com/huyzxr)** · Лицензия: **[MIT](LICENSE)**
+- Разработано **[@huyzxr](https://github.com/huyzxr)** · Лицензия **[MIT License](LICENSE)**.

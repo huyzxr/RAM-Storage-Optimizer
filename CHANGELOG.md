@@ -1,5 +1,13 @@
 # Changelog — RAM & Storage Optimizer
 
+## v2.3.0 (2026-12-11) — iOS 18/26 Liquid Glass WebUI Edition
+- **Thiết kế lại toàn bộ WebUI theo phong cách iOS 18 / 26 Liquid Glass (`@huyzxr`)**:
+  - **Hỗ trợ cả Sáng & Tối tự động (`Auto / Light / Dark`)**: Tự đồng bộ theo chế độ hệ thống (`prefers-color-scheme`) kèm nút chuyển nhanh trên thanh kính mờ nổi.
+  - **3 Vòng tròn giám sát kiểu Apple Widget**: Hiển thị tức thì phần trăm & dung lượng **RAM vật lý**, **ZRAM nén** và **Bộ nhớ lưu trữ (`/data · F2FS`)** với hiệu ứng chuyển động mượt và tự đổi màu cảnh báo khi tải cao.
+  - **Ngôn ngữ thiết kế iOS nguyên bản**: Thanh điều hướng Liquid Glass nổi, tiêu đề lớn kiểu SF Pro Display, icon squircle sắc nét dạng SF Symbols, danh sách nhóm **Inset Grouped** có đường kẻ mảnh, **công tắc xanh lò xo iOS (`51×31px`)**, **Segmented Control** và **Control Center 2×2 tiles** cho 4 chế độ.
+  - **Trang GitHub Pages & WebUI Demo tương tác hoàn toàn mới**: Khung iPhone Dynamic Island nhúng trực tiếp WebUI tương tác, đồng bộ tức thì cả ngôn ngữ (`VI / EN / 中文 / RU`) lẫn chế độ màu (`Tự động / Sáng / Tối`).
+- **Giữ nguyên 100% lõi tối ưu ổn định & tinh gọn của v2.2.0**: Mặc định chỉ bật các tính năng thuần lợi ích, chế độ Gaming Perf-per-Watt, giám sát nhiệt độ / cảnh báo bóp xung GPU và 0% xung đột với `Snapdragon-Perf-Engine`.
+
 ## v2.2.0 (2026-12-10) — Best-Only Defaults & Thermal-Aware Gaming
 - **Tinh gọn mặc định (Chỉ bật sẵn những tính năng tốt nhất — 0 đánh đổi pin/nhiệt)**:
   - **Bật mặc định:** MGLRU (`0x0007`), tắt Swap VMA Readahead (`vma_ra_enabled=false`), tắt `sched_schedstats=0`, tối ưu UFS 4.0 & F2FS (`read_ahead_kb`, `iostats=0`, giữ `WriteBooster=1`) và giảm trễ TCP (`fq_codel`, `slow_start=0`, `TFO=3`, `notsent_lowat`).

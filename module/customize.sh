@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# customize.sh — RAM & Storage Optimizer v2.2.0 (@huyzxr) · VI / EN / 中文 / RU
+# customize.sh — RAM & Storage Optimizer v2.3.0 (@huyzxr) · VI / EN / 中文 / RU
 
 _loc="$(getprop persist.sys.locale 2>/dev/null)"
 [ -z "$_loc" ] && _loc="$(getprop persist.sys.language 2>/dev/null)"
@@ -21,8 +21,8 @@ t() {
 }
 
 ui_print "================================================"
-ui_print "  RAM & Storage Optimizer v2.2.0 (VI/EN/中文/RU)"
-ui_print "  Best-Only Defaults · Thermal-Aware · @huyzxr  "
+ui_print "  RAM & Storage Optimizer v2.3.0 (VI/EN/中文/RU)"
+ui_print "  iOS Liquid Glass UI · Thermal-Aware · @huyzxr "
 ui_print "================================================"
 
 MODEL="$(getprop ro.product.model 2>/dev/null)"
@@ -114,8 +114,8 @@ EOF
 fi
 
 ui_print ""
-ui_print "=== $(t 'MỚI TRONG v2.2.0' 'NEW IN v2.2.0' 'v2.2.0 更新亮点' 'НОВОЕ В v2.2.0') ==="
-ui_print "+ $(t 'Mặc định tinh gọn: chỉ bật MGLRU, VMA RA, UFS/F2FS, schedstats=0 & TCP fq_codel' 'Best-only defaults: MGLRU, VMA RA, UFS/F2FS, schedstats=0 & TCP fq_codel' '默认仅开启零副作用项：MGLRU、VMA RA、UFS/F2FS、schedstats=0、TCP fq_codel' 'Умные умолчания: только MGLRU, VMA RA, UFS/F2FS, schedstats=0 и TCP fq_codel')"
-ui_print "+ $(t 'Gaming mới theo hướng Perf-per-Watt: mát CPU/DDR, hạn chế bóp GPU xuống 255 MHz' 'Thermal-aware Gaming mode: cooler CPU/DDR to avoid GPU thermal throttling' '温控优先游戏模式：降低 CPU/DDR 发热，避免 GPU 被锁频至 255 MHz' 'Игровой режим Perf-per-Watt: меньше нагрев CPU/DDR и защита от троттлинга GPU')"
-ui_print "+ $(t 'Hiển thị trực tiếp nhiệt độ Pin/CPU & cảnh báo bóp xung GPU trong WebUI' 'Live Battery/CPU temperature & GPU thermal throttling alert in WebUI' 'WebUI 实时显示电池/CPU 温度与 GPU 温控降频警告' 'Мониторинг температуры батареи/CPU и предупреждение о троттлинге GPU в WebUI')"
+ui_print "=== $(t 'MỚI TRONG v2.3.0' 'NEW IN v2.3.0' 'v2.3.0 更新亮点' 'НОВОЕ В v2.3.0') ==="
+ui_print "+ $(t 'Giao diện WebUI phong cách iOS 18/26 Liquid Glass hoàn toàn mới (Sáng / Tối / Tự động)' 'All-new iOS 18/26 Liquid Glass WebUI with Auto, Light & Dark themes' '全新 iOS 18/26 液态玻璃风格 WebUI（支持自动 / 浅色 / 深色模式）' 'Полностью новый WebUI в стиле iOS 18/26 Liquid Glass (Авто / Светлая / Тёмная тема)')"
+ui_print "+ $(t 'Vòng tròn giám sát trực quan RAM / ZRAM / F2FS, danh sách iOS Inset Grouped & công tắc mượt' 'Circular telemetry rings (RAM/ZRAM/F2FS), iOS Inset Grouped rows & spring switches' '环形实时监控仪表（RAM/ZRAM/F2FS）、iOS 分组玻璃列表与顺滑开关' 'Круговые индикаторы RAM/ZRAM/F2FS, списки iOS Inset Grouped и плавные тумблеры')"
+ui_print "+ $(t 'Giữ nguyên mặc định tinh gọn, chế độ Gaming Perf-per-Watt & 0% xung đột' 'Keeps best-only defaults, Perf-per-Watt Gaming mode & zero-daemon efficiency' '延续零副作用默认配置、能效优先游戏模式与零常驻后台设计' 'Сохранены оптимальные умолчания, игровой режим Perf-per-Watt и Zero Daemon')"
 ui_print "================================================"

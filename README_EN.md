@@ -1,13 +1,13 @@
 <div align="center">
-  <img src="assets/banner.svg" alt="RAM & Storage Optimizer Banner" width="100%" />
+  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.3.0 iOS Liquid Glass Banner" width="100%" />
 
   <br/><br/>
 
-  [![Release](https://img.shields.io/github/v/release/huyzxr/RAM-Storage-Optimizer?style=for-the-badge&color=2563eb&label=Release)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/latest)
-  [![Downloads](https://img.shields.io/github/downloads/huyzxr/RAM-Storage-Optimizer/total?style=for-the-badge&color=10b981&label=Downloads)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases)
-  [![Android](https://img.shields.io/badge/Android-14%20%E2%80%93%2016-3ddc84?style=for-the-badge&logo=android&logoColor=white)](#compatibility)
-  [![Kernel](https://img.shields.io/badge/Linux%20GKI-6.1%2B-7c3aed?style=for-the-badge&logo=linux&logoColor=white)](#highlights)
-  [![License](https://img.shields.io/badge/License-MIT-475569?style=for-the-badge)](LICENSE)
+  [![Release](https://img.shields.io/github/v/release/huyzxr/RAM-Storage-Optimizer?style=for-the-badge&color=007aff&label=Release)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/latest)
+  [![Downloads](https://img.shields.io/github/downloads/huyzxr/RAM-Storage-Optimizer/total?style=for-the-badge&color=34c759&label=Downloads)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases)
+  [![UI](https://img.shields.io/badge/WebUI-iOS%20Liquid%20Glass-5856d6?style=for-the-badge)](https://huyzxr.github.io/RAM-Storage-Optimizer/)
+  [![Kernel](https://img.shields.io/badge/Linux%20GKI-6.1%2B-af52de?style=for-the-badge&logo=linux&logoColor=white)](#key-features)
+  [![License](https://img.shields.io/badge/License-MIT-636366?style=for-the-badge)](LICENSE)
 
   <br/>
 
@@ -15,8 +15,8 @@
 
   <br/>
 
-  **[🌐 Landing Page & Interactive WebUI Demo](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
-  **[⬇️ Download v2.2.0 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.2.0/RAM_Storage_Optimizer_v2.2.0_huyzxr.zip)** ·
+  **[🌐 Landing Page & Interactive iOS WebUI Demo](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
+  **[⬇️ Download v2.3.0 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.0/RAM_Storage_Optimizer_v2.3.0_huyzxr.zip)** ·
   **[📜 Changelog](CHANGELOG.md)**
 
 </div>
@@ -25,71 +25,57 @@
 
 ## Overview
 
-**RAM & Storage Optimizer v2.2.0** is a multi-language (**Vietnamese · English · Simplified Chinese · Russian**) root module for **KernelSU / KernelSU Next / APatch / Magisk** with **best-only zero-tradeoff defaults** (MGLRU, VMA RA OFF, `sched_schedstats=0`, UFS/F2FS & TCP `fq_codel`), **thermal-aware Gaming mode**, live CPU/GPU throttling monitor, and **zero background daemon**.
+**RAM & Storage Optimizer v2.3.0** is a 4-language (**VI · EN · 中文 · RU**) root module for **KernelSU / KernelSU Next / APatch / Magisk**, featuring an all-new **iOS 18 / 26 Liquid Glass WebUI (Auto Light / Dark)** and precision Linux `GKI 6.1+` kernel tuning for **RAM (MGLRU, ZRAM)**, **UFS 4.0 / F2FS**, **TCP (`fq_codel`)**, and **Thermal-Aware Gaming**.
 
-Engineered and verified on **Snapdragon 8s Gen 3 (SM8635 / PD2352)** with dynamic sysfs/frequency auto-detection so it works safely on **OriginOS 5 (Android 15)**, **OriginOS 6 (Android 16)**, and other Android 14–16 devices.
-
----
-
-## Highlights
-
-### 1. Kernel-Level RAM & ZRAM Optimization
-- **MGLRU (Multi-Gen LRU)**: Unlocks `/sys/kernel/mm/lru_gen/enabled` (`0x0007`) + profile-tuned `min_ttl_ms` to protect hot working sets, slash direct reclaim stalls, and improve `kswapd` efficiency.
-- **Swap VMA Readahead OFF (`vma_ra_enabled=false`)**: Eliminates unnecessary decompression of adjacent ZRAM pages.
-- **Zero-Downtime Live RAM Boost**: Runs `sync` → `drop_caches=3` → `compact_memory=1` → `zram0/recompress` (`lz4m`/`zstd`) → `zram0/compact=1` without `swapoff`.
-- **Safe Optional ZRAM Customizer**: Keeps stock ZRAM & OriginOS ZHP/Memory Fusion untouched by default. When custom ZRAM (`4–16 GB`, `lz4` / `zstd` / `lzo-rle`) is enabled, enforces a `MemAvailable > SwapUsed + 1 GB` safety guard and cleanly pauses/resumes `zhpd`.
-
-### 2. Full System Smoothness Suite
-- **CPU WALT Touch Boost & uclamp**: Auto-detects SoC CPU policies & frequency tables, extends touch boost to big clusters (`Cortex-A720`), sets `down_rate_limit_us` (`15–25 ms`) to prevent 120Hz frame-to-frame drops, tunes `upmigrate / downmigrate`, disables `sched_schedstats=0`, and enables `top-app` `uclamp` latency priority.
-- **Adreno GPU (KGSL) Tuning**: Raises `idle_timer` (`100–200 ms`) so GPU stays warm across scrolls/frames and sets `bus_split=0` in Gaming.
-- **Background ART App Compiler**: Pre-compiles installed user apps (`speed-profile` or `speed`) to native ARM64 code with a live progress bar and Stop button right in WebUI — 20–40% faster app launch & smoother scrolling.
-- **UI Animation Scale**: 1-tap switcher (`Stock / 0.5x / 0.75x / 0.85x / 1.0x`).
-- **TCP Low-Latency**: Disables `tcp_slow_start_after_idle=0`, enables Fast Open (`3`), tunes `tcp_low_latency` & `tcp_notsent_lowat`, and prefers `fq_codel` when supported.
-
-### 3. UFS 4.0 & F2FS Storage + 100% Safe Maintenance
-- Reduces `read_ahead_kb` (`256 / 128 KB`) to prevent random read amplification, disables `iostats` overhead, keeps **UFS WriteBooster** enabled.
-- **FSTRIM + Bounded 6s F2FS GC Burst** (with `trap` guarantee restoring `gc_urgent=0`).
-- **100% Safe Cache & Crash Log Cleanup**: Only calls `pm trim-caches`, cleans `Android/data/*/cache/*`, removes `tombstones`/`anr`/`dropbox` crash logs, and supports `pm art cleanup`. Never touches user media, logins, `code_cache`, or `Android/obb`.
-
-### 4. Multi-Language WebUI (VI / EN / 中文 / RU) & Zero Daemon
-- Instant language switcher (`VI | EN | 中文 | RU`) with automatic system locale detection across WebUI, installer, and Action button.
-- Automatic `stock_snapshot.conf` backup on first boot — switching to **Stock** or uninstalling restores exact factory parameters.
-- **0 KB background daemon**: `service.sh` applies tweaks after boot settles and exits completely.
+- **Best-Only Defaults**: Only zero-tradeoff kernel optimizations are enabled out of the box — cool thermals and zero battery penalty.
+- **Zero Daemon**: Applies parameters on boot and exits cleanly — **0 background processes**.
+- **0% Conflict Companion**: Pairs seamlessly with **[@huyzxr/Snapdragon-Perf-Engine](https://github.com/huyzxr/Snapdragon-Perf-Engine)**.
 
 ---
 
-## Profile Comparison
+## What's New in v2.3.0 — iOS 18/26 Liquid Glass UI
 
-| Kernel / System Parameter | ⚖️ Balanced *(Default)* | 🧩 Multitask Max | 🎮 Gaming & Fast | ↩️ Stock |
+- **Adaptive Auto / Light / Dark Mode**: Automatically follows system appearance with an instant pill switcher in the floating glass navbar.
+- **3 Apple-Widget Telemetry Rings**: Smooth circular gauges for **Physical RAM**, **Compressed ZRAM**, and **`/data` F2FS Storage** with color alerts under load.
+- **Authentic iOS Craft**: Inset Grouped frosted glass lists, SF-Symbols-style squircle icons, spring-animated green iOS switches (`51×31px`), Segmented Controls, and Control Center 2×2 profile tiles.
+- **Live Thermal & GPU Throttling Monitor**: Real-time Battery / CPU / Skin temperature and GPU/CPU X4 clock cap indicators.
+
+---
+
+## Key Features
+
+- **Kernel 6.1 Memory**: MGLRU (`0x0007`) + `min_ttl_ms`, Swap VMA Readahead disabled, 1-tap zero-downtime RAM compact & ZRAM recompress, optional safe ZRAM customizer (`4–16 GB`, `lz4 / zstd / lzo-rle`).
+- **UFS 4.0 & F2FS Maintenance**: Smart `read_ahead_kb` (`256 / 128 KB`), `iostats=0`, WriteBooster preserved, safe FSTRIM + 6s F2FS GC burst, and 100% safe cache/crash-log cleanup.
+- **TCP Low-Bufferbloat & ART Compiler**: `tcp_slow_start_after_idle=0`, `tcp_fastopen=3`, `tcp_notsent_lowat`, `fq_codel`, plus background ARM64 ART compilation (`speed-profile` / `speed`) with live progress and Stop button.
+
+---
+
+## 4 Optimization Profiles
+
+| Kernel Parameter | Balanced *(Default)* | Multitask Max | Gaming Steady FPS | Stock Defaults |
 | :--- | :---: | :---: | :---: | :---: |
-| **MGLRU (`lru_gen`)** | `0x0007 · 1000 ms` | `0x0007 · 1500 ms` | `0x0007 · 500 ms` | Factory snapshot |
-| **`vm.swappiness` / `vfs_cache`** | `80 / 80` | `130 / 65` | `40 / 100` | Factory snapshot |
-| **`min_free` / `wm_scale`** | `24 MB / 64` | `16 MB / 48` | `32 MB / 96` | Factory snapshot |
-| **UFS Scheduler / Read-Ahead** | `vkyber · 256 KB` | `vkyber · 128 KB` | `none · 128 KB` | Factory snapshot |
-| **WALT `down_rate_limit`** | `15 / 15 / 12 ms` | `15 / 15 / 12 ms` | `25 / 25 / 20 ms` | Factory snapshot |
-| **WALT Touch Boost** | `2 clusters (100 ms)` | `2 clusters (110 ms)` | `3 clusters (120 ms)` | Factory snapshot |
-| **`schedstats` / `top-app uclamp`** | `0 / min 5%` | `0 / min 5%` | `0 / min 15%` | Factory snapshot |
-| **Adreno `idle` / `bus_split`** | `120 ms / 1` | `100 ms / 1` | `200 ms / 0` | Factory snapshot |
-| **`max_cached_processes`** | `48` | `64` | `32` | Override removed |
+| **MGLRU (`lru_gen`)** | `0x0007 · 1000 ms` | `0x0007 · 1500 ms` | `0x0007 · 500 ms` | Factory Snapshot |
+| **`vm.swappiness` / `vfs_cache`** | `80 / 80` | `130 / 65` | `40 / 100` | Factory Snapshot |
+| **`min_free` / `wm_scale`** | `24 MB / 64` | `16 MB / 48` | `32 MB / 96` | Factory Snapshot |
+| **UFS Scheduler / Read-Ahead** | `vkyber · 256 KB` | `vkyber · 128 KB` | `none · 128 KB` | Factory Snapshot |
+| **CPU WALT / GPU KGSL Boost** | OFF *(Optional)* | OFF *(Optional)* | OFF *(Perf-per-Watt)* | Factory Snapshot |
+| **TCP `slow_start` / `qdisc`** | `0 / fq_codel` | `0 / fq_codel` | `0 / fq_codel` | Factory Snapshot |
+| **`max_cached_processes`** | `48` | `64` | `32` | Cleared |
 
 ---
 
-## Compatibility & Installation
+## Installation & Checksum
 
-| Environment | Status | Notes |
-| :--- | :---: | :--- |
-| **OriginOS 6 (Android 16)** | ✅ Verified | Tested directly on PD2352 (Snapdragon 8s Gen 3) |
-| **OriginOS 5 (Android 15)** | ✅ Stable | Keep *Override Stock ZRAM* OFF if Memory Fusion is enabled |
-| **Android 14 – 16 (GKI 6.1+)** | ✅ Supported | Auto-detects `f2fs`, `sd*`, `ufshc`, `policy*`, `walt`, `kgsl`, `lru_gen` |
-| **KernelSU / KSU Next / APatch** | ✅ Full | Native WebUI + Action + `updateJson` auto-updates |
-| **Magisk 27+** | ✅ Full | Action + `updateJson` (use **WebUI-X** for WebUI) |
+1. Download **[RAM_Storage_Optimizer_v2.3.0_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.0/RAM_Storage_Optimizer_v2.3.0_huyzxr.zip)**.
+2. Flash in **KernelSU / APatch / Magisk** and reboot.
+3. Open **WebUI** (use **WebUI-X** on Magisk) to enjoy the iOS Liquid Glass interface and OTA `update.json` notifications.
 
-1. Download `RAM_Storage_Optimizer_v2.2.0_huyzxr.zip` from **[Releases](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/latest)**.
-2. Flash in **KernelSU / APatch / Magisk Manager** and **reboot**.
-3. Open the module **WebUI** to monitor live telemetry, switch profiles, or run 1-tap optimization.
+```text
+SHA-256: c64fdff7c1a08445aaaf6fbce47322046e455a0f4fd8a6fd3fa5d3f439eecd2b
+```
 
 ---
 
 ## Author & License
 
-- Created by **[@huyzxr](https://github.com/huyzxr)** · Licensed under **[MIT](LICENSE)**
+- Built by **[@huyzxr](https://github.com/huyzxr)** · Released under the **[MIT License](LICENSE)**.

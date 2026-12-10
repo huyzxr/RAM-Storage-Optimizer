@@ -1,762 +1,1493 @@
 <!doctype html>
-<html lang="vi" data-theme="dark">
+<html lang="vi" data-theme="auto">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>RAM &amp; Storage Optimizer v2.2.0 — Kernel Optimizer (VI / EN / 中文 / RU) · @huyzxr</title>
-  <meta name="description" content="Multi-language (VI / EN / 中文 / RU) Magisk / KernelSU / APatch module for kernel-level RAM (MGLRU, ZRAM), Storage (UFS 4.0, F2FS) and Smoothness (CPU WALT, uclamp, Adreno GPU, ART Compiler, Animation, TCP) optimization." />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>RAM &amp; Storage Optimizer v2.3.0 — iOS Liquid Glass · @huyzxr</title>
+  <meta name="description" content="iOS 18/26 Liquid Glass WebUI (Auto Light/Dark) · Smart kernel-level RAM (MGLRU, ZRAM), Storage (UFS 4.0, F2FS GC/TRIM), TCP fq_codel & Thermal-Aware Gaming Magisk/KernelSU/APatch module by @huyzxr." />
   <style>
+    /* ============================================================
+       Apple Keynote × iOS 18 / 26 Liquid Glass — Auto / Light / Dark
+       ============================================================ */
     :root {
-      --bg: #060913;
-      --bg-elev: #0d1323;
-      --card: rgba(15, 23, 42, 0.72);
-      --card-solid: #11192e;
-      --border: rgba(148, 163, 184, 0.16);
-      --border-strong: rgba(96, 165, 250, 0.36);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-2: #8b5cf6;
-      --accent-3: #10b981;
-      --accent-soft: rgba(59, 130, 246, 0.14);
-      --ok-soft: rgba(16, 185, 129, 0.14);
-      --purple-soft: rgba(139, 92, 246, 0.15);
-      --shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
-      --nav-bg: rgba(6, 9, 19, 0.78);
+      color-scheme: light dark;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+      --bg: #f5f5f7;
+      --mesh-1: rgba(0, 122, 255, 0.16);
+      --mesh-2: rgba(175, 82, 222, 0.14);
+      --mesh-3: rgba(52, 199, 89, 0.12);
+
+      --glass: rgba(255, 255, 255, 0.72);
+      --glass-strong: rgba(255, 255, 255, 0.86);
+      --glass-sub: rgba(118, 118, 128, 0.08);
+      --glass-border: rgba(255, 255, 255, 0.78);
+      --glass-rim: rgba(255, 255, 255, 0.94);
+      --nav-bg: rgba(250, 250, 252, 0.72);
+      --shadow: 0 12px 36px rgba(15, 23, 42, 0.07), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 28px 70px rgba(15, 23, 42, 0.14), 0 4px 16px rgba(15, 23, 42, 0.06);
+
+      --label: #1d1d1f;
+      --label-2: rgba(29, 29, 31, 0.68);
+      --label-3: rgba(29, 29, 31, 0.44);
+      --sep: rgba(60, 60, 67, 0.14);
+      --seg-bg: rgba(118, 118, 128, 0.13);
+      --seg-thumb: #ffffff;
+      --seg-shadow: 0 2px 7px rgba(0, 0, 0, 0.10), 0 0.5px 1px rgba(0, 0, 0, 0.06);
+
+      --blue: #007aff;
+      --blue-soft: rgba(0, 122, 255, 0.12);
+      --green: #34c759;
+      --green-soft: rgba(52, 199, 89, 0.14);
+      --indigo: #5856d6;
+      --purple: #af52de;
+      --purple-soft: rgba(175, 82, 222, 0.14);
+      --orange: #ff9500;
+      --teal: #30b0c7;
+      --pink: #ff2d55;
+
+      --grad-hero: linear-gradient(115deg, #007aff 0%, #5856d6 52%, #af52de 100%);
+      --bezel-outer: linear-gradient(155deg, #d8d8de 0%, #9b9ba4 50%, #c8c8d0 100%);
+      --bezel-inner: #111114;
     }
-    html[data-theme="light"] {
-      --bg: #f5f7fc;
-      --bg-elev: #ffffff;
-      --card: rgba(255, 255, 255, 0.88);
-      --card-solid: #ffffff;
-      --border: rgba(15, 23, 42, 0.1);
-      --border-strong: rgba(37, 99, 235, 0.35);
-      --text: #0f172a;
-      --muted: #475569;
-      --accent: #2563eb;
-      --accent-2: #7c3aed;
-      --accent-3: #059669;
-      --accent-soft: rgba(37, 99, 235, 0.1);
-      --ok-soft: rgba(5, 150, 105, 0.11);
-      --purple-soft: rgba(124, 58, 237, 0.11);
-      --shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
-      --nav-bg: rgba(245, 247, 252, 0.84);
+
+    @media (prefers-color-scheme: dark) {
+      :root[data-theme="auto"] {
+        --bg: #000000;
+        --mesh-1: rgba(10, 132, 255, 0.24);
+        --mesh-2: rgba(191, 90, 242, 0.20);
+        --mesh-3: rgba(48, 209, 88, 0.14);
+
+        --glass: rgba(28, 28, 32, 0.68);
+        --glass-strong: rgba(38, 38, 44, 0.80);
+        --glass-sub: rgba(120, 120, 128, 0.18);
+        --glass-border: rgba(255, 255, 255, 0.12);
+        --glass-rim: rgba(255, 255, 255, 0.20);
+        --nav-bg: rgba(20, 20, 24, 0.74);
+        --shadow: 0 14px 40px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.35);
+        --shadow-lg: 0 32px 84px rgba(0, 0, 0, 0.75);
+
+        --label: #f5f5f7;
+        --label-2: rgba(235, 235, 245, 0.70);
+        --label-3: rgba(235, 235, 245, 0.42);
+        --sep: rgba(84, 84, 88, 0.56);
+        --seg-bg: rgba(118, 118, 128, 0.24);
+        --seg-thumb: rgba(99, 99, 106, 0.74);
+        --seg-shadow: 0 2px 8px rgba(0, 0, 0, 0.42), inset 0 0.5px 0 rgba(255, 255, 255, 0.22);
+
+        --blue: #0a84ff;
+        --blue-soft: rgba(10, 132, 255, 0.20);
+        --green: #30d158;
+        --green-soft: rgba(48, 209, 88, 0.18);
+        --indigo: #5e5ce6;
+        --purple: #bf5af2;
+        --purple-soft: rgba(191, 90, 242, 0.20);
+        --orange: #ff9f0a;
+        --teal: #40c8e0;
+        --pink: #ff375f;
+
+        --grad-hero: linear-gradient(115deg, #40a9ff 0%, #8b89ff 52%, #d883ff 100%);
+        --bezel-outer: linear-gradient(155deg, #52525a 0%, #242429 50%, #44444d 100%);
+      }
     }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #000000;
+      --mesh-1: rgba(10, 132, 255, 0.24);
+      --mesh-2: rgba(191, 90, 242, 0.20);
+      --mesh-3: rgba(48, 209, 88, 0.14);
+
+      --glass: rgba(28, 28, 32, 0.68);
+      --glass-strong: rgba(38, 38, 44, 0.80);
+      --glass-sub: rgba(120, 120, 128, 0.18);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-rim: rgba(255, 255, 255, 0.20);
+      --nav-bg: rgba(20, 20, 24, 0.74);
+      --shadow: 0 14px 40px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 32px 84px rgba(0, 0, 0, 0.75);
+
+      --label: #f5f5f7;
+      --label-2: rgba(235, 235, 245, 0.70);
+      --label-3: rgba(235, 235, 245, 0.42);
+      --sep: rgba(84, 84, 88, 0.56);
+      --seg-bg: rgba(118, 118, 128, 0.24);
+      --seg-thumb: rgba(99, 99, 106, 0.74);
+      --seg-shadow: 0 2px 8px rgba(0, 0, 0, 0.42), inset 0 0.5px 0 rgba(255, 255, 255, 0.22);
+
+      --blue: #0a84ff;
+      --blue-soft: rgba(10, 132, 255, 0.20);
+      --green: #30d158;
+      --green-soft: rgba(48, 209, 88, 0.18);
+      --indigo: #5e5ce6;
+      --purple: #bf5af2;
+      --purple-soft: rgba(191, 90, 242, 0.20);
+      --orange: #ff9f0a;
+      --teal: #40c8e0;
+      --pink: #ff375f;
+
+      --grad-hero: linear-gradient(115deg, #40a9ff 0%, #8b89ff 52%, #d883ff 100%);
+      --bezel-outer: linear-gradient(155deg, #52525a 0%, #242429 50%, #44444d 100%);
+    }
+
+    :root[data-theme="light"] { color-scheme: light; }
 
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; background: var(--bg); }
+
     body {
       margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
-      line-height: 1.6;
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(900px 560px at 14% -5%, var(--mesh-1), transparent 64%),
+        radial-gradient(760px 520px at 88% 8%, var(--mesh-2), transparent 62%),
+        radial-gradient(840px 540px at 50% 92%, var(--mesh-3), transparent 70%);
+      background-attachment: fixed;
+      color: var(--label);
+      font-family: var(--font-sans);
+      line-height: 1.52;
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
+      transition: background-color 0.28s ease, color 0.22s ease;
     }
-    .ambient {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: -1;
-      background:
-        radial-gradient(640px 420px at 14% 8%, rgba(59, 130, 246, 0.18), transparent 70%),
-        radial-gradient(560px 420px at 86% 14%, rgba(139, 92, 246, 0.16), transparent 70%),
-        radial-gradient(520px 380px at 50% 92%, rgba(16, 185, 129, 0.11), transparent 70%);
-    }
-    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
 
-    nav {
-      position: sticky; top: 0; z-index: 50;
-      background: var(--nav-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 64px; }
-    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 800; font-size: 15px; }
-    .brand-icon {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 13.5px;
-      box-shadow: 0 6px 18px rgba(59, 130, 246, 0.35);
-    }
-    .nav-links { display: flex; align-items: center; gap: 20px; }
-    .nav-links a { color: var(--muted); text-decoration: none; font-size: 13.5px; font-weight: 600; transition: color 0.15s ease; }
-    .nav-links a:hover { color: var(--text); }
-    .nav-right { display: flex; align-items: center; gap: 8px; }
+    a { color: inherit; text-decoration: none; }
 
-    .lang-pill {
-      display: inline-flex;
-      background: var(--bg-elev);
-      border: 1px solid var(--border);
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Sticky Floating Liquid Glass Navbar */
+    .nav-shell {
+      position: sticky;
+      top: 14px;
+      z-index: 100;
+      padding: 0 16px;
+      margin-top: 14px;
+    }
+    .nav-bar {
+      max-width: 1088px;
+      margin: 0 auto;
+      padding: 8px 10px 8px 14px;
+      border-radius: 999px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(30px) saturate(195%);
+      -webkit-backdrop-filter: blur(30px) saturate(195%);
+      border: 0.5px solid var(--glass-border);
+      box-shadow: var(--shadow), inset 0 1px 0 var(--glass-rim);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .app-icon {
+      width: 32px;
+      height: 32px;
       border-radius: 10px;
-      padding: 2px;
-      gap: 2px;
+      background: linear-gradient(145deg, #0a84ff 0%, #5856d6 55%, #bf5af2 100%);
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(0, 122, 255, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+      flex-shrink: 0;
     }
-    .lang-pill button {
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 13.5px;
+      font-weight: 560;
+      color: var(--label-2);
+    }
+    .nav-links a:hover { color: var(--label); }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .seg-pill {
+      display: inline-flex;
+      align-items: center;
+      background: var(--seg-bg);
+      padding: 2.5px;
+      border-radius: 999px;
+      gap: 1px;
+    }
+    .seg-pill button {
       border: none;
       background: transparent;
-      color: var(--muted);
-      padding: 5px 8px;
-      border-radius: 8px;
+      color: var(--label-2);
+      padding: 5px 9px;
+      border-radius: 999px;
       font-family: inherit;
-      font-size: 12px;
+      font-size: 11.5px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .seg-pill button.active {
+      background: var(--seg-thumb);
+      color: var(--label);
+      box-shadow: var(--seg-shadow);
+    }
+
+    .icon-pill-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 999px;
+      background: var(--seg-bg);
+      color: var(--label);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .icon-pill-btn:active { transform: scale(0.92); }
+
+    .nav-dl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 650;
+      box-shadow: 0 4px 14px rgba(0, 122, 255, 0.30);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .nav-dl:hover { opacity: 0.92; }
+
+    /* Hero Section */
+    .hero {
+      padding: 64px 0 44px;
+      text-align: center;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--glass);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 0.5px solid var(--glass-border);
+      box-shadow: var(--shadow), inset 0 1px 0 var(--glass-rim);
+      font-size: 12.5px;
+      font-weight: 620;
+      color: var(--label-2);
+      margin-bottom: 22px;
+    }
+    .eyebrow-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 3px var(--green-soft);
+    }
+
+    .hero h1 {
+      margin: 0 auto 18px;
+      max-width: 860px;
+      font-size: clamp(34px, 5.8vw, 62px);
+      font-weight: 780;
+      letter-spacing: -0.04em;
+      line-height: 1.07;
+    }
+    .grad-text {
+      background: var(--grad-hero);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-sub {
+      margin: 0 auto 30px;
+      max-width: 680px;
+      font-size: clamp(15.5px, 2vw, 18.5px);
+      color: var(--label-2);
+      font-weight: 450;
+      line-height: 1.55;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 42px;
+    }
+
+    .btn-apple {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+      border: 0.5px solid transparent;
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.2s ease;
+    }
+    .btn-apple:active { transform: scale(0.97); }
+    .btn-apple.primary {
+      background: linear-gradient(180deg, #1b8cff 0%, var(--blue) 100%);
+      color: #ffffff;
+      box-shadow: 0 10px 26px rgba(0, 122, 255, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .btn-apple.glass {
+      background: var(--glass);
+      backdrop-filter: blur(24px) saturate(185%);
+      -webkit-backdrop-filter: blur(24px) saturate(185%);
+      border-color: var(--glass-border);
+      color: var(--label);
+      box-shadow: var(--shadow), inset 0 1px 0 var(--glass-rim);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .stat-card {
+      background: var(--glass);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      border: 0.5px solid var(--glass-border);
+      border-radius: 24px;
+      box-shadow: var(--shadow), inset 0 1px 0 var(--glass-rim);
+      padding: 18px 16px;
+      text-align: left;
+    }
+    .stat-val {
+      font-size: 22px;
+      font-weight: 750;
+      letter-spacing: -0.03em;
+      margin-bottom: 4px;
+    }
+    .stat-lbl {
+      font-size: 12.5px;
+      color: var(--label-2);
+      line-height: 1.4;
+    }
+
+    /* Section Headings */
+    section.block { padding: 54px 0; }
+    .block-head {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto 36px;
+    }
+    .block-kicker {
+      font-size: 12.5px;
       font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--blue);
+      margin-bottom: 8px;
+    }
+    .block-head h2 {
+      margin: 0 0 10px;
+      font-size: clamp(26px, 4vw, 40px);
+      font-weight: 760;
+      letter-spacing: -0.035em;
+      line-height: 1.12;
+    }
+    .block-head p {
+      margin: 0;
+      font-size: 16px;
+      color: var(--label-2);
+    }
+
+    /* Interactive iPhone Showcase */
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 412px) 1fr;
+      gap: 36px;
+      align-items: center;
+    }
+
+    .iphone-frame {
+      margin: 0 auto;
+      width: 100%;
+      max-width: 404px;
+      padding: 11px;
+      border-radius: 54px;
+      background: var(--bezel-outer);
+      box-shadow: var(--shadow-lg), inset 0 1px 2px rgba(255, 255, 255, 0.45);
+      position: relative;
+    }
+    .iphone-screen {
+      background: #000;
+      border-radius: 44px;
+      overflow: hidden;
+      position: relative;
+      height: 750px;
+      border: 2px solid var(--bezel-inner);
+    }
+    .dynamic-island {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 108px;
+      height: 27px;
+      border-radius: 999px;
+      background: #09090b;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 9px;
+      pointer-events: none;
+    }
+    .island-cam {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2a3b7a, #080b18 70%);
+    }
+    .iphone-screen iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      padding-top: 30px;
+      background: var(--bg);
+    }
+
+    .showcase-side {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .glass-panel {
+      background: var(--glass);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border: 0.5px solid var(--glass-border);
+      border-radius: 26px;
+      box-shadow: var(--shadow), inset 0 1px 0 var(--glass-rim);
+      padding: 20px 22px;
+    }
+
+    .callout-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .ic-sq {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+    .ic-blue { background: linear-gradient(145deg, #2196ff, #007aff); }
+    .ic-green { background: linear-gradient(145deg, #4cd964, #28b84c); }
+    .ic-indigo { background: linear-gradient(145deg, #6e6ce8, #5856d6); }
+    .ic-purple { background: linear-gradient(145deg, #c66ef5, #9f42d4); }
+    .ic-orange { background: linear-gradient(145deg, #ffad33, #ff8800); }
+    .ic-teal { background: linear-gradient(145deg, #4dd0e1, #00a8c6); }
+    .ic-pink { background: linear-gradient(145deg, #ff5578, #ff2d55); }
+
+    .callout-row h3 {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 680;
+      letter-spacing: -0.02em;
+    }
+    .callout-row p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--label-2);
+      line-height: 1.48;
+    }
+
+    .theme-sync-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Bento Feature Grid */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .bento-card {
+      background: var(--glass);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border: 0.5px solid var(--glass-border);
+      border-radius: 28px;
+      box-shadow: var(--shadow), inset 0 1px 0 var(--glass-rim);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.22s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    .bento-card:hover { transform: translateY(-3px); }
+    .bento-card h3 {
+      margin: 0;
+      font-size: 17.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .bento-card p {
+      margin: 0;
+      font-size: 13.8px;
+      color: var(--label-2);
+      line-height: 1.52;
+    }
+    .bento-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+    .bento-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: var(--glass-sub);
+      color: var(--label-2);
+    }
+
+    /* Interactive Profile Explorer */
+    .prof-tabs-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .prof-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      background: var(--seg-bg);
+      padding: 4px;
+      border-radius: 16px;
+      gap: 3px;
+    }
+    .prof-tab {
+      border: none;
+      background: transparent;
+      color: var(--label-2);
+      padding: 9px 18px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .prof-tab.active {
+      background: var(--seg-thumb);
+      color: var(--label);
+      box-shadow: var(--seg-shadow);
+    }
+
+    .prof-detail {
+      max-width: 880px;
+      margin: 0 auto;
+    }
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .spec-item {
+      background: var(--glass-sub);
+      border-radius: 16px;
+      padding: 13px 15px;
+    }
+    .spec-k {
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      color: var(--label-2);
+      margin-bottom: 4px;
+    }
+    .spec-v {
+      font-size: 14px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Install & Checksum */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .step-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 14px;
+      font-weight: 750;
+      display: grid;
+      place-items: center;
+      margin-bottom: 10px;
+    }
+
+    .sha-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 16px 20px;
+    }
+    .sha-code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--label-2);
+      word-break: break-all;
+    }
+    .copy-btn {
+      border: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 650;
       cursor: pointer;
     }
-    .lang-pill button.active { background: var(--accent); color: #fff; }
 
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 11px 18px; border-radius: 13px; font-size: 14px; font-weight: 700;
-      text-decoration: none; border: 1px solid var(--border);
-      background: var(--card-solid); color: var(--text); cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.18s ease;
+    .companion-card {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
     }
-    .btn:hover { transform: translateY(-1px); border-color: var(--border-strong); }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #ffffff; border: none; box-shadow: 0 10px 26px rgba(59, 130, 246, 0.35);
+
+    /* Footer */
+    footer {
+      padding: 36px 0 54px;
+      border-top: 0.5px solid var(--sep);
+      margin-top: 24px;
+      font-size: 13px;
+      color: var(--label-2);
     }
-    .btn-sm { padding: 8px 13px; font-size: 13px; border-radius: 10px; }
-    .icon-btn { width: 36px; height: 36px; padding: 0; border-radius: 10px; font-size: 15px; }
-
-    .hero { padding: 66px 0 46px; text-align: center; }
-    .hero-badge {
-      display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
-      background: var(--accent-soft); border: 1px solid var(--border-strong); color: var(--accent);
-      font-size: 12.5px; font-weight: 700; margin-bottom: 20px;
+    .foot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
     }
-    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-3); box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25); }
-    .hero h1 { margin: 0 auto 16px; max-width: 860px; font-size: clamp(32px, 5.8vw, 56px); font-weight: 850; line-height: 1.12; letter-spacing: -0.03em; }
-    .grad-text { background: linear-gradient(120deg, #60a5fa 0%, #a78bfa 52%, #34d399 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .hero p { margin: 0 auto 28px; max-width: 700px; font-size: 16px; color: var(--muted); }
-    .hero-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 36px; }
-    .stat-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; max-width: 860px; margin: 0 auto; }
-    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 15px 14px; backdrop-filter: blur(10px); }
-    .stat-num { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 2px; }
-    .stat-lbl { font-size: 12.5px; color: var(--muted); }
-
-    section { padding: 48px 0; }
-    .sec-head { text-align: center; max-width: 680px; margin: 0 auto 30px; }
-    .sec-tag { display: inline-block; font-size: 12px; font-weight: 750; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 6px; }
-    .sec-head h2 { margin: 0 0 8px; font-size: clamp(24px, 3.8vw, 34px); font-weight: 800; letter-spacing: -0.02em; }
-    .sec-head p { margin: 0; color: var(--muted); font-size: 15px; }
-
-    .bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .f-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 22px; backdrop-filter: blur(12px); transition: transform 0.16s ease, border-color 0.16s ease; }
-    .f-card:hover { transform: translateY(-3px); border-color: var(--border-strong); }
-    .f-ico { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; font-size: 20px; margin-bottom: 14px; background: var(--accent-soft); }
-    .f-ico.green { background: var(--ok-soft); }
-    .f-ico.purple { background: var(--purple-soft); }
-    .f-card h3 { margin: 0 0 8px; font-size: 16.5px; font-weight: 750; }
-    .f-card p { margin: 0; font-size: 13.8px; color: var(--muted); }
-
-    .explorer-box { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 22px; box-shadow: var(--shadow); }
-    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
-    .tab-btn {
-      padding: 13px 12px; border-radius: 14px; border: 1.5px solid var(--border);
-      background: var(--bg-elev); color: var(--text); font-family: inherit;
-      font-size: 13.5px; font-weight: 700; cursor: pointer; transition: all 0.15s ease;
+    .foot-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
     }
-    .tab-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
-    .prof-summary { padding: 13px 16px; border-radius: 14px; background: var(--bg-elev); border: 1px solid var(--border); margin-bottom: 16px; font-size: 14px; color: var(--muted); }
-    .prof-summary strong { color: var(--text); }
-    .param-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
-    .param-item { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 14px; padding: 13px 14px; }
-    .param-k { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); }
-    .param-v { font-size: 18px; font-weight: 800; margin: 4px 0 3px; color: var(--accent); }
-    .param-note { font-size: 12px; color: var(--muted); line-height: 1.38; }
-
-    .demo-wrap { display: grid; grid-template-columns: 1fr 410px; gap: 32px; align-items: center; }
-    .demo-points { display: flex; flex-direction: column; gap: 14px; }
-    .demo-point { display: flex; gap: 13px; align-items: flex-start; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 15px 16px; }
-    .dp-num { width: 30px; height: 30px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 800; font-size: 13px; flex-shrink: 0; }
-    .demo-point h4 { margin: 0 0 3px; font-size: 15px; font-weight: 700; }
-    .demo-point p { margin: 0; font-size: 13.5px; color: var(--muted); }
-
-    .phone-frame {
-      width: 100%; max-width: 400px; margin: 0 auto; background: #0b0f19;
-      border-radius: 40px; padding: 12px; border: 2px solid rgba(148, 163, 184, 0.28);
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
-    }
-    .phone-notch { width: 96px; height: 18px; background: #06080e; border-radius: 999px; margin: 2px auto 10px; border: 1px solid rgba(255,255,255,0.08); }
-    .phone-screen { width: 100%; height: 670px; border: none; border-radius: 28px; background: #0c1017; display: block; }
-
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 22px; }
-    .panel h3 { margin: 0 0 14px; font-size: 17px; font-weight: 750; }
-    .compat-list, .steps { display: flex; flex-direction: column; gap: 10px; }
-    .compat-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--bg-elev); border: 1px solid var(--border); font-size: 13.5px; }
-    .tag-ok { padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: var(--ok-soft); color: var(--accent-3); white-space: nowrap; }
-    .step { display: flex; gap: 12px; align-items: flex-start; padding: 11px 13px; border-radius: 13px; background: var(--bg-elev); border: 1px solid var(--border); font-size: 13.5px; }
-    .step b { color: var(--accent); }
-    .code-box { margin-top: 14px; padding: 11px 13px; border-radius: 12px; background: #090d16; border: 1px solid rgba(148,163,184,0.2); color: #93c5fd; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; word-break: break-all; }
-
-    footer { border-top: 1px solid var(--border); padding: 28px 0 40px; margin-top: 24px; color: var(--muted); font-size: 13.5px; }
-    .foot-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
-    .foot-links { display: flex; gap: 18px; flex-wrap: wrap; }
-    .foot-links a { color: var(--muted); text-decoration: none; font-weight: 600; }
-    .foot-links a:hover { color: var(--text); }
+    .foot-links a:hover { color: var(--blue); }
 
     @media (max-width: 960px) {
-      .bento { grid-template-columns: repeat(2, 1fr); }
-      .demo-wrap, .two-col { grid-template-columns: 1fr; }
-      .param-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 720px) {
       .nav-links { display: none; }
-      .stat-strip { grid-template-columns: repeat(2, 1fr); }
-      .bento, .tabs, .param-grid { grid-template-columns: 1fr; }
-      .hero { padding-top: 42px; }
+      .showcase-grid { grid-template-columns: 1fr; }
+      .bento-grid, .steps-grid, .spec-grid { grid-template-columns: repeat(2, 1fr); }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .bento-grid, .steps-grid, .spec-grid { grid-template-columns: 1fr; }
+      .nav-dl span { display: none; }
+      .iphone-screen { height: 680px; }
     }
   </style>
 </head>
 <body>
-  <div class="ambient"></div>
-
-  <nav>
-    <div class="container nav-inner">
-      <a class="brand" href="#">
-        <span class="brand-icon">RS</span>
-        <span>RAM &amp; Storage Optimizer</span>
+  <!-- FLOATING LIQUID GLASS NAV -->
+  <div class="nav-shell">
+    <nav class="nav-bar" aria-label="Primary">
+      <a class="nav-brand" href="#">
+        <span class="app-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+        </span>
+        <span>RAM &amp; Storage</span>
       </a>
+
       <div class="nav-links">
-        <a href="#features" data-t="navFeat">Tính năng</a>
-        <a href="#profiles" data-t="navProf">4 Chế độ</a>
-        <a href="#webui-demo" data-t="navDemo">Demo WebUI</a>
-        <a href="#install" data-t="navInst">Cài đặt</a>
+        <a href="#preview" data-i18n="navPreview">WebUI iOS</a>
+        <a href="#features" data-i18n="navFeatures">Tính năng</a>
+        <a href="#profiles" data-i18n="navProfiles">Chế độ</a>
+        <a href="#install" data-i18n="navInstall">Cài đặt</a>
       </div>
+
       <div class="nav-right">
-        <div class="lang-pill" id="pageLangBar">
-          <button data-l="vi">VI</button>
-          <button data-l="en">EN</button>
-          <button data-l="zh">中文</button>
-          <button data-l="ru">RU</button>
+        <div class="seg-pill" role="group" aria-label="Language">
+          <button class="lang-btn" data-lang="vi" type="button">VI</button>
+          <button class="lang-btn" data-lang="en" type="button">EN</button>
+          <button class="lang-btn" data-lang="zh" type="button">中文</button>
+          <button class="lang-btn" data-lang="ru" type="button">RU</button>
         </div>
-        <button id="themeBtn" class="btn icon-btn" aria-label="Theme">☀️</button>
-        <a class="btn btn-primary btn-sm" href="https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.2.0/RAM_Storage_Optimizer_v2.2.0_huyzxr.zip" data-t="navDl">⬇ v2.2.0</a>
+        <button id="btnTheme" class="icon-pill-btn" type="button" aria-label="Theme"></button>
+        <a class="nav-dl" href="https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.0/RAM_Storage_Optimizer_v2.3.0_huyzxr.zip">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>v2.3.0</span>
+        </a>
       </div>
-    </div>
-  </nav>
+    </nav>
+  </div>
 
   <main class="container">
-    <header class="hero">
-      <div class="hero-badge">
-        <span class="pulse-dot"></span>
-        <span>v2.2.0 · VI / EN / 中文 / RU · OriginOS 5 &amp; 6 · Android 14–16 · GKI 6.1+</span>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-eyebrow">
+        <span class="eyebrow-dot"></span>
+        <span data-i18n="eyebrow">v2.3.0 · Giao diện iOS 18/26 Liquid Glass · Kernel 6.1+ GKI · @huyzxr</span>
       </div>
-      <h1 data-th="heroTitle">Tối ưu <span class="grad-text">RAM, Bộ nhớ &amp; Độ mượt</span> ở cấp độ Kernel</h1>
-      <p data-th="heroDesc">
-        Module Magisk / KernelSU / APatch mở khóa <strong>MGLRU</strong>, tối ưu <strong>ZRAM</strong>, tăng tốc <strong>UFS 4.0 &amp; F2FS</strong>, bổ sung <strong>CPU WALT Touch Boost, uclamp, GPU Adreno, ART Compiler, Hoạt ảnh mượt &amp; Giảm trễ TCP</strong> — kèm <strong>WebUI đa ngôn ngữ (VI/EN/中文/RU)</strong> và <strong>Zero Daemon</strong>.
+      <h1>
+        <span data-i18n="heroTitle1">Tối ưu RAM &amp; Bộ nhớ</span><br />
+        <span class="grad-text" data-i18n="heroTitle2">chuẩn Liquid Glass iOS.</span>
+      </h1>
+      <p class="hero-sub" data-i18n="heroSub">
+        Module Magisk / KernelSU / APatch tinh gọn bậc nhất cho Android 14–16 (GKI 6.1+): MGLRU, ZRAM an toàn, UFS 4.0, F2FS GC/TRIM, TCP fq_codel, Gaming ổn định FPS và WebUI phong cách iOS 18/26 tự động Sáng/Tối.
       </p>
-      <div class="hero-cta">
-        <a class="btn btn-primary" href="https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.2.0/RAM_Storage_Optimizer_v2.2.0_huyzxr.zip" data-t="ctaDl">
-          ⬇ Tải Module (.zip) — v2.2.0
+      <div class="hero-actions">
+        <a class="btn-apple primary" href="https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.0/RAM_Storage_Optimizer_v2.3.0_huyzxr.zip">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span data-i18n="ctaDownload">Tải xuống v2.3.0 (.zip · 55 KB)</span>
         </a>
-        <a class="btn" href="#webui-demo" data-t="ctaDemo">✨ Dùng thử WebUI trực tiếp</a>
-        <a class="btn" href="https://github.com/huyzxr/RAM-Storage-Optimizer" target="_blank" rel="noopener" data-t="ctaGh">⭐ GitHub Repo</a>
+        <a class="btn-apple glass" href="#preview" data-i18n="ctaPreview">Trải nghiệm WebUI iOS trực tiếp</a>
+        <a class="btn-apple glass" href="https://github.com/huyzxr/RAM-Storage-Optimizer" target="_blank" rel="noopener">GitHub Repo ↗</a>
       </div>
 
-      <div class="stat-strip">
+      <div class="stats-row">
         <div class="stat-card">
-          <div class="stat-num grad-text" data-t="s1v">VI · EN · 中文</div>
-          <div class="stat-lbl" data-t="s1l">Đa ngôn ngữ tức thì trong WebUI</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-num" style="color:var(--accent-3);">0 KB</div>
-          <div class="stat-lbl" data-t="s2l">Zero Daemon — không chạy nền</div>
+          <div class="stat-val" style="color:var(--blue);">iOS 18/26</div>
+          <div class="stat-lbl" data-i18n="st1">Giao diện Liquid Glass tự động theo Sáng / Tối hệ thống</div>
         </div>
         <div class="stat-card">
-          <div class="stat-num" style="color:#60a5fa;">MGLRU + WALT</div>
-          <div class="stat-lbl" data-t="s3l">Tối ưu nhân Linux 6.1+ thực chất</div>
+          <div class="stat-val" style="color:var(--green);">0% Pin</div>
+          <div class="stat-lbl" data-i18n="st2">Zero Daemon — không chạy nền hao pin, chỉ bật tính năng thuần lợi ích</div>
         </div>
         <div class="stat-card">
-          <div class="stat-num" style="color:#a78bfa;">100%</div>
-          <div class="stat-lbl" data-t="s4l">Tự sao lưu gốc &amp; an toàn dữ liệu</div>
+          <div class="stat-val" style="color:var(--purple);">4 Ngôn ngữ</div>
+          <div class="stat-lbl" data-i18n="st3">Hỗ trợ đầy đủ Tiếng Việt · English · 简体中文 · Русский</div>
         </div>
-      </div>
-    </header>
-
-    <section id="features">
-      <div class="sec-head">
-        <span class="sec-tag" data-t="fTag">Kỹ thuật thực chất</span>
-        <h2 data-t="fHead">Không placebo — Mọi thông số đều kiểm chứng trên Kernel</h2>
-        <p data-t="fSub">Thiết kế từ đo đạc thực tế trên Snapdragon 8s Gen 3 (12 GB RAM, UFS 4.0 F2FS) và tự động dò sysfs cho mọi máy Android 14–16.</p>
-      </div>
-      <div class="bento">
-        <div class="f-card"><div class="f-ico">🧠</div><h3 data-t="f1t">Mở khóa MGLRU &amp; ZRAM thông minh</h3><p data-th="f1d">Kích hoạt <code>lru_gen = 0x0007</code>, tắt <code>vma_ra_enabled</code>, hỗ trợ <code>zram0/compact</code> &amp; <code>recompress</code> sống (<code>lz4m/zstd</code>) không đụng ZHP gốc.</p></div>
-        <div class="f-card"><div class="f-ico purple">⚡</div><h3 data-t="f2t">CPU WALT Touch Boost &amp; uclamp</h3><p data-th="f2d">Tự dò bảng xung SoC, boost cụm nhân lớn A720 khi chạm, giữ nhịp <code>down_rate_limit</code> 15–25ms chống khựng 120Hz, tắt <code>sched_schedstats</code> &amp; ưu tiên <code>top-app</code>.</p></div>
-        <div class="f-card"><div class="f-ico green">🎮</div><h3 data-t="f3t">GPU Adreno &amp; Giảm trễ TCP</h3><p data-th="f3d">Nâng <code>kgsl idle_timer</code> chống GPU ngủ sớm giữa frame, đồng bộ bus RAM (<code>bus_split=0</code>) khi Gaming, tắt <code>tcp_slow_start_after_idle</code> &amp; chống bufferbloat.</p></div>
-        <div class="f-card"><div class="f-ico">💾</div><h3 data-t="f4t">UFS 4.0, F2FS &amp; Dọn rác 100% an toàn</h3><p data-th="f4d">Giảm <code>read_ahead_kb</code> chống đọc thừa, giữ <strong>WriteBooster</strong>, tích hợp <code>sm fstrim</code> + F2FS GC burst 6s và dọn cache/crash log tuyệt đối không đụng dữ liệu cá nhân.</p></div>
-        <div class="f-card"><div class="f-ico purple">🚀</div><h3 data-t="f5t">ART Compiler &amp; Hoạt ảnh mượt</h3><p data-th="f5d">Biên dịch ứng dụng sang mã máy ARM64 (<code>speed-profile</code> / <code>speed</code>) có thanh tiến độ trực tiếp giúp mở app nhanh 20–40%, kèm chỉnh hoạt ảnh <code>0.75x / 0.85x</code>.</p></div>
-        <div class="f-card"><div class="f-ico green">🌐</div><h3 data-t="f6t">WebUI Đa Ngôn Ngữ · Zero Daemon</h3><p data-th="f6d">Chuyển nhanh <strong>VI / EN / 中文</strong>, tự chụp <code>stock_snapshot.conf</code> đầy đủ mọi tham số; khôi phục nguyên bản 100% khi chọn Gốc hoặc gỡ module.</p></div>
-      </div>
-    </section>
-
-    <section id="profiles">
-      <div class="sec-head">
-        <span class="sec-tag" data-t="pTag">Tùy biến theo nhu cầu</span>
-        <h2 data-t="pHead">Khám phá chi tiết 4 chế độ tối ưu</h2>
-        <p data-t="pSub">Chọn từng chế độ bên dưới để xem chính xác các tham số Kernel sẽ được áp dụng tức thì.</p>
-      </div>
-      <div class="explorer-box">
-        <div class="tabs" id="profileTabs">
-          <button class="tab-btn active" data-p="balanced" data-t="tbBal">⚖️ Cân bằng</button>
-          <button class="tab-btn" data-p="multitask" data-t="tbMul">🧩 Đa nhiệm tối đa</button>
-          <button class="tab-btn" data-p="gaming" data-t="tbGam">🎮 Gaming &amp; Phản hồi</button>
-          <button class="tab-btn" data-p="stock" data-t="tbStk">↩️ Mặc định gốc</button>
-        </div>
-        <div id="profSummary" class="prof-summary"></div>
-        <div id="paramGrid" class="param-grid"></div>
-      </div>
-    </section>
-
-    <section id="webui-demo">
-      <div class="sec-head">
-        <span class="sec-tag" data-t="dTag">Trải nghiệm trực tiếp</span>
-        <h2 data-t="dHead">Dùng thử WebUI ngay trên trình duyệt</h2>
-        <p data-t="dSub">Khung điện thoại bên cạnh chạy giao diện WebUI thật ở chế độ mô phỏng — bạn có thể đổi ngôn ngữ VI/EN/中文, chuyển chế độ và bấm thử mọi công cụ ngay!</p>
-      </div>
-      <div class="demo-wrap">
-        <div class="demo-points">
-          <div class="demo-point"><div class="dp-num">1</div><div><h4 data-t="d1t">Giám sát thời gian thực</h4><p data-t="d1d">Theo dõi RAM vật lý, Vital RAM, tỉ lệ nén ZRAM, F2FS Dirty Segments, CPU WALT, GPU Adreno và trạng thái WriteBooster.</p></div></div>
-          <div class="demo-point"><div class="dp-num">2</div><div><h4 data-t="d2t">Đổi ngôn ngữ &amp; chế độ tức thì</h4><p data-t="d2d">Chuyển VI / EN / 中文 ngay lập tức; đổi giữa 4 chế độ và bật/tắt từng hạng mục tối ưu không cần khởi động lại máy.</p></div></div>
-          <div class="demo-point"><div class="dp-num">3</div><div><h4 data-t="d3t">Biên dịch ART có thanh tiến độ</h4><p data-t="d3d">Chạy nền biên dịch ứng dụng (speed-profile / speed) kèm tên gói ứng dụng đang xử lý và nút Dừng bất cứ lúc nào.</p></div></div>
-          <div class="demo-point"><div class="dp-num">4</div><div><h4 data-t="d4t">Minh bạch 100% thông số Kernel</h4><p data-t="d4d">Mở rộng mục Chi tiết thông số Kernel &amp; Nhật ký hoạt động để kiểm chứng trực tiếp từng tham số đang áp dụng.</p></div></div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
-            <a class="btn btn-sm" href="webui-preview.html" target="_blank" rel="noopener" data-t="openFull">↗ Mở Demo toàn màn hình</a>
-            <a class="btn btn-primary btn-sm" href="https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.2.0/RAM_Storage_Optimizer_v2.2.0_huyzxr.zip" data-t="dlZip">⬇ Tải file Flash (.zip) v2.2.0</a>
-          </div>
-        </div>
-        <div class="phone-frame">
-          <div class="phone-notch"></div>
-          <iframe id="demoFrame" class="phone-screen" src="webui-preview.html" title="RAM and Storage Optimizer WebUI Preview" loading="lazy"></iframe>
+        <div class="stat-card">
+          <div class="stat-val" style="color:var(--orange);">100% An toàn</div>
+          <div class="stat-lbl" data-i18n="st4">Sao lưu thông số gốc tự động, khôi phục 1 chạm, không chạm dữ liệu cá nhân</div>
         </div>
       </div>
     </section>
 
-    <section id="install">
-      <div class="sec-head">
-        <span class="sec-tag" data-t="iTag">Cài đặt nhanh</span>
-        <h2 data-t="iHead">Tương thích &amp; Hướng dẫn cài đặt</h2>
-        <p data-th="iSub">Tương thích hoàn hảo OriginOS 5, OriginOS 6 và hỗ trợ cập nhật trực tiếp qua <code>updateJson</code>.</p>
+    <!-- INTERACTIVE IPHONE LIQUID GLASS PREVIEW -->
+    <section id="preview" class="block">
+      <div class="block-head">
+        <div class="block-kicker" data-i18n="prevKicker">TRẢI NGHIỆM TRỰC TIẾP</div>
+        <h2 data-i18n="prevTitle">WebUI phong cách iOS 18/26 Liquid Glass</h2>
+        <p data-i18n="prevSub">Chạm trực tiếp vào màn hình iPhone bên dưới để thử 4 chế độ, công tắc iOS, vòng tròn giám sát RAM/ZRAM/F2FS, biên dịch ART và đổi giao diện Sáng / Tối.</p>
       </div>
-      <div class="two-col">
-        <div class="panel">
-          <h3 data-t="compatTitle">Mức độ tương thích</h3>
-          <div class="compat-list">
-            <div class="compat-row"><span><strong>OriginOS 6</strong> (Android 16 · GKI 6.1)</span><span class="tag-ok" data-t="c1">Hoàn hảo</span></div>
-            <div class="compat-row"><span><strong>OriginOS 5</strong> (Android 15 · vivo/iQOO)</span><span class="tag-ok" data-t="c2">Ổn định</span></div>
-            <div class="compat-row"><span><strong>Android 14 – 16</strong> (Snapdragon / GKI 6.1+)</span><span class="tag-ok" data-t="c3">Tự dò sysfs</span></div>
-            <div class="compat-row"><span><strong>KernelSU / KSU Next / APatch</strong></span><span class="tag-ok">WebUI + Action</span></div>
-            <div class="compat-row"><span><strong>Magisk 27+</strong> (+ WebUI-X)</span><span class="tag-ok" data-t="c5">Hỗ trợ đầy đủ</span></div>
+
+      <div class="showcase-grid">
+        <div class="iphone-frame">
+          <div class="iphone-screen">
+            <div class="dynamic-island"><span class="island-cam"></span></div>
+            <iframe id="webuiFrame" src="webui-preview.html" title="RAM &amp; Storage Optimizer iOS WebUI Interactive Demo"></iframe>
           </div>
-          <p style="margin:14px 0 0;font-size:12.5px;color:var(--muted);" data-th="osTip">
-            <strong>Mẹo cho OriginOS 5/6:</strong> Nếu đang bật <em>Mở rộng RAM (Memory Fusion)</em>, hãy giữ tắt mục <em>Ghi đè cấu hình ZRAM gốc</em> để tránh xung đột với <code>zhpd</code> của hãng.
-          </p>
         </div>
-        <div class="panel">
-          <h3 data-t="stepsTitle">Cài đặt trong 3 bước</h3>
-          <div class="steps">
-            <div class="step"><b>01</b><span data-th="st1">Tải <code>RAM_Storage_Optimizer_v2.1.0_huyzxr.zip</code> từ GitHub Releases (hoặc bấm Cập nhật ngay trong KernelSU/APatch).</span></div>
-            <div class="step"><b>02</b><span data-th="st2">Mở <strong>KernelSU / APatch / Magisk Manager</strong> → <strong>Modules</strong> → cài file <code>.zip</code> vừa tải.</span></div>
-            <div class="step"><b>03</b><span data-th="st3"><strong>Khởi động lại máy</strong>. Mở WebUI (VI / EN / 中文) để theo dõi trực tiếp và tùy biến.</span></div>
+
+        <div class="showcase-side">
+          <div class="glass-panel theme-sync-bar">
+            <div>
+              <strong style="font-size:15px;" data-i18n="syncTitle">Chuyển giao diện Sáng / Tối tức thì</strong>
+              <div style="font-size:12.5px;color:var(--label-2);" data-i18n="syncSub">Đồng bộ trực tiếp cả trang web lẫn khung WebUI iPhone</div>
+            </div>
+            <div class="seg-pill" id="themeSeg">
+              <button data-theme-pick="auto" type="button" data-i18n="thAuto">Tự động</button>
+              <button data-theme-pick="light" type="button" data-i18n="thLight">Sáng</button>
+              <button data-theme-pick="dark" type="button" data-i18n="thDark">Tối</button>
+            </div>
           </div>
-          <div class="code-box">
-            SHA-256 (v2.2.0):<br/>
-            e47f099c66c1a572d71df376160149e30e49eaa4abf88fa1cd0282ccd890f5b7
+
+          <div class="glass-panel">
+            <div class="callout-row">
+              <span class="ic-sq ic-blue" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+              </span>
+              <div>
+                <h3 data-i18n="c1Title">3 Vòng tròn giám sát kiểu Apple Widget</h3>
+                <p data-i18n="c1Desc">Quan sát tức thì RAM vật lý, ZRAM nén và phân vùng /data F2FS bằng 3 vòng tròn mượt mà, tự đổi màu khi tải cao.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-panel">
+            <div class="callout-row">
+              <span class="ic-sq ic-green" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="17" cy="12" r="3" fill="currentColor"/></svg>
+              </span>
+              <div>
+                <h3 data-i18n="c2Title">Danh sách iOS Inset Grouped &amp; Công tắc lò xo</h3>
+                <p data-i18n="c2Desc">Thanh điều hướng kính mờ nổi, icon squircle chuẩn SF Symbols, công tắc xanh iOS và bộ chọn segmented tinh gọn.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-panel">
+            <div class="callout-row">
+              <span class="ic-sq ic-orange" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+              </span>
+              <div>
+                <h3 data-i18n="c3Title">Giám sát nhiệt độ &amp; Cảnh báo bóp xung GPU</h3>
+                <p data-i18n="c3Desc">Hiển thị trực tiếp nhiệt độ Pin, CPU, vỏ máy cùng xung trần GPU/CPU X4 để nhận biết sớm tình trạng thermal throttling.</p>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a class="btn-apple glass" href="webui-preview.html" target="_blank" rel="noopener" style="flex:1;" data-i18n="openFullDemo">Mở WebUI Demo toàn màn hình ↗</a>
           </div>
         </div>
       </div>
     </section>
+
+    <!-- BENTO FEATURES -->
+    <section id="features" class="block">
+      <div class="block-head">
+        <div class="block-kicker" data-i18n="featKicker">KIẾN TRÚC KERNEL TINH GỌN</div>
+        <h2 data-i18n="featTitle">Chỉ bật mặc định những gì thực sự hiệu quả</h2>
+        <p data-i18n="featSub">Thiết kế tối ưu cho Android 14–16 GKI 6.1+, OriginOS / HyperOS / OneUI / AOSP — thuần lợi ích, không đánh đổi pin hay nhiệt độ.</p>
+      </div>
+
+      <div class="bento-grid">
+        <article class="bento-card">
+          <span class="ic-sq ic-blue" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </span>
+          <h3 data-i18n="f1T">MGLRU &amp; Quản lý RAM Kernel 6.1</h3>
+          <p data-i18n="f1D">Kích hoạt Multi-Gen LRU (0x0007) giúp nhân Linux thu hồi trang bộ nhớ thông minh, giảm khựng Direct Reclaim, kết hợp tắt Swap VMA Readahead tránh giải nén ZRAM thừa.</p>
+          <div class="bento-tags"><span class="bento-tag">lru_gen=0x0007</span><span class="bento-tag">vma_ra=false</span></div>
+        </article>
+
+        <article class="bento-card">
+          <span class="ic-sq ic-green" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/></svg>
+          </span>
+          <h3 data-i18n="f2T">UFS 4.0 &amp; F2FS GC / FSTRIM</h3>
+          <p data-i18n="f2D">Giữ WriteBooster hoạt động, tinh chỉnh read_ahead_kb thông minh (128–256 KB), tắt iostats giảm tải CPU, kèm FSTRIM /data và gom phân mảnh F2FS 6 giây an toàn.</p>
+          <div class="bento-tags"><span class="bento-tag">vkyber / none</span><span class="bento-tag">F2FS GC 6s</span></div>
+        </article>
+
+        <article class="bento-card">
+          <span class="ic-sq ic-purple" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="5"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg>
+          </span>
+          <h3 data-i18n="f3T">Gaming Ổn Định FPS (Perf-per-Watt)</h3>
+          <p data-i18n="f3D">Ưu tiên RAM vật lý (swappiness=40), giữ đệm ~110 MB chống khựng tải map, UFS none &amp; giữ CPU/GPU mát để OriginOS không bóp GPU xuống 255 MHz.</p>
+          <div class="bento-tags"><span class="bento-tag">swappiness=40</span><span class="bento-tag">Thermal-Aware</span></div>
+        </article>
+
+        <article class="bento-card">
+          <span class="ic-sq ic-teal" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+          </span>
+          <h3 data-i18n="f4T">Chống nghẽn mạng TCP (fq_codel)</h3>
+          <p data-i18n="f4D">Tắt tcp_slow_start_after_idle, bật TCP Fast Open (3), giới hạn notsent_lowat và dùng fq_codel giúp giảm bufferbloat &amp; hạn chế vọt ping khi mạng bận.</p>
+          <div class="bento-tags"><span class="bento-tag">fq_codel</span><span class="bento-tag">slow_start=0</span></div>
+        </article>
+
+        <article class="bento-card">
+          <span class="ic-sq ic-orange" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </span>
+          <h3 data-i18n="f5T">Biên dịch ARM64 ART chạy nền</h3>
+          <p data-i18n="f5D">Hỗ trợ speed-profile (khuyên dùng, gọn nhẹ) và speed (tối đa) cho app người dùng, có thanh tiến độ trực tiếp và nút Dừng an toàn bất cứ lúc nào.</p>
+          <div class="bento-tags"><span class="bento-tag">speed-profile</span><span class="bento-tag">pm art cleanup</span></div>
+        </article>
+
+        <article class="bento-card">
+          <span class="ic-sq ic-indigo" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </span>
+          <h3 data-i18n="f6T">Zero Daemon &amp; Khôi phục gốc 1 chạm</h3>
+          <p data-i18n="f6D">Ghi thông số lúc khởi động rồi thoát hoàn toàn — 0 tiến trình chạy ngầm. Chụp sẵn toàn bộ thông số gốc ngay lần đầu chạy để hoàn nguyên 100% khi cần.</p>
+          <div class="bento-tags"><span class="bento-tag">0% CPU Idle</span><span class="bento-tag">Stock Snapshot</span></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE 4-PROFILE EXPLORER -->
+    <section id="profiles" class="block">
+      <div class="block-head">
+        <div class="block-kicker" data-i18n="profKicker">4 CHẾ ĐỘ LINH HOẠT</div>
+        <h2 data-i18n="profTitle">Chuyển đổi tức thì, không cần khởi động lại</h2>
+      </div>
+
+      <div class="prof-tabs-wrap">
+        <div class="prof-tabs" role="tablist">
+          <button class="prof-tab active" data-ptab="balanced" type="button" data-i18n="tabBal">Cân bằng ★</button>
+          <button class="prof-tab" data-ptab="multitask" type="button" data-i18n="tabMulti">Đa nhiệm</button>
+          <button class="prof-tab" data-ptab="gaming" type="button" data-i18n="tabGame">Gaming FPS</button>
+          <button class="prof-tab" data-ptab="stock" type="button" data-i18n="tabStock">Mặc định gốc</button>
+        </div>
+      </div>
+
+      <div class="glass-panel prof-detail">
+        <h3 id="profName" style="margin:0 0 6px;font-size:20px;letter-spacing:-0.02em;"></h3>
+        <p id="profSummary" style="margin:0;color:var(--label-2);font-size:14.5px;"></p>
+        <div class="spec-grid" id="profSpecs"></div>
+      </div>
+    </section>
+
+    <!-- INSTALL & VERIFICATION -->
+    <section id="install" class="block">
+      <div class="block-head">
+        <div class="block-kicker" data-i18n="instKicker">CÀI ĐẶT TRONG 30 GIÂY</div>
+        <h2 data-i18n="instTitle">Sẵn sàng cho KernelSU, APatch &amp; Magisk</h2>
+      </div>
+
+      <div class="steps-grid">
+        <div class="glass-panel">
+          <div class="step-num">1</div>
+          <h3 style="margin:0 0 6px;font-size:16px;" data-i18n="s1T">Tải file module v2.3.0</h3>
+          <p style="margin:0;font-size:13.5px;color:var(--label-2);" data-i18n="s1D">Tải gói RAM_Storage_Optimizer_v2.3.0_huyzxr.zip từ GitHub Releases và đối chiếu SHA-256 bên dưới.</p>
+        </div>
+        <div class="glass-panel">
+          <div class="step-num">2</div>
+          <h3 style="margin:0 0 6px;font-size:16px;" data-i18n="s2T">Flash &amp; Khởi động lại</h3>
+          <p style="margin:0;font-size:13.5px;color:var(--label-2);" data-i18n="s2D">Cài trực tiếp trong KernelSU / APatch / Magisk Manager. Cấu hình cũ của bạn được giữ nguyên tự động.</p>
+        </div>
+        <div class="glass-panel">
+          <div class="step-num">3</div>
+          <h3 style="margin:0 0 6px;font-size:16px;" data-i18n="s3T">Mở WebUI iOS Liquid Glass</h3>
+          <p style="margin:0;font-size:13.5px;color:var(--label-2);" data-i18n="s3D">Mở WebUI trong KernelSU / APatch (hoặc WebUI-X trên Magisk) để theo dõi trực tiếp, tối ưu 1 chạm và nhận cập nhật OTA qua update.json.</p>
+        </div>
+      </div>
+
+      <div class="glass-panel sha-bar">
+        <div>
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--label-2);margin-bottom:3px;">SHA-256 · RAM_Storage_Optimizer_v2.3.0_huyzxr.zip</div>
+          <div id="shaText" class="sha-code">c64fdff7c1a08445aaaf6fbce47322046e455a0f4fd8a6fd3fa5d3f439eecd2b</div>
+        </div>
+        <button id="btnCopySha" class="copy-btn" type="button" data-i18n="copySha">Sao chép SHA-256</button>
+      </div>
+
+      <div class="glass-panel companion-card">
+        <div class="callout-row">
+          <span class="ic-sq ic-purple" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </span>
+          <div>
+            <h3 data-i18n="compT">Chạy song song 0% xung đột: Snapdragon Perf &amp; Game Engine</h3>
+            <p data-i18n="compD">Cần tối ưu sâu xung CPU Sweet-Spot, GPU Adreno KGSL, Bus DDR/LLCC/L3 &amp; Auto Game Daemon riêng cho Snapdragon? Dùng kèm module anh em của @huyzxr.</p>
+          </div>
+        </div>
+        <a class="btn-apple glass" href="https://huyzxr.github.io/Snapdragon-Perf-Engine/" target="_blank" rel="noopener" data-i18n="compBtn">Xem Snapdragon Perf Engine ↗</a>
+      </div>
+    </section>
+
+    <footer>
+      <div class="foot-row">
+        <div>© 2026 <strong>@huyzxr</strong> · RAM &amp; Storage Optimizer v2.3.0 · MIT License</div>
+        <div class="foot-links">
+          <a href="https://github.com/huyzxr/RAM-Storage-Optimizer" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/huyzxr/RAM-Storage-Optimizer/releases/tag/v2.3.0" target="_blank" rel="noopener">Release v2.3.0</a>
+          <a href="https://github.com/huyzxr/RAM-Storage-Optimizer/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
+          <a href="https://raw.githubusercontent.com/huyzxr/RAM-Storage-Optimizer/main/update.json" target="_blank" rel="noopener">update.json</a>
+        </div>
+      </div>
+    </footer>
   </main>
 
-  <footer>
-    <div class="container foot-inner">
-      <div data-th="footCredit">Phát triển bởi <strong>@huyzxr</strong> · Phát hành theo giấy phép MIT</div>
-      <div class="foot-links">
-        <a href="https://github.com/huyzxr/RAM-Storage-Optimizer" target="_blank" rel="noopener">GitHub Repo</a>
-        <a href="https://github.com/huyzxr/RAM-Storage-Optimizer/releases" target="_blank" rel="noopener">Releases</a>
-        <a href="https://github.com/huyzxr/RAM-Storage-Optimizer/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
-        <a href="https://raw.githubusercontent.com/huyzxr/RAM-Storage-Optimizer/main/update.json" target="_blank" rel="noopener">update.json</a>
-      </div>
-    </div>
-  </footer>
-
   <script>
-    const COPY = {
+    const I18N = {
       vi: {
-        navFeat: "Tính năng", navProf: "4 Chế độ", navDemo: "Demo WebUI", navInst: "Cài đặt", navDl: "⬇ v2.2.0",
-        heroTitle: 'Tối ưu <span class="grad-text">RAM, Bộ nhớ &amp; Độ mượt</span> ở cấp độ Kernel',
-        heroDesc: 'Module Magisk / KernelSU / APatch mở khóa <strong>MGLRU</strong>, tối ưu <strong>ZRAM</strong>, tăng tốc <strong>UFS 4.0 &amp; F2FS</strong>, bổ sung <strong>CPU WALT Touch Boost, uclamp, GPU Adreno, ART Compiler, Hoạt ảnh mượt &amp; Giảm trễ TCP</strong> — kèm <strong>WebUI 4 ngôn ngữ (VI/EN/中文/RU)</strong> và <strong>Zero Daemon</strong>.',
-        ctaDl: "⬇ Tải Module (.zip) — v2.2.0", ctaDemo: "✨ Dùng thử WebUI trực tiếp", ctaGh: "⭐ GitHub Repo",
-        s1v: "VI · EN · 中文 · RU", s1l: "4 ngôn ngữ tức thì trong WebUI", s2l: "Zero Daemon — không chạy nền", s3l: "Tối ưu nhân Linux 6.1+ thực chất", s4l: "Tự sao lưu gốc & an toàn dữ liệu",
-        fTag: "Kỹ thuật thực chất", fHead: "Không placebo — Mọi thông số đều kiểm chứng trên Kernel", fSub: "Thiết kế từ đo đạc thực tế trên Snapdragon 8s Gen 3 (12 GB RAM, UFS 4.0 F2FS) và tự động dò sysfs cho mọi máy Android 14–16.",
-        f1t: "Mở khóa MGLRU & ZRAM thông minh", f1d: 'Kích hoạt <code>lru_gen = 0x0007</code>, tắt <code>vma_ra_enabled</code>, hỗ trợ <code>zram0/compact</code> &amp; <code>recompress</code> sống (<code>lz4m/zstd</code>) không đụng ZHP gốc.',
-        f2t: "CPU WALT Touch Boost & uclamp", f2d: 'Tự dò bảng xung SoC, boost cụm nhân lớn A720 khi chạm, giữ nhịp <code>down_rate_limit</code> 15–25ms chống khựng 120Hz, tắt <code>sched_schedstats</code> &amp; ưu tiên <code>top-app</code>.',
-        f3t: "GPU Adreno & Giảm trễ TCP", f3d: 'Nâng <code>kgsl idle_timer</code> chống GPU ngủ sớm giữa frame, đồng bộ bus RAM (<code>bus_split=0</code>) khi Gaming, tắt <code>tcp_slow_start_after_idle</code> &amp; chống bufferbloat.',
-        f4t: "UFS 4.0, F2FS & Dọn rác 100% an toàn", f4d: 'Giảm <code>read_ahead_kb</code> chống đọc thừa, giữ <strong>WriteBooster</strong>, tích hợp <code>sm fstrim</code> + F2FS GC burst 6s và dọn cache/crash log tuyệt đối không đụng dữ liệu cá nhân.',
-        f5t: "ART Compiler & Hoạt ảnh mượt", f5d: 'Biên dịch ứng dụng sang mã máy ARM64 (<code>speed-profile</code> / <code>speed</code>) có thanh tiến độ trực tiếp giúp mở app nhanh 20–40%, kèm chỉnh hoạt ảnh <code>0.75x / 0.85x</code>.',
-        f6t: "WebUI 4 Ngôn Ngữ · Zero Daemon", f6d: 'Chuyển nhanh <strong>VI / EN / 中文 / RU</strong>, tự chụp <code>stock_snapshot.conf</code> đầy đủ mọi tham số; khôi phục nguyên bản 100% khi chọn Gốc hoặc gỡ module.',
-        pTag: "Tùy biến theo nhu cầu", pHead: "Khám phá chi tiết 4 chế độ tối ưu", pSub: "Chọn từng chế độ bên dưới để xem chính xác các tham số Kernel sẽ được áp dụng tức thì.",
-        tbBal: "⚖️ Cân bằng", tbMul: "🧩 Đa nhiệm tối đa", tbGam: "🎮 Gaming & Phản hồi", tbStk: "↩️ Mặc định gốc",
-        dTag: "Trải nghiệm trực tiếp", dHead: "Dùng thử WebUI ngay trên trình duyệt", dSub: "Khung điện thoại bên cạnh chạy giao diện WebUI thật ở chế độ mô phỏng — bạn có thể đổi ngôn ngữ VI/EN/中文, chuyển chế độ và bấm thử mọi công cụ ngay!",
-        d1t: "Giám sát thời gian thực", d1d: "Theo dõi RAM vật lý, Vital RAM, tỉ lệ nén ZRAM, F2FS Dirty Segments, CPU WALT, GPU Adreno và trạng thái WriteBooster.",
-        d2t: "Đổi ngôn ngữ & chế độ tức thì", d2d: "Chuyển VI / EN / 中文 ngay lập tức; đổi giữa 4 chế độ và bật/tắt từng hạng mục tối ưu không cần khởi động lại máy.",
-        d3t: "Biên dịch ART có thanh tiến độ", d3d: "Chạy nền biên dịch ứng dụng (speed-profile / speed) kèm tên gói ứng dụng đang xử lý và nút Dừng bất cứ lúc nào.",
-        d4t: "Minh bạch 100% thông số Kernel", d4d: "Mở rộng mục Chi tiết thông số Kernel & Nhật ký hoạt động để kiểm chứng trực tiếp từng tham số đang áp dụng.",
-        openFull: "↗ Mở Demo toàn màn hình", dlZip: "⬇ Tải file Flash (.zip) v2.2.0",
-        iTag: "Cài đặt nhanh", iHead: "Tương thích & Hướng dẫn cài đặt", iSub: 'Tương thích hoàn hảo OriginOS 5, OriginOS 6 và hỗ trợ cập nhật trực tiếp qua <code>updateJson</code>.',
-        compatTitle: "Mức độ tương thích", c1: "Hoàn hảo", c2: "Ổn định", c3: "Tự dò sysfs", c5: "Hỗ trợ đầy đủ",
-        osTip: '<strong>Mẹo cho OriginOS 5/6:</strong> Nếu đang bật <em>Mở rộng RAM (Memory Fusion)</em>, hãy giữ tắt mục <em>Ghi đè cấu hình ZRAM gốc</em> để tránh xung đột với <code>zhpd</code> của hãng.',
-        stepsTitle: "Cài đặt trong 3 bước",
-        st1: 'Tải <code>RAM_Storage_Optimizer_v2.2.0_huyzxr.zip</code> từ GitHub Releases (hoặc bấm Cập nhật ngay trong KernelSU/APatch).',
-        st2: 'Mở <strong>KernelSU / APatch / Magisk Manager</strong> → <strong>Modules</strong> → cài file <code>.zip</code> vừa tải.',
-        st3: '<strong>Khởi động lại máy</strong>. Mở WebUI (VI / EN / 中文 / RU) để theo dõi trực tiếp và tùy biến.',
-        footCredit: 'Phát triển bởi <strong>@huyzxr</strong> · Phát hành theo giấy phép MIT',
+        navPreview: "WebUI iOS", navFeatures: "Tính năng", navProfiles: "Chế độ", navInstall: "Cài đặt",
+        eyebrow: "v2.3.0 · Giao diện iOS 18/26 Liquid Glass · Kernel 6.1+ GKI · @huyzxr",
+        heroTitle1: "Tối ưu RAM & Bộ nhớ",
+        heroTitle2: "chuẩn Liquid Glass iOS.",
+        heroSub: "Module Magisk / KernelSU / APatch tinh gọn bậc nhất cho Android 14–16 (GKI 6.1+): MGLRU, ZRAM an toàn, UFS 4.0, F2FS GC/TRIM, TCP fq_codel, Gaming ổn định FPS và WebUI phong cách iOS 18/26 tự động Sáng/Tối.",
+        ctaDownload: "Tải xuống v2.3.0 (.zip · 55 KB)",
+        ctaPreview: "Trải nghiệm WebUI iOS trực tiếp",
+        st1: "Giao diện Liquid Glass tự động theo Sáng / Tối hệ thống",
+        st2: "Zero Daemon — không chạy nền hao pin, chỉ bật tính năng thuần lợi ích",
+        st3: "Hỗ trợ đầy đủ Tiếng Việt · English · 简体中文 · Русский",
+        st4: "Sao lưu thông số gốc tự động, khôi phục 1 chạm, không chạm dữ liệu cá nhân",
+        prevKicker: "TRẢI NGHIỆM TRỰC TIẾP",
+        prevTitle: "WebUI phong cách iOS 18/26 Liquid Glass",
+        prevSub: "Chạm trực tiếp vào màn hình iPhone bên dưới để thử 4 chế độ, công tắc iOS, vòng tròn giám sát RAM/ZRAM/F2FS, biên dịch ART và đổi giao diện Sáng / Tối.",
+        syncTitle: "Chuyển giao diện Sáng / Tối tức thì",
+        syncSub: "Đồng bộ trực tiếp cả trang web lẫn khung WebUI iPhone",
+        thAuto: "Tự động", thLight: "Sáng", thDark: "Tối",
+        c1Title: "3 Vòng tròn giám sát kiểu Apple Widget",
+        c1Desc: "Quan sát tức thì RAM vật lý, ZRAM nén và phân vùng /data F2FS bằng 3 vòng tròn mượt mà, tự đổi màu khi tải cao.",
+        c2Title: "Danh sách iOS Inset Grouped & Công tắc lò xo",
+        c2Desc: "Thanh điều hướng kính mờ nổi, icon squircle chuẩn SF Symbols, công tắc xanh iOS và bộ chọn segmented tinh gọn.",
+        c3Title: "Giám sát nhiệt độ & Cảnh báo bóp xung GPU",
+        c3Desc: "Hiển thị trực tiếp nhiệt độ Pin, CPU, vỏ máy cùng xung trần GPU/CPU X4 để nhận biết sớm tình trạng thermal throttling.",
+        openFullDemo: "Mở WebUI Demo toàn màn hình ↗",
+        featKicker: "KIẾN TRÚC KERNEL TINH GỌN",
+        featTitle: "Chỉ bật mặc định những gì thực sự hiệu quả",
+        featSub: "Thiết kế tối ưu cho Android 14–16 GKI 6.1+, OriginOS / HyperOS / OneUI / AOSP — thuần lợi ích, không đánh đổi pin hay nhiệt độ.",
+        f1T: "MGLRU & Quản lý RAM Kernel 6.1",
+        f1D: "Kích hoạt Multi-Gen LRU (0x0007) giúp nhân Linux thu hồi trang bộ nhớ thông minh, giảm khựng Direct Reclaim, kết hợp tắt Swap VMA Readahead tránh giải nén ZRAM thừa.",
+        f2T: "UFS 4.0 & F2FS GC / FSTRIM",
+        f2D: "Giữ WriteBooster hoạt động, tinh chỉnh read_ahead_kb thông minh (128–256 KB), tắt iostats giảm tải CPU, kèm FSTRIM /data và gom phân mảnh F2FS 6 giây an toàn.",
+        f3T: "Gaming Ổn Định FPS (Perf-per-Watt)",
+        f3D: "Ưu tiên RAM vật lý (swappiness=40), giữ đệm ~110 MB chống khựng tải map, UFS none & giữ CPU/GPU mát để OriginOS không bóp GPU xuống 255 MHz.",
+        f4T: "Chống nghẽn mạng TCP (fq_codel)",
+        f4D: "Tắt tcp_slow_start_after_idle, bật TCP Fast Open (3), giới hạn notsent_lowat và dùng fq_codel giúp giảm bufferbloat & hạn chế vọt ping khi mạng bận.",
+        f5T: "Biên dịch ARM64 ART chạy nền",
+        f5D: "Hỗ trợ speed-profile (khuyên dùng, gọn nhẹ) và speed (tối đa) cho app người dùng, có thanh tiến độ trực tiếp và nút Dừng an toàn bất cứ lúc nào.",
+        f6T: "Zero Daemon & Khôi phục gốc 1 chạm",
+        f6D: "Ghi thông số lúc khởi động rồi thoát hoàn toàn — 0 tiến trình chạy ngầm. Chụp sẵn toàn bộ thông số gốc ngay lần đầu chạy để hoàn nguyên 100% khi cần.",
+        profKicker: "4 CHẾ ĐỘ LINH HOẠT",
+        profTitle: "Chuyển đổi tức thì, không cần khởi động lại",
+        tabBal: "Cân bằng ★", tabMulti: "Đa nhiệm", tabGame: "Gaming FPS", tabStock: "Mặc định gốc",
+        instKicker: "CÀI ĐẶT TRONG 30 GIÂY",
+        instTitle: "Sẵn sàng cho KernelSU, APatch & Magisk",
+        s1T: "Tải file module v2.3.0",
+        s1D: "Tải gói RAM_Storage_Optimizer_v2.3.0_huyzxr.zip từ GitHub Releases và đối chiếu SHA-256 bên dưới.",
+        s2T: "Flash & Khởi động lại",
+        s2D: "Cài trực tiếp trong KernelSU / APatch / Magisk Manager. Cấu hình cũ của bạn được giữ nguyên tự động.",
+        s3T: "Mở WebUI iOS Liquid Glass",
+        s3D: "Mở WebUI trong KernelSU / APatch (hoặc WebUI-X trên Magisk) để theo dõi trực tiếp, tối ưu 1 chạm và nhận cập nhật OTA qua update.json.",
+        copySha: "Sao chép SHA-256", copied: "Đã sao chép ✓",
+        compT: "Chạy song song 0% xung đột: Snapdragon Perf & Game Engine",
+        compD: "Cần tối ưu sâu xung CPU Sweet-Spot, GPU Adreno KGSL, Bus DDR/LLCC/L3 & Auto Game Daemon riêng cho Snapdragon? Dùng kèm module anh em của @huyzxr.",
+        compBtn: "Xem Snapdragon Perf Engine ↗",
         profiles: {
           balanced: {
-            summary: "<strong>⚖️ Cân bằng (Khuyên dùng):</strong> MGLRU 1s + WALT Touch Boost 2 cụm (100ms) + down_rate 15ms + GPU idle 120ms + UFS 256KB + giảm trễ TCP + hoạt ảnh 0.85x.",
-            params: [
-              ["MGLRU / swappiness", "0x0007 · 80", "Bảo vệ tập trang 1000ms, giảm direct reclaim"],
-              ["CPU WALT Touch Boost", "2 cụm · 15ms down", "Boost A520 + A720 khi chạm, mượt 120Hz"],
-              ["schedstats / uclamp", "0 · top-app 5%", "Bỏ overhead thống kê, ưu tiên app tiền cảnh"],
-              ["GPU Adreno KGSL", "idle 120ms · bus 1", "Tránh GPU ngủ sớm giữa nhịp vuốt"],
-              ["UFS Scheduler & RA", "vkyber · 256 KB", "Giảm read_ahead từ 1024 KB, tắt iostats"],
-              ["TCP Low-Latency", "slow=0 · TFO=3", "Chống tụt tốc sau nghỉ, notsent 128 KB"]
+            name: "Cân bằng (Khuyên dùng hằng ngày)",
+            summary: "Chỉ kích hoạt các tinh chỉnh nhân thuần lợi ích — mượt mà, giữ app tốt, hoàn toàn không làm nóng hay tốn thêm pin.",
+            specs: [
+              ["vm.swappiness / vfs", "80 / 80"], ["MGLRU / min_ttl_ms", "0x0007 · 1000 ms"], ["RAM đệm (min_free)", "24 MB · wm=64"],
+              ["UFS Sched / RA", "vkyber · 256 KB"], ["CPU / GPU Boost", "Tắt mặc định (Mát)"], ["TCP Qdisc / SlowStart", "fq_codel · Tắt"]
             ]
           },
           multitask: {
-            summary: "<strong>🧩 Đa nhiệm tối đa:</strong> Giữ tới 64 tiến trình nền, ưu tiên nén cold anon vào ZRAM (swappiness 130), giữ file cache lâu nhất, WALT Touch Boost 110ms.",
-            params: [
-              ["MGLRU / swappiness", "0x0007 · 130", "Bảo vệ 1500ms, nén trang ẩn thay vì đá app"],
-              ["vfs_cache / cached", "65 · 64 apps", "Giữ metadata & app nền mở lại tức thì"],
-              ["CPU WALT Touch Boost", "2 cụm · 15ms down", "Chuyển đa nhiệm nhanh, giữ mượt 120Hz"],
-              ["GPU Adreno KGSL", "idle 100ms · bus 1", "Cân bằng mượt & tiết kiệm năng lượng"],
-              ["UFS / dm Read-Ahead", "128 / 128 KB", "Tiết kiệm tối đa page cache cho app nền"],
-              ["TCP / F2FS ram_thresh", "slow=0 · thresh=2", "Ổn định kết nối & mở rộng cache F2FS"]
+            name: "Đa nhiệm tối đa (Giữ nhiều app nền)",
+            summary: "Tối ưu nén ZRAM và tăng giới hạn tiến trình đệm lên 64 app, giúp chuyển qua lại nhiều ứng dụng ít bị tải lại.",
+            specs: [
+              ["vm.swappiness / vfs", "130 / 65"], ["MGLRU / min_ttl_ms", "0x0007 · 1500 ms"], ["max_cached_processes", "64 ứng dụng"],
+              ["UFS Sched / RA", "vkyber · 128 KB"], ["F2FS ram_thresh", "2 (ưu tiên cache)"], ["TCP Qdisc / SlowStart", "fq_codel · Tắt"]
             ]
           },
           gaming: {
-            summary: "<strong>🎮 Gaming & Phản hồi tối đa:</strong> Ưu tiên RAM vật lý (swappiness 40), Touch Boost cả 3 cụm CPU (120ms), GPU idle 200ms + bus_split=0, UFS scheduler <code>none</code> &amp; uclamp 15%.",
-            params: [
-              ["RAM / swappiness", "40 · wm_scale 96", "Giữ game trên LPDDR5X, đệm trống ~110 MB"],
-              ["CPU WALT Gaming", "3 cụm · 25ms down", "upmigrate 60/82/82, chạm phản hồi tức thì"],
-              ["uclamp / schedstats", "top-app 15% · 0", "Ưu tiên lịch biểu tối đa cho tiến trình game"],
-              ["GPU Adreno Gaming", "idle 200ms · bus 0", "Đồng bộ GPU & bus RAM chống tụt FPS"],
-              ["UFS Scheduler & NR", "none · 256 req", "Bỏ hàng đợi phần mềm UFS 4.0, độ trễ thấp nhất"],
-              ["TCP Gaming Ping", "lowlat=1 · 128 KB", "Ưu tiên gói tin độ trễ thấp, chống bufferbloat"]
+            name: "Gaming Ổn định FPS (Perf-per-Watt)",
+            summary: "Giữ tài nguyên game trên RAM vật lý, tránh nén ZRAM giữa trận, mở đệm ~110 MB và giữ máy mát tránh bóp GPU xuống 255 MHz.",
+            specs: [
+              ["vm.swappiness / vfs", "40 / 100"], ["MGLRU / min_ttl_ms", "0x0007 · 500 ms"], ["RAM đệm (min_free)", "32 MB · wm=96"],
+              ["UFS Sched / RA", "none · 128 KB"], ["Compaction", "0 (0 khựng giữa trận)"], ["TCP Qdisc / notsent", "fq_codel · 128 KB"]
             ]
           },
           stock: {
-            summary: "<strong>↩️ Mặc định gốc (Stock):</strong> Khôi phục toàn bộ RAM, MGLRU, UFS, F2FS, CPU WALT, uclamp, GPU Adreno, TCP và hoạt ảnh về nguyên trạng từ <code>stock_snapshot.conf</code>.",
-            params: [
-              ["MGLRU / VM", "Theo máy gốc", "Khôi phục swappiness, vfs, lru_gen, vma_ra"],
-              ["CPU WALT & Boost", "Theo máy gốc", "Trả về input_boost, down_rate=0, upmigrate gốc"],
-              ["schedstats / uclamp", "Theo máy gốc", "Khôi phục schedstats & top-app uclamp ban đầu"],
-              ["GPU Adreno KGSL", "idle 80ms · bus 1", "Khôi phục đúng cấu hình GPU mặc định hãng"],
-              ["TCP & Hoạt ảnh", "Theo máy gốc", "Khôi phục TCP slow_start, qdisc & animation scale"],
-              ["UFS / F2FS / AM", "Theo máy gốc", "Khôi phục scheduler, read_ahead & xóa device_config"]
+            name: "Mặc định gốc (Khôi phục nguyên bản)",
+            summary: "Đọc lại bản sao lưu thông số gốc chụp ngay lần đầu cài module và hoàn nguyên toàn bộ RAM, UFS, F2FS, CPU, GPU, TCP và hoạt ảnh.",
+            specs: [
+              ["RAM & MGLRU", "Khôi phục Snapshot"], ["UFS & F2FS", "Khôi phục Snapshot"], ["CPU WALT & GPU", "Khôi phục Snapshot"],
+              ["TCP Network", "Khôi phục Snapshot"], ["Animation Scale", "Khôi phục Snapshot"], ["ZRAM", "Giữ nguyên OriginOS"]
             ]
           }
         }
       },
       en: {
-        navFeat: "Features", navProf: "4 Profiles", navDemo: "WebUI Demo", navInst: "Install", navDl: "⬇ v2.2.0",
-        heroTitle: 'Real Kernel-Level <span class="grad-text">RAM, Storage &amp; Smoothness</span>',
-        heroDesc: 'Magisk / KernelSU / APatch module unlocking <strong>MGLRU</strong>, smart <strong>ZRAM</strong>, <strong>UFS 4.0 &amp; F2FS</strong> tuning, plus <strong>CPU WALT Touch Boost, uclamp, Adreno GPU, ART Compiler, Animation Scale &amp; TCP Low-Latency</strong> — with a <strong>4-language WebUI (VI/EN/中文/RU)</strong> and <strong>Zero Daemon</strong>.',
-        ctaDl: "⬇ Download Module (.zip) — v2.2.0", ctaDemo: "✨ Try Live WebUI Demo", ctaGh: "⭐ GitHub Repo",
-        s1v: "VI · EN · 中文 · RU", s1l: "Instant 4-language WebUI", s2l: "Zero Daemon — 0% idle drain", s3l: "Real Linux 6.1+ kernel tuning", s4l: "Auto stock snapshot & data-safe",
-        fTag: "Real Engineering", fHead: "Zero Placebo — Every Parameter Verified on Kernel", fSub: "Benchmarked on Snapdragon 8s Gen 3 (12 GB RAM, UFS 4.0 F2FS) with dynamic sysfs detection for Android 14–16 devices.",
-        f1t: "MGLRU & Smart ZRAM", f1d: 'Enables <code>lru_gen = 0x0007</code>, disables <code>vma_ra_enabled</code>, and supports zero-downtime <code>zram0/compact</code> &amp; <code>recompress</code> (<code>lz4m/zstd</code>) without breaking stock ZHP.',
-        f2t: "CPU WALT Touch Boost & uclamp", f2d: 'Auto-detects SoC frequency tables, extends touch boost to big A720 cluster, sets 15–25ms <code>down_rate_limit</code> for silky 120Hz scrolling, disables <code>sched_schedstats</code> &amp; prioritizes <code>top-app</code>.',
-        f3t: "Adreno GPU & TCP Low-Latency", f3d: 'Tunes <code>kgsl idle_timer</code> to prevent mid-scroll sleep, syncs memory bus (<code>bus_split=0</code>) in Gaming, disables <code>tcp_slow_start_after_idle</code> &amp; cuts bufferbloat.',
-        f4t: "UFS 4.0, F2FS & 100% Safe Cleanup", f4d: 'Cuts random read amplification via <code>read_ahead_kb</code>, preserves <strong>WriteBooster</strong>, runs <code>sm fstrim</code> + bounded 6s F2FS GC and safe cache/crash log cleanup.',
-        f5t: "ART Compiler & Crisp Animations", f5d: 'Pre-compiles user apps to native ARM64 (<code>speed-profile</code> / <code>speed</code>) with live progress bar for 20–40% faster launch, plus <code>0.75x / 0.85x</code> UI animations.',
-        f6t: "4-Language WebUI · Zero Daemon", f6d: 'Instant <strong>VI / EN / 中文 / RU</strong> toggle, full automatic <code>stock_snapshot.conf</code> backup; 100% clean revert on Stock mode or uninstall.',
-        pTag: "Tailored Profiles", pHead: "Explore All 4 Live Optimization Profiles", pSub: "Switch between profiles below to inspect the exact kernel parameters applied instantaneously.",
-        tbBal: "⚖️ Balanced", tbMul: "🧩 Multitask Max", tbGam: "🎮 Gaming & Fast", tbStk: "↩️ Stock Defaults",
-        dTag: "Interactive Preview", dHead: "Try the Real WebUI in Your Browser", dSub: "The phone mockup runs the actual module WebUI in interactive demo mode — switch VI/EN/中文, toggle settings, and test every tool live!",
-        d1t: "Real-Time Telemetry", d1d: "Monitor physical RAM, Vital RAM, ZRAM ratio, F2FS Dirty Segments, CPU WALT, Adreno GPU, and WriteBooster live.",
-        d2t: "Instant Language & Profile Switch", d2d: "Toggle VI / EN / 中文 seamlessly; switch between 4 profiles and individual kernel tweaks with zero reboot.",
-        d3t: "Live ART Compiler Progress", d3d: "Pre-compile user apps (speed-profile / speed) in the background with real-time package progress and Stop control.",
-        d4t: "100% Transparent Kernel Inspector", d4d: "Expand the Kernel Inspector and Runtime Log cards to verify every live sysfs/procfs value immediately.",
-        openFull: "↗ Open Fullscreen Demo", dlZip: "⬇ Download Flashable (.zip) v2.2.0",
-        iTag: "Quick Setup", iHead: "Compatibility & Installation", iSub: 'Fully compatible with OriginOS 5, OriginOS 6, Android 14–16, and supports in-app updates via <code>updateJson</code>.',
-        compatTitle: "Compatibility Matrix", c1: "Verified", c2: "Stable", c3: "Auto-detect", c5: "Full Support",
-        osTip: '<strong>Tip for OriginOS 5/6:</strong> Keep <em>Override Stock ZRAM</em> OFF if you enable Memory Fusion in System Settings to avoid conflicting with vendor <code>zhpd</code>.',
-        stepsTitle: "Install in 3 Steps",
-        st1: 'Download <code>RAM_Storage_Optimizer_v2.2.0_huyzxr.zip</code> from GitHub Releases (or tap Update in KernelSU/APatch).',
-        st2: 'Open <strong>KernelSU / APatch / Magisk Manager</strong> → <strong>Modules</strong> → install the downloaded <code>.zip</code>.',
-        st3: '<strong>Reboot your phone</strong>. Open the WebUI (VI / EN / 中文 / RU) to monitor &amp; customize.',
-        footCredit: 'Created by <strong>@huyzxr</strong> · Released under MIT License',
+        navPreview: "iOS WebUI", navFeatures: "Features", navProfiles: "Profiles", navInstall: "Install",
+        eyebrow: "v2.3.0 · iOS 18/26 Liquid Glass UI · Kernel 6.1+ GKI · @huyzxr",
+        heroTitle1: "RAM & Storage Tuning,",
+        heroTitle2: "crafted in iOS Liquid Glass.",
+        heroSub: "Precision kernel optimizer for Android 14–16 (GKI 6.1+) via Magisk / KernelSU / APatch: MGLRU, safe ZRAM, UFS 4.0, F2FS GC/TRIM, fq_codel TCP, Thermal-Aware Gaming, and an adaptive Light/Dark iOS 18/26 WebUI.",
+        ctaDownload: "Download v2.3.0 (.zip · 55 KB)",
+        ctaPreview: "Try Interactive iOS WebUI",
+        st1: "iOS 18/26 Liquid Glass UI with Auto, Light & Dark themes",
+        st2: "Zero Daemon — 0% background drain, pure zero-tradeoff defaults",
+        st3: "Full 4-language UI & Engine: VI · EN · 中文 · RU",
+        st4: "Automatic factory snapshot, 1-tap restore, never touches personal data",
+        prevKicker: "LIVE INTERACTIVE DEMO",
+        prevTitle: "iOS 18/26 Liquid Glass WebUI",
+        prevSub: "Tap directly inside the iPhone frame below to test all 4 profiles, spring iOS switches, circular RAM/ZRAM/F2FS rings, ART compiler progress, and Light/Dark switching.",
+        syncTitle: "Switch Light / Dark Appearance Instantly",
+        syncSub: "Syncs both this landing page and the embedded iPhone WebUI in real time",
+        thAuto: "Auto", thLight: "Light", thDark: "Dark",
+        c1Title: "3 Apple-Widget Telemetry Rings",
+        c1Desc: "Monitor Physical RAM, ZRAM Swap, and /data F2FS storage at a glance with smooth animated rings that shift color under high pressure.",
+        c2Title: "iOS Inset Grouped Lists & Spring Switches",
+        c2Desc: "Floating frosted navigation capsule, SF-style squircle icon badges, authentic green iOS switches, and crisp segmented controls.",
+        c3Title: "Live Thermal & GPU Throttling Monitor",
+        c3Desc: "Displays Battery, CPU, and Skin temperatures alongside live GPU Max and CPU X4 caps to spot thermal throttling immediately.",
+        openFullDemo: "Open Fullscreen WebUI Demo ↗",
+        featKicker: "BEST-ONLY KERNEL ENGINE",
+        featTitle: "Only zero-tradeoff optimizations enabled by default",
+        featSub: "Engineered for Android 14–16 GKI 6.1+ (OriginOS, HyperOS, OneUI, AOSP) — real smoothness without extra heat or battery drain.",
+        f1T: "MGLRU & Kernel 6.1 Memory",
+        f1D: "Enables Multi-Gen LRU (0x0007) for smarter page reclamation with fewer direct reclaim stalls, paired with Swap VMA Readahead disabled to cut ZRAM overhead.",
+        f2T: "UFS 4.0 & F2FS GC / FSTRIM",
+        f2D: "Preserves UFS WriteBooster, tunes read_ahead_kb (128–256 KB), disables iostats overhead, and runs safe FSTRIM + 6s F2FS GC bursts.",
+        f3T: "Thermal-Aware Gaming FPS",
+        f3D: "Prioritizes physical RAM (swappiness=40), ~110 MB burst headroom, UFS none scheduler, and keeps thermals cool to prevent 255 MHz GPU throttling.",
+        f4T: "Low-Bufferbloat TCP (fq_codel)",
+        f4D: "Disables tcp_slow_start_after_idle, enables TCP Fast Open (3), caps notsent_lowat, and activates fq_codel to tame ping spikes under load.",
+        f5T: "Background ARM64 ART Compiler",
+        f5D: "Supports speed-profile (recommended) and full speed pre-compilation for user apps with live progress bar and instant Stop control.",
+        f6T: "Zero Daemon & 1-Tap Stock Restore",
+        f6D: "Applies kernel settings on boot and exits cleanly — 0 background processes. Snapshots factory defaults on first run for instant 100% rollback.",
+        profKicker: "4 INSTANT PROFILES",
+        profTitle: "Switch in 0 seconds — no reboot required",
+        tabBal: "Balanced ★", tabMulti: "Multitask", tabGame: "Gaming FPS", tabStock: "Stock",
+        instKicker: "30-SECOND SETUP",
+        instTitle: "Ready for KernelSU, APatch & Magisk",
+        s1T: "Download v2.3.0 ZIP",
+        s1D: "Grab RAM_Storage_Optimizer_v2.3.0_huyzxr.zip from GitHub Releases and verify its SHA-256 below.",
+        s2T: "Flash & Reboot",
+        s2D: "Install via KernelSU, APatch, or Magisk Manager. Your existing configuration is preserved automatically.",
+        s3T: "Open iOS Liquid Glass WebUI",
+        s3D: "Launch WebUI in KernelSU / APatch (or WebUI-X on Magisk) for live gauges, 1-tap care, and OTA updates via update.json.",
+        copySha: "Copy SHA-256", copied: "Copied ✓",
+        compT: "0% Conflict Companion: Snapdragon Perf & Game Engine",
+        compD: "Want dedicated CPU Perf-per-Watt Sweet-Spot caps, Adreno KGSL GPU, DDR/LLCC/L3 Bus DCVS & App-Aware Auto Game Daemon? Pair with @huyzxr's companion module.",
+        compBtn: "View Snapdragon Perf Engine ↗",
         profiles: {
           balanced: {
-            summary: "<strong>⚖️ Balanced (Daily Recommended):</strong> MGLRU 1s + 2-cluster WALT Touch Boost (100ms) + 15ms down_rate + 120ms GPU idle + 256KB UFS + TCP low-latency + 0.85x animation.",
-            params: [
-              ["MGLRU / swappiness", "0x0007 · 80", "1000ms working-set protection, cuts direct reclaim"],
-              ["CPU WALT Touch Boost", "2 clusters · 15ms", "Boosts A520 + A720 on touch, silky 120Hz scroll"],
-              ["schedstats / uclamp", "0 · top-app 5%", "Removes scheduler overhead, prioritizes foreground"],
-              ["Adreno GPU KGSL", "idle 120ms · bus 1", "Prevents early GPU sleep between scroll frames"],
-              ["UFS Scheduler & RA", "vkyber · 256 KB", "Reduces read_ahead from 1024 KB, disables iostats"],
-              ["TCP Low-Latency", "slow=0 · TFO=3", "No post-idle slowdown, 128 KB anti-bufferbloat"]
+            name: "Balanced (Daily Recommended)",
+            summary: "Pure zero-tradeoff kernel gains — silky fluid scrolling, cool thermals, and zero extra battery usage.",
+            specs: [
+              ["vm.swappiness / vfs", "80 / 80"], ["MGLRU / min_ttl_ms", "0x0007 · 1000 ms"], ["Headroom (min_free)", "24 MB · wm=64"],
+              ["UFS Sched / RA", "vkyber · 256 KB"], ["CPU / GPU Boost", "OFF by default (Cool)"], ["TCP Qdisc / SlowStart", "fq_codel · OFF"]
             ]
           },
           multitask: {
-            summary: "<strong>🧩 Multitask Max:</strong> Keeps up to 64 cached background apps, compresses cold anon into ZRAM (swappiness 130), retains file cache longer, 110ms WALT Touch Boost.",
-            params: [
-              ["MGLRU / swappiness", "0x0007 · 130", "1500ms protection, prefers ZRAM over evicting code"],
-              ["vfs_cache / cached", "65 · 64 apps", "Retains metadata & background apps ready instantly"],
-              ["CPU WALT Touch Boost", "2 clusters · 15ms", "Fast app switching across 120Hz multitasking"],
-              ["Adreno GPU KGSL", "idle 100ms · bus 1", "Smooth & efficient for extended multitasking"],
-              ["UFS / dm Read-Ahead", "128 / 128 KB", "Saves page cache RAM for background apps"],
-              ["TCP / F2FS ram_thresh", "slow=0 · thresh=2", "Stable background sockets & larger F2FS cache"]
+            name: "Multitask Max (Keep Background Apps)",
+            summary: "Raises cached background limit to 64 apps with aggressive ZRAM retention so switching apps rarely reloads.",
+            specs: [
+              ["vm.swappiness / vfs", "130 / 65"], ["MGLRU / min_ttl_ms", "0x0007 · 1500 ms"], ["max_cached_processes", "64 apps"],
+              ["UFS Sched / RA", "vkyber · 128 KB"], ["F2FS ram_thresh", "2 (cache priority)"], ["TCP Qdisc / SlowStart", "fq_codel · OFF"]
             ]
           },
           gaming: {
-            summary: "<strong>🎮 Gaming & Fast Response:</strong> Keeps active game in physical LPDDR5X (swappiness 40), 3-cluster Touch Boost (120ms), 200ms GPU idle + bus_split=0, UFS <code>none</code> &amp; 15% uclamp.",
-            params: [
-              ["RAM / swappiness", "40 · wm_scale 96", "Keeps game heap in physical RAM, ~110 MB headroom"],
-              ["CPU WALT Gaming", "3 clusters · 25ms", "upmigrate 60/82/82, instant touch responsiveness"],
-              ["uclamp / schedstats", "top-app 15% · 0", "Maximum scheduler priority for foreground game"],
-              ["Adreno GPU Gaming", "idle 200ms · bus 0", "Synchronized GPU & memory bus against FPS drops"],
-              ["UFS Scheduler & NR", "none · 256 req", "Direct UFS 4.0 hardware queueing, lowest latency"],
-              ["TCP Gaming Ping", "lowlat=1 · 128 KB", "Low-latency packets with reduced bufferbloat"]
+            name: "Gaming Steady FPS (Perf-per-Watt)",
+            summary: "Keeps active game data in physical RAM, opens ~110 MB burst headroom, uses UFS none, and avoids thermal throttling.",
+            specs: [
+              ["vm.swappiness / vfs", "40 / 100"], ["MGLRU / min_ttl_ms", "0x0007 · 500 ms"], ["Headroom (min_free)", "32 MB · wm=96"],
+              ["UFS Sched / RA", "none · 128 KB"], ["Compaction", "0 (no mid-match stall)"], ["TCP Qdisc / notsent", "fq_codel · 128 KB"]
             ]
           },
           stock: {
-            summary: "<strong>↩️ Stock Defaults:</strong> Restores all RAM, MGLRU, UFS, F2FS, CPU WALT, uclamp, Adreno GPU, TCP, and animation settings from <code>stock_snapshot.conf</code>.",
-            params: [
-              ["MGLRU / VM", "Factory snapshot", "Restores swappiness, vfs, lru_gen, vma_ra"],
-              ["CPU WALT & Boost", "Factory snapshot", "Restores original input_boost, down_rate, migrate"],
-              ["schedstats / uclamp", "Factory snapshot", "Restores stock schedstats & top-app uclamp"],
-              ["Adreno GPU KGSL", "idle 80ms · bus 1", "Restores exact vendor GPU defaults"],
-              ["TCP & Animations", "Factory snapshot", "Restores TCP slow_start, qdisc & animation scale"],
-              ["UFS / F2FS / AM", "Factory snapshot", "Restores scheduler, read_ahead & clears overrides"]
+            name: "Stock Defaults (Factory Rollback)",
+            summary: "Restores every RAM, UFS, F2FS, CPU WALT, GPU, TCP, and animation parameter from your initial device snapshot.",
+            specs: [
+              ["RAM & MGLRU", "Snapshot Restored"], ["UFS & F2FS", "Snapshot Restored"], ["CPU WALT & GPU", "Snapshot Restored"],
+              ["TCP Network", "Snapshot Restored"], ["Animation Scale", "Snapshot Restored"], ["ZRAM", "OriginOS Stock"]
             ]
           }
         }
       },
       zh: {
-        navFeat: "核心特性", navProf: "4 种模式", navDemo: "WebUI 演示", navInst: "安装指南", navDl: "⬇ v2.2.0",
-        heroTitle: '真正的内核级 <span class="grad-text">内存、存储与流畅度</span> 优化',
-        heroDesc: '专为 Magisk / KernelSU / APatch 打造，开启 <strong>MGLRU</strong>，调优 <strong>ZRAM</strong>、<strong>UFS 4.0 &amp; F2FS</strong>，集成 <strong>CPU WALT 触控加速、uclamp、Adreno GPU、ART 应用编译、动画缩放与 TCP 低延迟</strong>——支持 <strong>4 语言 WebUI (VI/EN/中文/RU)</strong> 且 <strong>零后台守护进程</strong>。',
-        ctaDl: "⬇ 下载模块 (.zip) — v2.2.0", ctaDemo: "✨ 在线体验 WebUI", ctaGh: "⭐ GitHub 仓库",
-        s1v: "VI · EN · 中文 · RU", s1l: "WebUI 实时无缝切换四国语言", s2l: "零守护进程 — 0 后台耗电", s3l: "基于 Linux 6.1+ 真实调优", s4l: "首次自动备份 · 数据 100% 安全",
-        fTag: "拒绝玄学", fHead: "无安慰剂参数 — 每一项均在真机内核实测", fSub: "基于骁龙 8s Gen 3（12 GB RAM、UFS 4.0 F2FS）实测构建，并动态探测 sysfs 适配各类 Android 14–16 设备。",
-        f1t: "启用 MGLRU 与智能 ZRAM", f1d: '开启 <code>lru_gen = 0x0007</code>，关闭 <code>vma_ra_enabled</code>，支持免卸载热整理 <code>zram0/compact</code> 与 <code>recompress</code>（<code>lz4m/zstd</code>），不破坏原厂 ZHP。',
-        f2t: "CPU WALT 触控加速与 uclamp", f2d: '自动识别频表，触控拉升大核 A720，设置 15–25ms <code>down_rate_limit</code> 消除 120Hz 掉频卡顿，关闭 <code>sched_schedstats</code> 并提升 <code>top-app</code> 优先级。',
-        f3t: "Adreno GPU 与 TCP 低延迟", f3d: '调整 <code>kgsl idle_timer</code> 防止滑动帧间过早休眠，游戏模式同步总线（<code>bus_split=0</code>），关闭 <code>tcp_slow_start_after_idle</code> 降低延迟。',
-        f4t: "UFS 4.0 / F2FS 与 100% 安全清理", f4d: '调低 <code>read_ahead_kb</code> 减少随机读放大，保留 <strong>WriteBooster</strong>，内置 <code>sm fstrim</code> + 6 秒 F2FS 回收及安全缓存/崩溃日志清理。',
-        f5t: "ART 应用编译与顺滑动画", f5d: '后台将用户应用预编译为 ARM64 原生机器码（<code>speed-profile</code> / <code>speed</code>），带实时进度条，启动提速 20–40%，支持 <code>0.75x / 0.85x</code> 动画缩放。',
-        f6t: "四国语言 WebUI · 零守护进程", f6d: '一键切换 <strong>VI / EN / 中文 / RU</strong>，首次开机完整备份 <code>stock_snapshot.conf</code>；切回系统默认或卸载模块均 100% 无痕还原。',
-        pTag: "按需切换", pHead: "探索 4 种实时优化模式", pSub: "点击下方模式标签，查看即时生效的内核调优参数详情。",
-        tbBal: "⚖️ 均衡模式", tbMul: "🧩 极限多任务", tbGam: "🎮 游戏与极速", tbStk: "↩️ 恢复默认",
-        dTag: "在线体验", dHead: "在浏览器中直接试用 WebUI", dSub: "右侧手机框运行真实模块 WebUI 模拟环境——可实时切换 VI/EN/中文、切换模式并点击测试所有功能！",
-        d1t: "实时资源监控", d1d: "一目了然查看物理内存、Vital 内存、ZRAM 压缩率、F2FS 脏段、CPU WALT、Adreno GPU 与 WriteBooster 状态。",
-        d2t: "即时切换语言与模式", d2d: "无缝切换 VI / EN / 中文；4 种模式与单项开关均可免重启即时生效。",
-        d3t: "ART 编译实时进度", d3d: "后台运行 speed-profile / speed 编译并实时展示当前应用包名与进度条，随时可安全停止。",
-        d4t: "100% 透明的内核参数面板", d4d: "展开内核参数详情与运行日志，随时核验每一项实时生效的 sysfs/procfs 数值。",
-        openFull: "↗ 全屏打开演示", dlZip: "⬇ 下载刷机包 (.zip) v2.2.0",
-        iTag: "快速上手", iHead: "兼容性与安装步骤", iSub: '完美适配 OriginOS 5、OriginOS 6 及 Android 14–16，支持通过 <code>updateJson</code> 在线检测更新。',
-        compatTitle: "系统与框架兼容", c1: "实测完美", c2: "稳定运行", c3: "自动探测", c5: "完整支持",
-        osTip: '<strong>OriginOS 5/6 提示：</strong>如已在系统设置中开启<em>内存融合</em>，请保持关闭<em>覆盖系统默认 ZRAM</em>，以免与原厂 <code>zhpd</code> 冲突。',
-        stepsTitle: "3 步完成安装",
-        st1: '前往 GitHub Releases 下载 <code>RAM_Storage_Optimizer_v2.2.0_huyzxr.zip</code>（或在 KernelSU/APatch 中直接点击更新）。',
-        st2: '打开 <strong>KernelSU / APatch / Magisk Manager</strong> → <strong>模块</strong> → 选择刷入该 <code>.zip</code> 文件。',
-        st3: '<strong>重启设备</strong>，打开多语言 WebUI（VI / EN / 中文 / RU）即可实时监控与调优。',
-        footCredit: '开发者 <strong>@huyzxr</strong> · 基于 MIT 协议开源',
+        navPreview: "iOS 界面", navFeatures: "特性", navProfiles: "模式", navInstall: "安装",
+        eyebrow: "v2.3.0 · iOS 18/26 液态玻璃 UI · Kernel 6.1+ GKI · @huyzxr",
+        heroTitle1: "内存与存储深度优化",
+        heroTitle2: "焕新 iOS 液态玻璃体验。",
+        heroSub: "专为 Android 14–16 (GKI 6.1+) 打造的 Magisk / KernelSU / APatch 精简内核模块：MGLRU、安全 ZRAM、UFS 4.0、F2FS GC/TRIM、fq_codel 低延迟 TCP、温控稳帧游戏模式与自动浅色/深色 iOS 18/26 WebUI。",
+        ctaDownload: "下载 v2.3.0 (.zip · 55 KB)",
+        ctaPreview: "在线体验 iOS WebUI",
+        st1: "iOS 18/26 液态玻璃界面，支持跟随系统自动切换浅色/深色",
+        st2: "Zero Daemon 零后台驻留，默认仅开启零副作用核心优化",
+        st3: "全系统四语支持：Tiếng Việt · English · 简体中文 · Русский",
+        st4: "首次运行自动备份原厂参数，一键还原，绝不触碰个人数据",
+        prevKicker: "实时交互演示",
+        prevTitle: "iOS 18/26 液态玻璃 WebUI",
+        prevSub: "直接点击下方 iPhone 屏幕即可体验 4 种模式、iOS 弹簧开关、RAM/ZRAM/F2FS 三环仪表、ART 实时编译以及浅色/深色主题联动。",
+        syncTitle: "即时切换浅色 / 深色外观",
+        syncSub: "同时实时联动网页与内嵌 iPhone WebUI 预览",
+        thAuto: "自动", thLight: "浅色", thDark: "深色",
+        c1Title: "Apple 小组件风格三环监控",
+        c1Desc: "通过流畅的环形仪表实时掌握物理内存、ZRAM 交换与 /data F2FS 空间，高负载自动变色预警。",
+        c2Title: "iOS 分组玻璃列表与弹簧开关",
+        c2Desc: "悬浮毛玻璃导航胶囊、SF 风格圆角矩形图标、原生绿色 iOS 开关与分段控制器。",
+        c3Title: "实时温度与 GPU 降频预警",
+        c3Desc: "同步监控电池/CPU/机身温度以及 GPU/CPU X4 当前上限频率，及时识别高温降频。",
+        openFullDemo: "全屏打开 WebUI 演示 ↗",
+        featKicker: "零副作用内核架构",
+        featTitle: "默认仅开启真正有效的核心优化",
+        featSub: "适配 Android 14–16 GKI 6.1+（OriginOS / HyperOS / OneUI / AOSP），清凉流畅不额外耗电。",
+        f1T: "MGLRU 与 Kernel 6.1 内存管理",
+        f1D: "启用多代 LRU (0x0007) 智能回收内存页减少卡顿，关闭 Swap VMA 预读避免 ZRAM 多余解压开销。",
+        f2T: "UFS 4.0 与 F2FS GC / FSTRIM",
+        f2D: "保留 WriteBooster，智能调优 read_ahead_kb (128–256 KB)，关闭 iostats 负载，支持 FSTRIM 与 6 秒安全 F2FS GC。",
+        f3T: "温控优先游戏稳帧 (Perf-per-Watt)",
+        f3D: "优先使用物理内存 (swappiness=40)，预留 ~110 MB 突发缓冲，切换 UFS none 并控温避免 GPU 锁频 255 MHz。",
+        f4T: "低缓冲膨胀 TCP (fq_codel)",
+        f4D: "关闭 tcp_slow_start_after_idle、启用 TCP Fast Open (3)、限制 notsent_lowat 并启用 fq_codel 缓解高负载跳 Ping。",
+        f5T: "后台 ARM64 ART 编译",
+        f5D: "支持 speed-profile（推荐省空间）与 speed（全量极速）预编译，实时显示进度并可随时停止。",
+        f6T: "零常驻后台 & 一键恢复出厂",
+        f6D: "开机写入参数后即退出，0 常驻进程；首次运行自动快照原厂值，随时 100% 无损还原。",
+        profKicker: "4 种场景模式",
+        profTitle: "0 秒即时切换，无需重启设备",
+        tabBal: "均衡模式 ★", tabMulti: "极限多任务", tabGame: "游戏稳帧", tabStock: "恢复默认",
+        instKicker: "30 秒快速安装",
+        instTitle: "完美支持 KernelSU、APatch 与 Magisk",
+        s1T: "下载 v2.3.0 安装包",
+        s1D: "从 GitHub Releases 下载 RAM_Storage_Optimizer_v2.3.0_huyzxr.zip 并核对下方 SHA-256。",
+        s2T: "刷入并重启",
+        s2D: "在 KernelSU / APatch / Magisk 管理器中直接刷入，原有自定义配置将自动保留。",
+        s3T: "打开 iOS 液态玻璃 WebUI",
+        s3D: "在 KernelSU / APatch（或 Magisk WebUI-X）中打开控制面板，支持 update.json 在线更新提示。",
+        copySha: "复制 SHA-256", copied: "已复制 ✓",
+        compT: "0% 冲突黄金搭档：Snapdragon Perf & Game Engine",
+        compD: "需要骁龙专属 CPU 能效甜点限频、Adreno KGSL GPU、DDR/LLCC/L3 总线与游戏自动守护？搭配 @huyzxr 兄弟模块使用。",
+        compBtn: "查看 Snapdragon Perf Engine ↗",
         profiles: {
           balanced: {
-            summary: "<strong>⚖️ 均衡模式（日常推荐）：</strong>MGLRU 1 秒保护 + 双丛集触控加速（100ms）+ 15ms 稳频 + GPU 120ms + UFS 256KB + TCP 低延迟 + 0.85x 动画。",
-            params: [
-              ["MGLRU / swappiness", "0x0007 · 80", "1000ms 热页保护，大幅减少直接回收卡顿"],
-              ["CPU WALT 触控加速", "双丛集 · 15ms", "触控同时拉升 A520 + A720，120Hz 滑动更顺滑"],
-              ["schedstats / uclamp", "0 · top-app 5%", "消除调度统计开销，提升前台应用响应"],
-              ["Adreno GPU KGSL", "idle 120ms · bus 1", "避免 120Hz 滑动帧间 GPU 过早休眠"],
-              ["UFS 调度与预读", "vkyber · 256 KB", "从 1024 KB 降至 256 KB，关闭冗余 iostats"],
-              ["TCP 网络低延迟", "slow=0 · TFO=3", "闲置后不降速，128 KB 降低缓冲膨胀"]
+            name: "均衡模式（日常推荐）",
+            summary: "仅开启零副作用核心项——流畅跟手、保持低温且不增加任何额外耗电。",
+            specs: [
+              ["vm.swappiness / vfs", "80 / 80"], ["MGLRU / min_ttl_ms", "0x0007 · 1000 ms"], ["内存缓冲 (min_free)", "24 MB · wm=64"],
+              ["UFS 调度 / 预读", "vkyber · 256 KB"], ["CPU / GPU 加速", "默认关闭（清凉）"], ["TCP 队列 / 慢启动", "fq_codel · 关闭"]
             ]
           },
           multitask: {
-            summary: "<strong>🧩 极限多任务：</strong>最多保留 64 个后台缓存进程，优先将冷匿名页压入 ZRAM（swappiness 130），持久保留文件缓存，110ms 触控加速。",
-            params: [
-              ["MGLRU / swappiness", "0x0007 · 130", "1500ms 保护，优先压缩冷页而非杀后台"],
-              ["vfs_cache / cached", "65 · 64 apps", "保留元数据与后台应用，切回免重载"],
-              ["CPU WALT 触控加速", "双丛集 · 15ms", "频繁切屏丝滑流畅，兼顾续航"],
-              ["Adreno GPU KGSL", "idle 100ms · bus 1", "适合长时间多任务使用的低耗调优"],
-              ["UFS / dm 预读", "128 / 128 KB", "减少多余页缓存占用，留给更多后台应用"],
-              ["TCP / F2FS ram_thresh", "slow=0 · thresh=2", "稳定后台连接并适度增大 F2FS 节点缓存"]
+            name: "极限多任务（后台留存最大化）",
+            summary: "将后台缓存进程上限提高至 64 个并积极利用 ZRAM，多应用来回切换大幅减少重载。",
+            specs: [
+              ["vm.swappiness / vfs", "130 / 65"], ["MGLRU / min_ttl_ms", "0x0007 · 1500 ms"], ["max_cached_processes", "64 应用"],
+              ["UFS 调度 / 预读", "vkyber · 128 KB"], ["F2FS ram_thresh", "2（缓存优先）"], ["TCP 队列 / 慢启动", "fq_codel · 关闭"]
             ]
           },
           gaming: {
-            summary: "<strong>🎮 游戏与极速响应：</strong>优先保留游戏数据在 LPDDR5X 物理内存（swappiness 40），三丛集触控加速（120ms），GPU 200ms + bus_split=0，UFS <code>none</code>，uclamp 15%。",
-            params: [
-              ["RAM / swappiness", "40 · wm_scale 96", "减少游戏换出掉帧，预留约 110 MB 突发缓冲"],
-              ["CPU WALT 游戏调优", "三丛集 · 25ms", "upmigrate 60/82/82，触控跟手度拉满"],
-              ["uclamp / schedstats", "top-app 15% · 0", "赋予前台游戏最高级别调度优先级"],
-              ["Adreno GPU 游戏", "idle 200ms · bus 0", "GPU 与内存总线同步拉升，稳帧抗抖动"],
-              ["UFS 调度与队列", "none · 256 req", "直通 UFS 4.0 硬件队列，最低 I/O 延迟"],
-              ["TCP 游戏低延迟", "lowlat=1 · 128 KB", "优先低延迟发包，显著改善游戏 Ping 抖动"]
+            name: "游戏稳帧模式（Perf-per-Watt）",
+            summary: "优先将游戏数据留在物理内存，开启 ~110 MB 突发缓冲与 UFS none，避免发热导致 GPU 降至 255 MHz。",
+            specs: [
+              ["vm.swappiness / vfs", "40 / 100"], ["MGLRU / min_ttl_ms", "0x0007 · 500 ms"], ["内存缓冲 (min_free)", "32 MB · wm=96"],
+              ["UFS 调度 / 预读", "none · 128 KB"], ["内存整理", "0（避免团战卡顿）"], ["TCP 队列 / notsent", "fq_codel · 128 KB"]
             ]
           },
           stock: {
-            summary: "<strong>↩️ 恢复系统默认：</strong>依据 <code>stock_snapshot.conf</code> 完整还原 RAM、MGLRU、UFS、F2FS、CPU WALT、uclamp、Adreno GPU、TCP 与动画参数。",
-            params: [
-              ["MGLRU / VM", "原厂备份值", "恢复默认 swappiness、vfs、lru_gen、vma_ra"],
-              ["CPU WALT 与加速", "原厂备份值", "还原原始 input_boost、down_rate 与迁移阈值"],
-              ["schedstats / uclamp", "原厂备份值", "恢复原厂调度统计与 top-app uclamp"],
-              ["Adreno GPU KGSL", "idle 80ms · bus 1", "完全还原厂商默认 GPU 电源策略"],
-              ["TCP 与动画缩放", "原厂备份值", "还原默认 TCP 参数、qdisc 与动画倍速"],
-              ["UFS / F2FS / AM", "原厂备份值", "还原调度器、预读值并清除 device_config 覆盖"]
+            name: "恢复系统默认（原厂快照还原）",
+            summary: "读取首次安装时自动保存的原厂快照，完整还原 RAM、UFS、F2FS、CPU WALT、GPU、TCP 与动画参数。",
+            specs: [
+              ["RAM 与 MGLRU", "还原快照"], ["UFS 与 F2FS", "还原快照"], ["CPU WALT 与 GPU", "还原快照"],
+              ["TCP 网络", "还原快照"], ["动画缩放", "还原快照"], ["ZRAM", "保持 OriginOS 原厂"]
             ]
           }
         }
       },
       ru: {
-        navFeat: "Функции", navProf: "4 Профиля", navDemo: "Демо WebUI", navInst: "Установка", navDl: "⬇ v2.2.0",
-        heroTitle: 'Реальная оптимизация <span class="grad-text">RAM, памяти и плавности</span> на уровне ядра',
-        heroDesc: 'Модуль для Magisk / KernelSU / APatch: активирует <strong>MGLRU</strong>, настраивает <strong>ZRAM</strong>, ускоряет <strong>UFS 4.0 и F2FS</strong>, добавляет <strong>CPU WALT Touch Boost, uclamp, GPU Adreno, компиляцию ART, анимации и низкий пинг TCP</strong> — с <strong>WebUI на 4 языках (VI/EN/中文/RU)</strong> и <strong>без фоновых демонов</strong>.',
-        ctaDl: "⬇ Скачать модуль (.zip) — v2.2.0", ctaDemo: "✨ Попробовать демо WebUI", ctaGh: "⭐ GitHub Репозиторий",
-        s1v: "VI · EN · 中文 · RU", s1l: "4 языка в WebUI без перезагрузки", s2l: "Zero Daemon — 0% расхода в фоне", s3l: "Реальная настройка Linux 6.1+", s4l: "Авто-снимок стока и сохранность данных",
-        fTag: "Честная инженерия", fHead: "Без плацебо — каждый параметр проверен в ядре", fSub: "Замерено на Snapdragon 8s Gen 3 (12 ГБ ОЗУ, UFS 4.0 F2FS) с динамическим поиском sysfs для Android 14–16.",
-        f1t: "MGLRU и умный ZRAM", f1d: 'Включает <code>lru_gen = 0x0007</code>, отключает <code>vma_ra_enabled</code>, поддерживает живое сжатие <code>zram0/compact</code> и <code>recompress</code> (<code>lz4m/zstd</code>) без конфликта со штатным ZHP.',
-        f2t: "CPU WALT Touch Boost и uclamp", f2d: 'Сам читает таблицу частот SoC, добавляет буст на большие ядра A720, ставит 15–25мс <code>down_rate_limit</code> для 120 Гц, отключает <code>sched_schedstats</code> и ускоряет <code>top-app</code>.',
-        f3t: "GPU Adreno и низкий пинг TCP", f3d: 'Повышает <code>kgsl idle_timer</code> против раннего сна GPU, синхронизирует шину (<code>bus_split=0</code>) в играх, отключает <code>tcp_slow_start_after_idle</code> и снижает bufferbloat.',
-        f4t: "UFS 4.0, F2FS и безопасная очистка", f4d: 'Снижает <code>read_ahead_kb</code> против лишних чтений, сохраняет <strong>WriteBooster</strong>, запускает <code>sm fstrim</code> + 6с F2FS GC и безопасно чистит кэш/краш-логи.',
-        f5t: "Компиляция ART и быстрые анимации", f5d: 'Предкомпилирует приложения в нативный код ARM64 (<code>speed-profile</code> / <code>speed</code>) с живым прогрессом (+20–40% скорости запуска) и настраивает анимации <code>0.75x / 0.85x</code>.',
-        f6t: "WebUI на 4 языках · Zero Daemon", f6d: 'Мгновенное переключение <strong>VI / EN / 中文 / RU</strong>, полный авто-бэкап <code>stock_snapshot.conf</code>; чистый откат в сток или при удалении.',
-        pTag: "Гибкие режимы", pHead: "Подробности 4 профилей оптимизации", pSub: "Переключайте вкладки ниже, чтобы увидеть точные параметры ядра для каждого профиля.",
-        tbBal: "⚖️ Баланс", tbMul: "🧩 Многозадачность", tbGam: "🎮 Игры и отклик", tbStk: "↩️ Сток",
-        dTag: "Живой предпросмотр", dHead: "Протестируйте WebUI прямо в браузере", dSub: "В рамке телефона работает реальный WebUI в интерактивном демо-режиме — переключайте языки VI/EN/中文/RU, профили и кнопки!",
-        d1t: "Мониторинг в реальном времени", d1d: "Отслеживайте RAM, Vital RAM, сжатие ZRAM, грязные сегменты F2FS, CPU WALT, GPU Adreno и WriteBooster.",
-        d2t: "Мгновенная смена языка и профиля", d2d: "Переключайте VI / EN / 中文 / RU и все 4 профиля без перезагрузки устройства.",
-        d3t: "Живой прогресс компиляции ART", d3d: "Фоновая компиляция (speed-profile / speed) с текущим пакетом и кнопкой Стоп в любой момент.",
-        d4t: "100% прозрачный Kernel Inspector", d4d: "Разверните панель параметров ядра и журнал, чтобы лично проверить каждое применённое значение.",
-        openFull: "↗ Открыть на весь экран", dlZip: "⬇ Скачать (.zip) v2.2.0",
-        iTag: "Быстрая установка", iHead: "Совместимость и установка", iSub: 'Полная поддержка OriginOS 5, OriginOS 6, Android 14–16 и автообновлений через <code>updateJson</code>.',
-        compatTitle: "Совместимость", c1: "Проверено", c2: "Стабильно", c3: "Автопоиск", c5: "Полная",
-        osTip: '<strong>Совет для OriginOS 5/6:</strong> оставьте <em>Переопределить системный ZRAM</em> выключенным, если в настройках активно Расширение ОЗУ (Memory Fusion).',
-        stepsTitle: "Установка за 3 шага",
-        st1: 'Скачайте <code>RAM_Storage_Optimizer_v2.2.0_huyzxr.zip</code> из GitHub Releases (или нажмите Обновить в KernelSU/APatch).',
-        st2: 'Откройте <strong>KernelSU / APatch / Magisk Manager</strong> → <strong>Модули</strong> → установите скачанный <code>.zip</code>.',
-        st3: '<strong>Перезагрузите телефон</strong> и откройте WebUI (VI / EN / 中文 / RU) для управления и мониторинга.',
-        footCredit: 'Разработано <strong>@huyzxr</strong> · Лицензия MIT',
+        navPreview: "iOS WebUI", navFeatures: "Функции", navProfiles: "Профили", navInstall: "Установка",
+        eyebrow: "v2.3.0 · Интерфейс iOS 18/26 Liquid Glass · Kernel 6.1+ GKI · @huyzxr",
+        heroTitle1: "Оптимизация RAM и памяти",
+        heroTitle2: "в стиле iOS Liquid Glass.",
+        heroSub: "Модуль Magisk / KernelSU / APatch для Android 14–16 (GKI 6.1+): MGLRU, безопасный ZRAM, UFS 4.0, F2FS GC/TRIM, TCP fq_codel, игровой режим Perf-per-Watt и адаптивный Светлый/Тёмный WebUI в стиле iOS 18/26.",
+        ctaDownload: "Скачать v2.3.0 (.zip · 55 КБ)",
+        ctaPreview: "Интерактивное демо iOS WebUI",
+        st1: "Стиль iOS 18/26 Liquid Glass с темами Авто / Светлая / Тёмная",
+        st2: "Zero Daemon — 0% расхода батареи в фоне, только полезные опции",
+        st3: "Полная поддержка 4 языков: VI · EN · 中文 · Русский",
+        st4: "Автоснимок заводских настроек, откат в 1 клик, 100% сохранность данных",
+        prevKicker: "ИНТЕРАКТИВНОЕ ДЕМО",
+        prevTitle: "WebUI в стиле iOS 18/26 Liquid Glass",
+        prevSub: "Нажимайте прямо внутри iPhone ниже, чтобы протестировать 4 профиля, тумблеры iOS, круговые индикаторы RAM/ZRAM/F2FS, компиляцию ART и переключение тем.",
+        syncTitle: "Мгновенная смена Светлой / Тёмной темы",
+        syncSub: "Синхронизирует и страницу, и встроенный iPhone WebUI в реальном времени",
+        thAuto: "Авто", thLight: "Светлая", thDark: "Тёмная",
+        c1Title: "3 круговых виджета в стиле Apple",
+        c1Desc: "Мгновенный контроль ОЗУ, ZRAM и накопителя /data F2FS с плавной анимацией колец и цветовой индикацией нагрузки.",
+        c2Title: "Списки iOS Inset Grouped и тумблеры",
+        c2Desc: "Парящая стеклянная панель навигации, иконки-сквирклы в стиле SF Symbols, зелёные переключатели iOS и сегментные кнопки.",
+        c3Title: "Мониторинг нагрева и троттлинга GPU",
+        c3Desc: "Показывает температуру батареи, CPU и корпуса вместе с лимитами GPU Max и CPU X4 для раннего выявления троттлинга.",
+        openFullDemo: "Открыть WebUI Демо на весь экран ↗",
+        featKicker: "ТОЛЬКО ЧИСТАЯ ПОЛЬЗА",
+        featTitle: "По умолчанию включены только лучшие опции",
+        featSub: "Создано для Android 14–16 GKI 6.1+ (OriginOS, HyperOS, OneUI, AOSP) — плавность без лишнего нагрева и жора батареи.",
+        f1T: "MGLRU и память ядра 6.1",
+        f1D: "Включает Multi-Gen LRU (0x0007) для умного возврата страниц без фризов Direct Reclaim и отключает Swap VMA Readahead.",
+        f2T: "UFS 4.0 и F2FS GC / FSTRIM",
+        f2D: "Сохраняет WriteBooster, настраивает read_ahead_kb (128–256 КБ), отключает iostats и запускает безопасный FSTRIM + 6с F2FS GC.",
+        f3T: "Игры со стабильным FPS",
+        f3D: "Приоритет физической ОЗУ (swappiness=40), буфер ~110 МБ, UFS none и контроль нагрева без сброса GPU до 255 МГц.",
+        f4T: "Снижение bufferbloat TCP (fq_codel)",
+        f4D: "Отключает tcp_slow_start_after_idle, включает Fast Open (3), ограничивает notsent_lowat и активирует fq_codel против скачков пинга.",
+        f5T: "Фоновая компиляция ARM64 ART",
+        f5D: "Режимы speed-profile (рекомендуется) и speed с живым прогресс-баром и мгновенной кнопкой остановки.",
+        f6T: "Zero Daemon и откат в 1 клик",
+        f6D: "Применяет параметры при загрузке и завершается — 0 фоновых процессов. При первом запуске делает снимок заводских настроек.",
+        profKicker: "4 МГНОВЕННЫХ ПРОФИЛЯ",
+        profTitle: "Переключение за 0 секунд без перезагрузки",
+        tabBal: "Баланс ★", tabMulti: "Многозадачн.", tabGame: "Игры FPS", tabStock: "Сток",
+        instKicker: "УСТАНОВКА ЗА 30 СЕКУНД",
+        instTitle: "Готово для KernelSU, APatch и Magisk",
+        s1T: "Скачайте ZIP v2.3.0",
+        s1D: "Загрузите RAM_Storage_Optimizer_v2.3.0_huyzxr.zip из GitHub Releases и проверьте SHA-256 ниже.",
+        s2T: "Установите и перезагрузите",
+        s2D: "Прошейте модуль в KernelSU, APatch или Magisk Manager. Ваши прежние настройки сохранятся автоматически.",
+        s3T: "Откройте WebUI iOS Liquid Glass",
+        s3D: "Запустите WebUI в KernelSU / APatch (или WebUI-X в Magisk) для мониторинга, очистки в 1 клик и OTA через update.json.",
+        copySha: "Копировать SHA-256", copied: "Скопировано ✓",
+        compT: "0% конфликтов: Snapdragon Perf & Game Engine",
+        compD: "Нужны лимиты CPU Sweet-Spot, Adreno KGSL GPU, Bus DDR/LLCC/L3 и Auto Game Daemon для Snapdragon? Используйте вместе с парным модулем @huyzxr.",
+        compBtn: "Открыть Snapdragon Perf Engine ↗",
         profiles: {
           balanced: {
-            summary: "<strong>⚖️ Баланс (на каждый день):</strong> MGLRU 1с + Touch Boost на 2 кластера (100мс) + 15мс down_rate + GPU idle 120мс + UFS 256КБ + низкий пинг TCP + анимации 0.85x.",
-            params: [
-              ["MGLRU / swappiness", "0x0007 · 80", "Защита горячих страниц 1000мс, меньше статтеров"],
-              ["CPU WALT Touch Boost", "2 класт. · 15мс", "Буст A520 + A720 при касании, плавные 120 Гц"],
-              ["schedstats / uclamp", "0 · top-app 5%", "Убирает лишние счётчики, ускоряет активное окно"],
-              ["Adreno GPU KGSL", "idle 120мс · bus 1", "Не даёт GPU рано засыпать при прокрутке"],
-              ["UFS планировщик и RA", "vkyber · 256 КБ", "Снижает read_ahead с 1024 КБ, iostats=0"],
-              ["Низкий пинг TCP", "slow=0 · TFO=3", "Без просадки после простоя, notsent 128 КБ"]
+            name: "Баланс (Рекомендуется на каждый день)",
+            summary: "Только оптимизации без компромиссов — плавная работа, прохладный корпус и нулевой расход батареи.",
+            specs: [
+              ["vm.swappiness / vfs", "80 / 80"], ["MGLRU / min_ttl_ms", "0x0007 · 1000 мс"], ["Резерв ОЗУ (min_free)", "24 МБ · wm=64"],
+              ["UFS Sched / RA", "vkyber · 256 КБ"], ["CPU / GPU Буст", "ВЫКЛ по умолч."], ["TCP Qdisc / SlowStart", "fq_codel · ВЫКЛ"]
             ]
           },
           multitask: {
-            summary: "<strong>🧩 Макс. многозадачность:</strong> удерживает до 64 фоновых приложений, активнее сжимает холодные данные в ZRAM (swappiness 130), дольше хранит файловый кэш.",
-            params: [
-              ["MGLRU / swappiness", "0x0007 · 130", "Защита 1500мс, сжимает фон вместо выгрузки"],
-              ["vfs_cache / cached", "65 · 64 прилож.", "Хранит метаданные и фоновые процессы в ОЗУ"],
-              ["CPU WALT Touch Boost", "2 класт. · 15мс", "Мгновенное переключение между приложениями"],
-              ["Adreno GPU KGSL", "idle 100мс · bus 1", "Оптимальный баланс плавности и автономности"],
-              ["UFS / dm Read-Ahead", "128 / 128 КБ", "Экономит page cache под фоновые приложения"],
-              ["TCP / F2FS ram_thresh", "slow=0 · thresh=2", "Стабильные фоновые сокеты и больше кэш F2FS"]
+            name: "Макс. многозадачность",
+            summary: "Удерживает до 64 фоновых приложений с активным сжатием ZRAM, минимизируя перезагрузки программ.",
+            specs: [
+              ["vm.swappiness / vfs", "130 / 65"], ["MGLRU / min_ttl_ms", "0x0007 · 1500 мс"], ["max_cached_processes", "64 прилож."],
+              ["UFS Sched / RA", "vkyber · 128 КБ"], ["F2FS ram_thresh", "2 (приор. кэша)"], ["TCP Qdisc / SlowStart", "fq_codel · ВЫКЛ"]
             ]
           },
           gaming: {
-            summary: "<strong>🎮 Игры и отклик:</strong> держит игру в физической LPDDR5X (swappiness 40), Touch Boost на все 3 кластера (120мс), GPU idle 200мс + bus_split=0, UFS <code>none</code> и uclamp 15%.",
-            params: [
-              ["RAM / swappiness", "40 · wm_scale 96", "Держит игру в физ. ОЗУ, буфер запаса ~110 МБ"],
-              ["CPU WALT Игры", "3 класт. · 25мс", "upmigrate 60/82/82, мгновенный отклик касаний"],
-              ["uclamp / schedstats", "top-app 15% · 0", "Максимальный приоритет планировщика для игры"],
-              ["Adreno GPU Игры", "idle 200мс · bus 0", "Синхронизация GPU и шины памяти против просадок FPS"],
-              ["UFS и очередь", "none · 256 req", "Прямая аппаратная очередь UFS 4.0, мин. задержка"],
-              ["Игровой пинг TCP", "lowlat=1 · 128 КБ", "Приоритет быстрых пакетов без bufferbloat"]
+            name: "Игры · Стабильный FPS (Perf-per-Watt)",
+            summary: "Держит данные игры в физической ОЗУ, выделяет ~110 МБ резерва, включает UFS none и бережёт GPU от нагрева.",
+            specs: [
+              ["vm.swappiness / vfs", "40 / 100"], ["MGLRU / min_ttl_ms", "0x0007 · 500 мс"], ["Резерв ОЗУ (min_free)", "32 МБ · wm=96"],
+              ["UFS Sched / RA", "none · 128 КБ"], ["Compaction", "0 (без фризов)"], ["TCP Qdisc / notsent", "fq_codel · 128 КБ"]
             ]
           },
           stock: {
-            summary: "<strong>↩️ Заводские (Сток):</strong> полностью восстанавливает RAM, MGLRU, UFS, F2FS, CPU WALT, uclamp, GPU Adreno, TCP и анимации из <code>stock_snapshot.conf</code>.",
-            params: [
-              ["MGLRU / VM", "Снимок стока", "Возврат swappiness, vfs, lru_gen, vma_ra"],
-              ["CPU WALT и Boost", "Снимок стока", "Возврат input_boost, down_rate и миграций"],
-              ["schedstats / uclamp", "Снимок стока", "Возврат штатных schedstats и top-app uclamp"],
-              ["Adreno GPU KGSL", "idle 80мс · bus 1", "Точный возврат заводских параметров GPU"],
-              ["TCP и анимации", "Снимок стока", "Возврат TCP slow_start, qdisc и скорости анимаций"],
-              ["UFS / F2FS / AM", "Снимок стока", "Возврат планировщика, read_ahead и сброс device_config"]
+            name: "Заводские настройки (Сток)",
+            summary: "Полностью восстанавливает исходные параметры RAM, UFS, F2FS, CPU WALT, GPU, TCP и анимаций из снимка.",
+            specs: [
+              ["RAM и MGLRU", "Из снимка"], ["UFS и F2FS", "Из снимка"], ["CPU WALT и GPU", "Из снимка"],
+              ["Сеть TCP", "Из снимка"], ["Анимации", "Из снимка"], ["ZRAM", "Штатный OriginOS"]
             ]
           }
         }
       }
     };
 
-    function detectPageLang() {
-      const saved = localStorage.getItem("ramopt_lang");
-      if (saved && COPY[saved]) return saved;
-      const nav = (navigator.language || "en").toLowerCase();
-      if (nav.startsWith("vi")) return "vi";
-      if (nav.startsWith("zh")) return "zh";
-      if (nav.startsWith("ru")) return "ru";
+    const THEME_ICONS = {
+      auto: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>`,
+      light: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`,
+      dark: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>`
+    };
+
+    let curLang = (() => {
+      const s = localStorage.getItem("ramopt_site_lang");
+      if (s && I18N[s]) return s;
+      const n = (navigator.language || "vi").toLowerCase();
+      if (n.startsWith("vi")) return "vi";
+      if (n.startsWith("zh")) return "zh";
+      if (n.startsWith("ru")) return "ru";
       return "en";
-    }
+    })();
 
-    let pageLang = detectPageLang();
-    let activeProf = "balanced";
+    let curTheme = localStorage.getItem("ramopt_site_theme") || "auto";
+    if (!THEME_ICONS[curTheme]) curTheme = "auto";
+    let curProfTab = "balanced";
 
-    function renderProfile(key) {
-      activeProf = key;
-      const dict = COPY[pageLang] || COPY.en;
-      const p = dict.profiles[key] || dict.profiles.balanced;
-      document.getElementById("profSummary").innerHTML = p.summary;
-      document.getElementById("paramGrid").innerHTML = p.params.map(([k, v, n]) => `
-        <div class="param-item">
-          <div class="param-k">${k}</div>
-          <div class="param-v">${v}</div>
-          <div class="param-note">${n}</div>
-        </div>
-      `).join("");
-      document.querySelectorAll("#profileTabs .tab-btn").forEach(b => b.classList.toggle("active", b.dataset.p === key));
-    }
-
-    function applyPageLang(lang) {
-      if (!COPY[lang]) return;
-      pageLang = lang;
-      localStorage.setItem("ramopt_lang", lang);
-      document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
-      const d = COPY[lang];
-      document.querySelectorAll("[data-t]").forEach(el => { if (d[el.dataset.t] !== undefined) el.textContent = d[el.dataset.t]; });
-      document.querySelectorAll("[data-th]").forEach(el => { if (d[el.dataset.th] !== undefined) el.innerHTML = d[el.dataset.th]; });
-      document.querySelectorAll("#pageLangBar button").forEach(b => b.classList.toggle("active", b.dataset.l === lang));
-      renderProfile(activeProf);
-      const fr = document.getElementById("demoFrame");
-      if (fr && fr.contentWindow) {
-        try { fr.contentWindow.postMessage({ type: "setLang", lang }, "*"); } catch (e) {}
+    function syncFrame() {
+      const f = document.getElementById("webuiFrame");
+      if (f && f.contentWindow) {
+        f.contentWindow.postMessage({ type: "setLang", lang: curLang }, "*");
+        f.contentWindow.postMessage({ type: "setTheme", theme: curTheme }, "*");
       }
     }
 
-    document.querySelectorAll("#pageLangBar button").forEach(btn =>
-      btn.addEventListener("click", () => applyPageLang(btn.dataset.l)));
-    document.querySelectorAll("#profileTabs .tab-btn").forEach(btn =>
-      btn.addEventListener("click", () => renderProfile(btn.dataset.p)));
-
-    document.getElementById("demoFrame").addEventListener("load", () => {
-      try { document.getElementById("demoFrame").contentWindow.postMessage({ type: "setLang", lang: pageLang }, "*"); } catch (e) {}
-    });
-
-    const themeBtn = document.getElementById("themeBtn");
-    if (localStorage.getItem("ramopt_theme") === "light") {
-      document.documentElement.setAttribute("data-theme", "light");
-      themeBtn.textContent = "🌙";
+    function renderProfileTab() {
+      const p = (I18N[curLang] || I18N.en).profiles[curProfTab];
+      document.getElementById("profName").textContent = p.name;
+      document.getElementById("profSummary").textContent = p.summary;
+      document.getElementById("profSpecs").innerHTML = p.specs.map(([k, v]) =>
+        `<div class="spec-item"><div class="spec-k">${k}</div><div class="spec-v">${v}</div></div>`
+      ).join("");
+      document.querySelectorAll(".prof-tab").forEach(b => b.classList.toggle("active", b.dataset.ptab === curProfTab));
     }
-    themeBtn.addEventListener("click", () => {
-      const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
-      document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("ramopt_theme", next);
-      themeBtn.textContent = next === "light" ? "🌙" : "☀️";
+
+    function applyTheme(t) {
+      curTheme = THEME_ICONS[t] ? t : "auto";
+      document.documentElement.setAttribute("data-theme", curTheme);
+      localStorage.setItem("ramopt_site_theme", curTheme);
+      document.getElementById("btnTheme").innerHTML = THEME_ICONS[curTheme];
+      document.querySelectorAll("#themeSeg button").forEach(b => b.classList.toggle("active", b.dataset.themePick === curTheme));
+      syncFrame();
+    }
+
+    function applyLang(lang) {
+      if (!I18N[lang]) return;
+      curLang = lang;
+      localStorage.setItem("ramopt_site_lang", lang);
+      document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+      const d = I18N[lang];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.dataset.i18n;
+        if (d[k] !== undefined) el.textContent = d[k];
+      });
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === curLang));
+      renderProfileTab();
+      syncFrame();
+    }
+
+    document.querySelectorAll(".lang-btn").forEach(b => b.addEventListener("click", () => applyLang(b.dataset.lang)));
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      const order = ["auto", "light", "dark"];
+      applyTheme(order[(order.indexOf(curTheme) + 1) % order.length]);
+    });
+    document.querySelectorAll("#themeSeg button").forEach(b => b.addEventListener("click", () => applyTheme(b.dataset.themePick)));
+    document.querySelectorAll(".prof-tab").forEach(b => b.addEventListener("click", () => {
+      curProfTab = b.dataset.ptab;
+      renderProfileTab();
+    }));
+
+    document.getElementById("btnCopySha").addEventListener("click", async () => {
+      const sha = document.getElementById("shaText").textContent.trim();
+      const btn = document.getElementById("btnCopySha");
+      try { await navigator.clipboard.writeText(sha); } catch (e) {}
+      btn.textContent = I18N[curLang].copied;
+      setTimeout(() => { btn.textContent = I18N[curLang].copySha; }, 1800);
     });
 
-    applyPageLang(pageLang);
+    document.getElementById("webuiFrame").addEventListener("load", syncFrame);
+
+    applyTheme(curTheme);
+    applyLang(curLang);
   </script>
 </body>
 </html>

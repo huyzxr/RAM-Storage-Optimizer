@@ -1,797 +1,1746 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" data-theme="auto">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>RAM &amp; Storage Optimizer v2.2.0 · @huyzxr</title>
+  <title>RAM &amp; Storage Optimizer v2.3.0 — iOS Liquid Glass Live Preview · @huyzxr</title>
   <style>
+    /* ============================================================
+       iOS 18 / 26 Liquid Glass Design System — Auto / Light / Dark
+       ============================================================ */
     :root {
-      --bg: #f3f5fa;
-      --card: #ffffff;
-      --card-sub: #f7f9fd;
-      --text: #141923;
-      --muted: #5d677a;
-      --border: #e2e8f3;
-      --accent: #2563eb;
-      --accent-soft: rgba(37, 99, 235, 0.12);
-      --ok: #15803d;
-      --ok-bg: rgba(21, 128, 61, 0.12);
-      --warn: #b45309;
-      --warn-bg: rgba(180, 83, 9, 0.13);
-      --danger: #dc2626;
-      --danger-bg: rgba(220, 38, 38, 0.12);
-      --purple: #7c3aed;
-      --purple-bg: rgba(124, 58, 237, 0.12);
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      color-scheme: light dark;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+      /* Light Mode (Apple iOS 26 Liquid Glass) */
+      --bg-base: #f2f2f7;
+      --bg-mesh-1: rgba(0, 122, 255, 0.14);
+      --bg-mesh-2: rgba(175, 82, 222, 0.12);
+      --bg-mesh-3: rgba(52, 199, 89, 0.11);
+
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --glass-bg-strong: rgba(255, 255, 255, 0.84);
+      --glass-bg-sub: rgba(118, 118, 128, 0.08);
+      --glass-border: rgba(255, 255, 255, 0.72);
+      --glass-outer: rgba(0, 0, 0, 0.06);
+      --glass-rim: rgba(255, 255, 255, 0.92);
+      --glass-shadow: 0 8px 28px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --nav-bg: rgba(249, 249, 253, 0.72);
+
+      --label: #000000;
+      --label-2: rgba(60, 60, 67, 0.68);
+      --label-3: rgba(60, 60, 67, 0.42);
+      --sep: rgba(60, 60, 67, 0.14);
+      --fill-track: rgba(120, 120, 128, 0.16);
+      --seg-bg: rgba(118, 118, 128, 0.12);
+      --seg-thumb: #ffffff;
+      --seg-thumb-shadow: 0 2px 7px rgba(0, 0, 0, 0.10), 0 0.5px 1px rgba(0, 0, 0, 0.06);
+      --switch-off: rgba(120, 120, 128, 0.24);
+
+      --blue: #007aff;
+      --blue-soft: rgba(0, 122, 255, 0.13);
+      --green: #34c759;
+      --green-soft: rgba(52, 199, 89, 0.14);
+      --indigo: #5856d6;
+      --indigo-soft: rgba(88, 86, 214, 0.14);
+      --purple: #af52de;
+      --purple-soft: rgba(175, 82, 222, 0.14);
+      --orange: #ff9500;
+      --orange-soft: rgba(255, 149, 0, 0.15);
+      --red: #ff3b30;
+      --red-soft: rgba(255, 59, 48, 0.13);
+      --teal: #30b0c7;
+      --pink: #ff2d55;
+      --graphite: #636366;
+
+      --toast-bg: rgba(28, 28, 30, 0.88);
+      --toast-fg: #ffffff;
     }
+
     @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0c1017;
-        --card: #151b26;
-        --card-sub: #1b2230;
-        --text: #eef2fa;
-        --muted: #98a4b8;
-        --border: #252f42;
-        --accent: #60a5fa;
-        --accent-soft: rgba(96, 165, 250, 0.16);
-        --ok: #4ade80;
-        --ok-bg: rgba(74, 222, 128, 0.14);
-        --warn: #fbbf24;
-        --warn-bg: rgba(251, 191, 36, 0.14);
-        --danger: #f87171;
-        --danger-bg: rgba(248, 113, 113, 0.14);
-        --purple: #a78bfa;
-        --purple-bg: rgba(167, 139, 250, 0.16);
-        --shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      :root[data-theme="auto"] {
+        --bg-base: #000000;
+        --bg-mesh-1: rgba(10, 132, 255, 0.22);
+        --bg-mesh-2: rgba(191, 90, 242, 0.18);
+        --bg-mesh-3: rgba(48, 209, 88, 0.13);
+
+        --glass-bg: rgba(28, 28, 32, 0.68);
+        --glass-bg-strong: rgba(36, 36, 42, 0.78);
+        --glass-bg-sub: rgba(120, 120, 128, 0.18);
+        --glass-border: rgba(255, 255, 255, 0.11);
+        --glass-outer: rgba(0, 0, 0, 0.42);
+        --glass-rim: rgba(255, 255, 255, 0.18);
+        --glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.52), 0 1px 2px rgba(0, 0, 0, 0.35);
+        --nav-bg: rgba(22, 22, 26, 0.74);
+
+        --label: #ffffff;
+        --label-2: rgba(235, 235, 245, 0.68);
+        --label-3: rgba(235, 235, 245, 0.38);
+        --sep: rgba(84, 84, 88, 0.56);
+        --fill-track: rgba(120, 120, 128, 0.32);
+        --seg-bg: rgba(118, 118, 128, 0.24);
+        --seg-thumb: rgba(99, 99, 106, 0.72);
+        --seg-thumb-shadow: 0 2px 8px rgba(0, 0, 0, 0.38), inset 0 0.5px 0 rgba(255, 255, 255, 0.22);
+        --switch-off: rgba(120, 120, 128, 0.36);
+
+        --blue: #0a84ff;
+        --blue-soft: rgba(10, 132, 255, 0.20);
+        --green: #30d158;
+        --green-soft: rgba(48, 209, 88, 0.18);
+        --indigo: #5e5ce6;
+        --indigo-soft: rgba(94, 92, 230, 0.22);
+        --purple: #bf5af2;
+        --purple-soft: rgba(191, 90, 242, 0.20);
+        --orange: #ff9f0a;
+        --orange-soft: rgba(255, 159, 10, 0.20);
+        --red: #ff453a;
+        --red-soft: rgba(255, 69, 58, 0.20);
+        --teal: #40c8e0;
+        --pink: #ff375f;
+        --graphite: #8e8e93;
+
+        --toast-bg: rgba(44, 44, 48, 0.90);
+        --toast-fg: #ffffff;
       }
     }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-base: #000000;
+      --bg-mesh-1: rgba(10, 132, 255, 0.22);
+      --bg-mesh-2: rgba(191, 90, 242, 0.18);
+      --bg-mesh-3: rgba(48, 209, 88, 0.13);
+
+      --glass-bg: rgba(28, 28, 32, 0.68);
+      --glass-bg-strong: rgba(36, 36, 42, 0.78);
+      --glass-bg-sub: rgba(120, 120, 128, 0.18);
+      --glass-border: rgba(255, 255, 255, 0.11);
+      --glass-outer: rgba(0, 0, 0, 0.42);
+      --glass-rim: rgba(255, 255, 255, 0.18);
+      --glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.52), 0 1px 2px rgba(0, 0, 0, 0.35);
+      --nav-bg: rgba(22, 22, 26, 0.74);
+
+      --label: #ffffff;
+      --label-2: rgba(235, 235, 245, 0.68);
+      --label-3: rgba(235, 235, 245, 0.38);
+      --sep: rgba(84, 84, 88, 0.56);
+      --fill-track: rgba(120, 120, 128, 0.32);
+      --seg-bg: rgba(118, 118, 128, 0.24);
+      --seg-thumb: rgba(99, 99, 106, 0.72);
+      --seg-thumb-shadow: 0 2px 8px rgba(0, 0, 0, 0.38), inset 0 0.5px 0 rgba(255, 255, 255, 0.22);
+      --switch-off: rgba(120, 120, 128, 0.36);
+
+      --blue: #0a84ff;
+      --blue-soft: rgba(10, 132, 255, 0.20);
+      --green: #30d158;
+      --green-soft: rgba(48, 209, 88, 0.18);
+      --indigo: #5e5ce6;
+      --indigo-soft: rgba(94, 92, 230, 0.22);
+      --purple: #bf5af2;
+      --purple-soft: rgba(191, 90, 242, 0.20);
+      --orange: #ff9f0a;
+      --orange-soft: rgba(255, 159, 10, 0.20);
+      --red: #ff453a;
+      --red-soft: rgba(255, 69, 58, 0.20);
+      --teal: #40c8e0;
+      --pink: #ff375f;
+      --graphite: #8e8e93;
+
+      --toast-bg: rgba(44, 44, 48, 0.90);
+      --toast-fg: #ffffff;
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+    }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html { background: var(--bg-base); }
+
     body {
       margin: 0;
-      padding: calc(14px + env(safe-area-inset-top, 0px)) 14px calc(38px + env(safe-area-inset-bottom, 0px));
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.48;
+      min-height: 100vh;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 16px calc(44px + env(safe-area-inset-bottom, 0px));
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(620px 420px at 12% -6%, var(--bg-mesh-1), transparent 68%),
+        radial-gradient(520px 380px at 92% 10%, var(--bg-mesh-2), transparent 66%),
+        radial-gradient(560px 420px at 50% 98%, var(--bg-mesh-3), transparent 72%);
+      background-attachment: fixed;
+      color: var(--label);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.42;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 0.28s ease, color 0.22s ease;
     }
+
     .wrap {
-      max-width: 680px;
+      max-width: 640px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 13px;
+      gap: 20px;
     }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 16px 17px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .header {
-      background: linear-gradient(135deg, var(--card) 0%, var(--card-sub) 100%);
-    }
-    .head-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-    .title {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 750;
-      letter-spacing: -0.015em;
+
+    /* Sticky Liquid Glass Top Bar */
+    .ios-topbar {
+      position: sticky;
+      top: calc(8px + env(safe-area-inset-top, 0px));
+      z-index: 50;
       display: flex;
       align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
-    }
-    .ver-tag {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 7px;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
       border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
+      background: var(--nav-bg);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 0.5px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-rim);
     }
-    .sub {
-      margin: 4px 0 0;
-      font-size: 12.2px;
-      color: var(--muted);
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-left: 3px;
+      min-width: 0;
     }
-    .lang-bar {
-      display: inline-flex;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 2px;
-      gap: 2px;
+
+    .app-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: linear-gradient(145deg, #0a84ff 0%, #5856d6 55%, #bf5af2 100%);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(0, 122, 255, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35);
       flex-shrink: 0;
     }
+
+    .brand-mini-txt {
+      font-size: 13.5px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .lang-bar {
+      display: inline-flex;
+      align-items: center;
+      background: var(--seg-bg);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 1px;
+    }
+
     .lang-btn {
       border: none;
       background: transparent;
-      color: var(--muted);
+      color: var(--label-2);
       padding: 4px 8px;
-      border-radius: 8px;
-      font-size: 11.5px;
-      font-weight: 700;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
       cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
     }
+
     .lang-btn.active {
-      background: var(--accent);
-      color: #ffffff;
+      background: var(--seg-thumb);
+      color: var(--label);
+      box-shadow: var(--seg-thumb-shadow);
     }
-    .head-actions {
+
+    .theme-btn {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: none;
+      border-radius: 999px;
+      background: var(--seg-bg);
+      color: var(--label);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.2s ease;
+    }
+    .theme-btn:active { transform: scale(0.90); }
+
+    /* Large iOS Hero Header */
+    .ios-hero {
+      padding: 4px 4px 0;
       display: flex;
-      align-items: center;
-      gap: 7px;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hero-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
       flex-wrap: wrap;
     }
-    h2 {
+
+    .large-title {
       margin: 0;
-      font-size: 15px;
-      font-weight: 700;
+      font-size: 28px;
+      font-weight: 750;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
       display: flex;
       align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .ver-pill {
+      font-size: 12px;
+      font-weight: 650;
+      letter-spacing: 0;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      vertical-align: middle;
+    }
+
+    .device-sub {
+      margin: 0;
+      font-size: 13px;
+      color: var(--label-2);
+      letter-spacing: -0.005em;
+    }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
       gap: 7px;
     }
-    .row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      font-size: 13.5px;
-    }
+
     .pill {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 650;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
       white-space: nowrap;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
-    .pill.ok { background: var(--ok-bg); color: var(--ok); }
-    .pill.warn { background: var(--warn-bg); color: var(--warn); }
-    .pill.accent { background: var(--accent-soft); color: var(--accent); }
-    .pill.purple { background: var(--purple-bg); color: var(--purple); }
-    .pill.danger { background: var(--danger-bg); color: var(--danger); }
+    .pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.9;
+    }
+    .pill.ok { background: var(--green-soft); color: var(--green); }
+    .pill.warn { background: var(--orange-soft); color: var(--orange); }
+    .pill.accent { background: var(--blue-soft); color: var(--blue); }
+    .pill.purple { background: var(--purple-soft); color: var(--purple); }
+    .pill.danger { background: var(--red-soft); color: var(--red); }
+    .pill.nodot::before { display: none; }
 
-    .meter-block {
-      background: var(--card-sub);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 12px 13px;
+    .hero-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .glass-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 0.5px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      box-shadow: inset 0 1px 0 var(--glass-rim), 0 2px 10px rgba(0, 0, 0, 0.04);
+      color: var(--label);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.18s ease, background 0.18s ease;
+    }
+    .glass-pill-btn:active { transform: scale(0.95); }
+    .glass-pill-btn .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 3px var(--green-soft);
+    }
+    .glass-pill-btn.off .live-dot {
+      background: var(--label-3);
+      box-shadow: none;
+    }
+
+    /* Section Container & iOS Section Header */
+    .ios-section {
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
+
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 8px;
+    }
+
+    .sec-title {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--label-2);
+    }
+
+    .sec-meta {
+      font-size: 12px;
+      color: var(--label-3);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sec-footer {
+      margin: 0;
+      padding: 2px 14px 0;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--label-2);
+    }
+    .sec-footer code, .setting-hint code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--glass-bg-sub);
+      color: var(--label);
+    }
+
+    /* Liquid Glass Surface */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border: 0.5px solid var(--glass-border);
+      border-radius: 24px;
+      box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-rim);
+      overflow: hidden;
+    }
+
+    .glass-pad {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* 3-Ring Apple Widget Summary */
+    .rings-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .ring-tile {
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border: 0.5px solid var(--glass-border);
+      border-radius: 22px;
+      box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-rim);
+      padding: 14px 10px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      display: grid;
+      place-items: center;
+    }
+
+    .ring-svg {
+      width: 68px;
+      height: 68px;
+      transform: rotate(-90deg);
+    }
+    .ring-track {
+      fill: none;
+      stroke: var(--fill-track);
+      stroke-width: 6.5;
+    }
+    .ring-fill {
+      fill: none;
+      stroke: var(--blue);
+      stroke-width: 6.5;
+      stroke-linecap: round;
+      stroke-dasharray: 175.93;
+      stroke-dashoffset: 175.93;
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.32, 0.72, 0, 1), stroke 0.25s ease;
+    }
+    .ring-fill.purple { stroke: var(--purple); }
+    .ring-fill.ok { stroke: var(--green); }
+    .ring-fill.warn { stroke: var(--orange); }
+    .ring-fill.danger { stroke: var(--red); }
+
+    .ring-pct {
+      position: absolute;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ring-name {
+      font-size: 12px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .ring-sub {
+      font-size: 10.5px;
+      color: var(--label-2);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Grouped Telemetry List */
+    .ios-group {
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border: 0.5px solid var(--glass-border);
+      border-radius: 24px;
+      box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-rim);
+      overflow: hidden;
+    }
+
+    .tele-item {
+      padding: 13px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      position: relative;
+    }
+    .tele-item + .tele-item::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 16px;
+      right: 0;
+      height: 0.5px;
+      background: var(--sep);
+    }
+
     .meter-head {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
       gap: 8px;
     }
-    .meter-label { font-size: 13.5px; font-weight: 650; }
-    .meter-val { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .meter-val strong { color: var(--text); font-weight: 700; }
+
+    .meter-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .meter-label {
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .meter-val {
+      font-size: 12.5px;
+      color: var(--label-2);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    .meter-val strong { color: var(--label); font-weight: 650; }
+
     .bar-track {
       width: 100%;
-      height: 8px;
+      height: 6px;
       border-radius: 999px;
-      background: var(--border);
+      background: var(--fill-track);
       overflow: hidden;
     }
     .bar-fill {
       height: 100%;
       width: 0%;
       border-radius: 999px;
-      background: var(--accent);
-      transition: width 0.35s ease, background 0.25s ease;
+      background: var(--blue);
+      transition: width 0.45s cubic-bezier(0.32, 0.72, 0, 1), background 0.25s ease;
     }
-    .bar-fill.ok { background: var(--ok); }
-    .bar-fill.warn { background: var(--warn); }
-    .bar-fill.danger { background: var(--danger); }
+    .bar-fill.ok { background: var(--green); }
+    .bar-fill.warn { background: var(--orange); }
+    .bar-fill.danger { background: var(--red); }
     .bar-fill.purple { background: var(--purple); }
 
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
     .chip {
       font-size: 11.5px;
-      color: var(--muted);
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 3px 8px;
+      color: var(--label-2);
+      background: var(--glass-bg-sub);
+      border-radius: 9px;
+      padding: 3.5px 8.5px;
       font-variant-numeric: tabular-nums;
     }
-    .chip strong { color: var(--text); font-weight: 650; }
+    .chip strong { color: var(--label); font-weight: 600; }
 
+    /* iOS Squircle Icon Badges */
+    .ic-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 8.5px;
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30);
+    }
+    .ic-badge.sm { width: 26px; height: 26px; border-radius: 7.5px; }
+    .ic-badge.lg { width: 34px; height: 34px; border-radius: 10px; }
+    .ic-blue { background: linear-gradient(145deg, #2196ff, #007aff); }
+    .ic-green { background: linear-gradient(145deg, #4cd964, #28b84c); }
+    .ic-indigo { background: linear-gradient(145deg, #6e6ce8, #5856d6); }
+    .ic-purple { background: linear-gradient(145deg, #c66ef5, #9f42d4); }
+    .ic-orange { background: linear-gradient(145deg, #ffad33, #ff8800); }
+    .ic-red { background: linear-gradient(145deg, #ff5e57, #ff3b30); }
+    .ic-teal { background: linear-gradient(145deg, #4dd0e1, #00a8c6); }
+    .ic-pink { background: linear-gradient(145deg, #ff5578, #ff2d55); }
+    .ic-graphite { background: linear-gradient(145deg, #8e8e93, #636366); }
+
+    /* Control Center 2x2 Profile Tiles */
     .profiles {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 9px;
+      gap: 11px;
     }
+
     .prof-btn {
+      position: relative;
       text-align: left;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      padding: 12px 13px;
-      border-radius: 15px;
-      border: 1.5px solid var(--border);
-      background: var(--card-sub);
-      color: var(--text);
+      gap: 8px;
+      padding: 14px;
+      border-radius: 22px;
+      border: 0.5px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-rim);
+      color: var(--label);
+      font-family: inherit;
       cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease, transform 0.08s ease;
+      transition: transform 0.16s cubic-bezier(0.32, 0.72, 0, 1), border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
     }
-    .prof-btn:active { transform: scale(0.985); }
-    .prof-btn.active { border-color: var(--accent); background: var(--accent-soft); }
-    .prof-title {
-      font-size: 13.5px;
-      font-weight: 700;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 4px;
-    }
-    .prof-desc { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
-    .prof-btn.active .prof-title { color: var(--accent); }
+    .prof-btn:active { transform: scale(0.965); }
 
+    .prof-btn.active {
+      background: var(--glass-bg-strong);
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px var(--blue-soft), var(--glass-shadow), inset 0 1px 0 var(--glass-rim);
+    }
+
+    .prof-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .prof-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid var(--sep);
+      display: grid;
+      place-items: center;
+      color: transparent;
+      transition: all 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+      flex-shrink: 0;
+    }
+    .prof-btn.active .prof-check {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 122, 255, 0.35);
+    }
+
+    .prof-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .prof-title {
+      font-size: 14.5px;
+      font-weight: 680;
+      letter-spacing: -0.018em;
+    }
+    .prof-btn.active .prof-title { color: var(--blue); }
+
+    .rec-tag {
+      font-size: 10px;
+      font-weight: 680;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .prof-desc {
+      font-size: 12px;
+      color: var(--label-2);
+      line-height: 1.38;
+    }
+
+    /* Maintenance Hero CTA & 2x2 Action Tiles */
     button {
       font-family: inherit;
-      border: 1px solid var(--border);
-      background: var(--card-sub);
-      color: var(--text);
-      padding: 10px 13px;
-      border-radius: 13px;
-      font-size: 13px;
-      font-weight: 600;
       cursor: pointer;
-      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
     }
-    button:active { transform: scale(0.98); }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-    button.primary { background: var(--accent); color: #ffffff; border-color: transparent; font-weight: 700; }
-    button.danger-btn { background: var(--danger-bg); color: var(--danger); border-color: transparent; font-weight: 700; }
-    button.sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+    button:disabled { opacity: 0.48; cursor: not-allowed; }
+
     .hero-btn {
       width: 100%;
-      padding: 13px 16px;
-      font-size: 14px;
-      border-radius: 15px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      border: none;
+      background: linear-gradient(180deg, #1b8cff 0%, var(--blue) 100%);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
+      box-shadow: 0 8px 22px rgba(0, 122, 255, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.14s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.18s ease;
     }
-    .tool-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .hero-btn:active { transform: scale(0.975); }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
     .tool-btn {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
       text-align: left;
-      gap: 3px;
-      padding: 11px 12px;
-      border-radius: 14px;
+      gap: 7px;
+      padding: 13px;
+      border-radius: 18px;
+      border: 0.5px solid var(--glass-border);
+      background: var(--glass-bg-sub);
+      color: var(--label);
+      transition: transform 0.14s cubic-bezier(0.32, 0.72, 0, 1), background 0.18s ease;
     }
-    .tool-btn span.t-main { font-size: 13px; font-weight: 650; }
-    .tool-btn span.t-sub { font-size: 11px; color: var(--muted); font-weight: 450; }
+    .tool-btn:active { transform: scale(0.97); background: var(--fill-track); }
+    .tool-btn .t-main { font-size: 13.5px; font-weight: 650; letter-spacing: -0.015em; display: block; }
+    .tool-btn .t-sub { font-size: 11.5px; color: var(--label-2); line-height: 1.32; display: block; }
 
     .result-box {
       display: none;
-      background: var(--card-sub);
-      border: 1px solid var(--border);
-      border-left: 3.5px solid var(--accent);
-      border-radius: 12px;
-      padding: 10px 12px;
+      background: var(--glass-bg-sub);
+      border-radius: 14px;
+      padding: 11px 13px;
       font-size: 12.5px;
+      line-height: 1.45;
       white-space: pre-wrap;
       word-break: break-word;
+      border-left: 3.5px solid var(--blue);
     }
     .result-box.show { display: block; }
-    .result-box.ok { border-left-color: var(--ok); }
-    .result-box.warn { border-left-color: var(--warn); }
-    .result-box.err { border-left-color: var(--danger); }
+    .result-box.ok { border-left-color: var(--green); }
+    .result-box.warn { border-left-color: var(--orange); }
+    .result-box.err { border-left-color: var(--red); }
 
-    .setting-row {
+    /* Authentic iOS Inset Grouped Settings Rows */
+    .ios-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      position: relative;
+    }
+    .ios-row + .ios-row::before,
+    .ios-row + .ios-row-col::before,
+    .ios-row-col + .ios-row::before,
+    .ios-row-col + .ios-row-col::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 58px;
+      right: 0;
+      height: 0.5px;
+      background: var(--sep);
+    }
+
+    .ios-row-col {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      padding: 13px 16px;
+      position: relative;
+    }
+
+    .row-lead {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .setting-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .setting-name {
+      font-size: 14.5px;
+      font-weight: 560;
+      letter-spacing: -0.015em;
+    }
+    .setting-hint {
+      font-size: 12px;
+      color: var(--label-2);
+      line-height: 1.36;
+    }
+
+    /* Authentic iOS Switch (51x31 Apple Spring Toggle) */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 51px;
+      height: 31px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--switch-off);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.24s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 27px;
+      height: 27px;
+      left: 2px;
+      top: 2px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16), 0 1px 2px rgba(0, 0, 0, 0.10);
+      transition: transform 0.26s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    .switch input:checked + .slider { background: var(--green); }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    /* Authentic iOS Segmented Control */
+    .seg-group {
+      display: flex;
+      align-items: center;
+      background: var(--seg-bg);
+      padding: 3px;
+      border-radius: 12px;
+      gap: 2px;
+    }
+    .seg-btn {
+      flex: 1 1 0;
+      border: none;
+      background: transparent;
+      color: var(--label-2);
+      padding: 7px 6px;
+      border-radius: 9.5px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: center;
+      white-space: nowrap;
+      transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .seg-btn.active {
+      background: var(--seg-thumb);
+      color: var(--label);
+      box-shadow: var(--seg-thumb-shadow);
+    }
+
+    /* Native-feel iOS Inline Select */
+    .ios-select-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .ios-select-wrap select {
+      appearance: none;
+      -webkit-appearance: none;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 560;
+      color: var(--label-2);
+      background: var(--glass-bg-sub);
+      border: none;
+      border-radius: 10px;
+      padding: 7px 28px 7px 11px;
+      outline: none;
+      cursor: pointer;
+    }
+    .ios-select-wrap::after {
+      content: "⌄";
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-60%);
+      font-size: 14px;
+      color: var(--label-3);
+      pointer-events: none;
+    }
+
+    /* ART Progress Panel */
+    .art-progress {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 13px;
+      border-radius: 16px;
+      background: var(--glass-bg-sub);
+    }
+    .art-progress.show { display: flex; }
+    .row-between {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      padding: 10px 12px;
-      background: var(--card-sub);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      gap: 8px;
     }
-    .setting-col {
+    .art-pkg {
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      color: var(--label-2);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ios-btn-sm {
+      border: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--glass-bg-sub);
+      color: var(--blue);
+      transition: transform 0.14s ease, opacity 0.18s ease;
+    }
+    .ios-btn-sm:active { transform: scale(0.95); }
+    .ios-btn-sm.danger-btn { background: var(--red-soft); color: var(--red); }
+
+    /* ZRAM Collapsible & iOS Disclosure */
+    .zram-panel {
+      display: none;
+      flex-direction: column;
+      gap: 13px;
+      padding: 14px 16px 16px;
+      border-top: 0.5px solid var(--sep);
+    }
+    .zram-panel.show { display: flex; }
+
+    details.ios-disclosure summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      user-select: none;
+    }
+    details.ios-disclosure summary::-webkit-details-marker { display: none; }
+    .disc-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+    .disc-chev {
+      color: var(--label-3);
+      transition: transform 0.24s cubic-bezier(0.32, 0.72, 0, 1);
+      flex-shrink: 0;
+    }
+    details.ios-disclosure[open] .disc-chev { transform: rotate(90deg); }
+    .disc-body {
+      border-top: 0.5px solid var(--sep);
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      padding: 14px 16px 16px;
+    }
+    .kv-item {
+      background: var(--glass-bg-sub);
+      border-radius: 13px;
+      padding: 9px 11px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
-      padding: 11px 12px;
-      background: var(--card-sub);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      gap: 2px;
     }
-    .setting-info { display: flex; flex-direction: column; gap: 2px; }
-    .setting-name { font-size: 13.5px; font-weight: 650; }
-    .setting-hint { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
-
-    .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute; inset: 0; background: var(--border);
-      border-radius: 999px; transition: 0.2s ease; cursor: pointer;
+    .kv-k {
+      font-size: 10.5px;
+      color: var(--label-2);
+      font-family: var(--font-mono);
     }
-    .slider::before {
-      content: ""; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px;
-      background: #fff; border-radius: 50%; box-shadow: 0 1px 4px rgba(0,0,0,0.22); transition: 0.2s ease;
-    }
-    .switch input:checked + .slider { background: var(--accent); }
-    .switch input:checked + .slider::before { transform: translateX(20px); }
-
-    select {
-      font-family: inherit; font-size: 12.5px; font-weight: 600;
-      padding: 7px 10px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--card); color: var(--text); outline: none;
+    .kv-v {
+      font-size: 12.5px;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
     }
 
-    .zram-panel { display: none; flex-direction: column; gap: 10px; padding-top: 4px; }
-    .zram-panel.show { display: flex; }
-    .seg-group { display: flex; flex-wrap: wrap; gap: 6px; }
-    .seg-btn {
-      flex: 1 1 54px; padding: 7px 8px; font-size: 12px;
-      border-radius: 10px; text-align: center; background: var(--card);
+    .log-wrap {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
-    .seg-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
-
-    .art-progress {
-      display: none; flex-direction: column; gap: 7px;
-      padding: 10px 11px; border-radius: 12px;
-      background: var(--card); border: 1px solid var(--border);
-    }
-    .art-progress.show { display: flex; }
-    .art-pkg {
-      font-size: 11.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
-
-    details summary {
-      cursor: pointer; list-style: none; font-size: 14.5px; font-weight: 700;
-      display: flex; justify-content: space-between; align-items: center; user-select: none;
-    }
-    details summary::-webkit-details-marker { display: none; }
-    details summary::after { content: "▾"; font-size: 15px; color: var(--muted); transition: transform 0.2s ease; }
-    details[open] summary::after { transform: rotate(180deg); }
-
-    .kv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-top: 10px; }
-    .kv-item {
-      background: var(--card-sub); border: 1px solid var(--border);
-      border-radius: 11px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px;
-    }
-    .kv-k { font-size: 11px; color: var(--muted); font-family: monospace; }
-    .kv-v { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; word-break: break-word; }
-
     .log-box {
-      margin-top: 10px; background: var(--card-sub); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px 11px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11.5px; line-height: 1.45; color: var(--muted);
-      max-height: 220px; overflow-y: auto; white-space: pre-wrap; word-break: break-word;
+      background: var(--glass-bg-sub);
+      border-radius: 14px;
+      padding: 11px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.48;
+      color: var(--label-2);
+      max-height: 220px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
     }
+    .log-actions { display: flex; gap: 8px; }
+    .log-actions .ios-btn-sm { flex: 1; padding: 9px 12px; border-radius: 12px; }
 
-    .note {
-      font-size: 12px; color: var(--muted); background: var(--card-sub);
-      border-radius: 12px; padding: 9px 11px; line-height: 1.45;
-    }
-
+    /* Dynamic Island Style HUD Toast */
     .toast {
-      position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px));
-      transform: translateX(-50%) translateY(22px);
-      background: #111827; color: #f9fafb; padding: 10px 16px; border-radius: 999px;
-      font-size: 12.5px; font-weight: 500; opacity: 0; pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      max-width: 92vw; text-align: center; z-index: 999; box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(20px) scale(0.95);
+      background: var(--toast-bg);
+      color: var(--toast-fg);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 0.5px solid rgba(255, 255, 255, 0.14);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 550;
+      letter-spacing: -0.01em;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.32, 0.72, 0, 1);
+      max-width: 90vw;
+      text-align: center;
+      z-index: 999;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
     }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
 
-    @media (max-width: 400px) {
+    .spin { animation: spin360 0.75s linear infinite; }
+    @keyframes spin360 { to { transform: rotate(360deg); } }
+
+    @media (max-width: 410px) {
+      .large-title { font-size: 24px; }
       .profiles, .tool-grid, .kv-grid { grid-template-columns: 1fr; }
+      .ring-wrap, .ring-svg { width: 58px; height: 58px; }
+      .ring-pct { font-size: 13.5px; }
+      .brand-mini-txt { display: none; }
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <!-- HEADER -->
-    <div class="card header">
-      <div class="head-top">
-        <div>
-          <h1 class="title">RAM &amp; Storage Optimizer <span class="ver-tag">v2.2.0</span></h1>
-          <p id="deviceSub" class="sub">… · @huyzxr</p>
+    <!-- FLOATING LIQUID GLASS NAV BAR -->
+    <nav class="ios-topbar" aria-label="Navigation">
+      <div class="brand-mini">
+        <div class="app-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="3"/><rect x="9" y="9" width="6" height="6" rx="1"/>
+            <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>
+          </svg>
         </div>
+        <span class="brand-mini-txt">RAM &amp; Storage</span>
+      </div>
+      <div class="topbar-controls">
         <div class="lang-bar" role="group" aria-label="Language">
           <button class="lang-btn" data-lang="vi">VI</button>
           <button class="lang-btn" data-lang="en">EN</button>
           <button class="lang-btn" data-lang="zh">中文</button>
           <button class="lang-btn" data-lang="ru">RU</button>
         </div>
+        <button id="btnTheme" class="theme-btn" type="button" aria-label="Theme" title="Auto / Light / Dark"></button>
       </div>
-      <div class="head-actions">
+    </nav>
+
+    <!-- LARGE iOS TITLE & LIVE STATUS CAPSULES -->
+    <header class="ios-hero">
+      <div class="hero-title-row">
+        <h1 class="large-title">RAM &amp; Storage <span class="ver-pill">v2.3.0</span></h1>
+      </div>
+      <p id="deviceSub" class="device-sub">… · @huyzxr</p>
+      <div class="status-strip">
         <span id="profileBadge" class="pill accent">…</span>
         <span id="mglruPill" class="pill warn">MGLRU: --</span>
         <span id="smoothPill" class="pill accent">WALT/GPU: --</span>
       </div>
-      <div class="head-actions">
-        <button id="btnRefresh" class="sm" data-i18n="refresh">Làm mới</button>
-        <button id="btnAutoRefresh" class="sm">Auto 5s: ON</button>
+      <div class="hero-toolbar">
+        <button id="btnRefresh" class="glass-pill-btn" type="button">
+          <svg id="refreshIco" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+          </svg>
+          <span data-i18n="refresh">Làm mới</span>
+        </button>
+        <button id="btnAutoRefresh" class="glass-pill-btn" type="button">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="autoRefreshLabel">Tự cập nhật 5s: Bật</span>
+        </button>
       </div>
-    </div>
+    </header>
 
-    <!-- LIVE TELEMETRY -->
-    <div class="card">
-      <div class="row">
-        <h2 data-i18n="liveTitle">Giám sát tài nguyên trực tiếp</h2>
-        <span id="lastApplyText" style="font-size:11.5px;color:var(--muted);"></span>
-      </div>
-
-      <!-- RAM -->
-      <div class="meter-block">
-        <div class="meter-head">
-          <span class="meter-label" data-i18n="ramTitle">RAM Vật lý</span>
-          <span class="meter-val"><strong id="ramUsedText">--</strong> / <span id="ramTotalText">--</span> (<span id="ramPctText">0%</span>)</span>
-        </div>
-        <div class="bar-track"><div id="ramBar" class="bar-fill"></div></div>
-        <div class="chips">
-          <span class="chip"><span data-i18n="avail">Khả dụng</span>: <strong id="ramAvailText">--</strong></span>
-          <span class="chip">Cache: <strong id="ramCacheText">--</strong></span>
-          <span class="chip">Slab: <strong id="ramSlabText">--</strong></span>
-          <span id="vitalChip" class="chip" style="display:none;">Vital: <strong id="ramVitalText">--</strong></span>
-        </div>
+    <!-- LIVE TELEMETRY (3-RING WIDGETS + INSET GROUP) -->
+    <section class="ios-section">
+      <div class="sec-head">
+        <h2 class="sec-title" data-i18n="liveTitle">Giám sát tài nguyên trực tiếp</h2>
+        <span id="lastApplyText" class="sec-meta"></span>
       </div>
 
-      <!-- ZRAM -->
-      <div class="meter-block">
-        <div class="meter-head">
-          <span class="meter-label" data-i18n="zramTitle">ZRAM / Swap nén</span>
-          <span class="meter-val"><strong id="zramUsedText">--</strong> / <span id="zramTotalText">--</span> (<span id="zramPctText">0%</span>)</span>
+      <!-- 3 Circular iOS Rings -->
+      <div class="rings-grid">
+        <div class="ring-tile">
+          <div class="ring-wrap">
+            <svg class="ring-svg" viewBox="0 0 68 68">
+              <circle class="ring-track" cx="34" cy="34" r="28" />
+              <circle id="ramRing" class="ring-fill" cx="34" cy="34" r="28" />
+            </svg>
+            <span id="ramRingPct" class="ring-pct">0%</span>
+          </div>
+          <span class="ring-name">RAM</span>
+          <span id="ramRingSub" class="ring-sub">-- / --</span>
         </div>
-        <div class="bar-track"><div id="zramBar" class="bar-fill purple"></div></div>
-        <div class="chips">
-          <span class="chip"><span data-i18n="algo">Thuật toán</span>: <strong id="zramAlgoText">--</strong></span>
-          <span class="chip"><span data-i18n="ratio">Tỉ lệ nén</span>: <strong id="zramRatioText">--</strong></span>
-          <span class="chip"><span data-i18n="zramRam">RAM chiếm</span>: <strong id="zramMemText">--</strong></span>
-          <span class="chip">Recomp: <strong id="zramRecompText">--</strong></span>
-        </div>
-      </div>
 
-      <!-- STORAGE / UFS / F2FS -->
-      <div class="meter-block">
-        <div class="meter-head">
-          <span class="meter-label" data-i18n="storageTitle">Bộ nhớ lưu trữ (/data · F2FS)</span>
-          <span class="meter-val"><strong id="dataUsedText">--</strong> / <span id="dataTotalText">--</span> (<span id="dataPctText">0%</span>)</span>
+        <div class="ring-tile">
+          <div class="ring-wrap">
+            <svg class="ring-svg" viewBox="0 0 68 68">
+              <circle class="ring-track" cx="34" cy="34" r="28" />
+              <circle id="zramRing" class="ring-fill purple" cx="34" cy="34" r="28" />
+            </svg>
+            <span id="zramRingPct" class="ring-pct">0%</span>
+          </div>
+          <span class="ring-name">ZRAM</span>
+          <span id="zramRingSub" class="ring-sub">-- / --</span>
         </div>
-        <div class="bar-track"><div id="dataBar" class="bar-fill ok"></div></div>
-        <div class="chips">
-          <span class="chip"><span data-i18n="free">Còn trống</span>: <strong id="dataAvailText">--</strong></span>
-          <span class="chip">F2FS Dirty: <strong id="f2fsDirtyText">--</strong></span>
-          <span class="chip">Free Segs: <strong id="f2fsFreeText">--</strong></span>
-          <span class="chip">UFS Sched: <strong id="ufsSchedText">--</strong></span>
-          <span class="chip">Read-Ahead: <strong id="ufsRaText">--</strong></span>
-          <span id="wbChip" class="chip" style="display:none;">WriteBooster: <strong id="ufsWbText">--</strong></span>
-        </div>
-      </div>
 
-      <!-- THERMAL & THROTTLING MONITOR (NEW v2.2.0) -->
-      <div class="meter-block">
-        <div class="meter-head">
-          <span class="meter-label" data-i18n="thermTitle">Nhiệt độ &amp; Trạng thái xung nhịp</span>
-          <span id="thermPill" class="pill ok">--</span>
-        </div>
-        <div class="chips">
-          <span class="chip"><span data-i18n="batTemp">Pin</span>: <strong id="batTempText">--</strong></span>
-          <span class="chip">CPU: <strong id="cpuTempText">--</strong></span>
-          <span id="shellChip" class="chip" style="display:none;"><span data-i18n="shellTemp">Vỏ</span>: <strong id="shellTempText">--</strong></span>
-          <span class="chip">GPU Max: <strong id="gpuMaxText">--</strong></span>
-          <span class="chip">CPU X4 Max: <strong id="cpuP7MaxText">--</strong></span>
+        <div class="ring-tile">
+          <div class="ring-wrap">
+            <svg class="ring-svg" viewBox="0 0 68 68">
+              <circle class="ring-track" cx="34" cy="34" r="28" />
+              <circle id="dataRing" class="ring-fill ok" cx="34" cy="34" r="28" />
+            </svg>
+            <span id="dataRingPct" class="ring-pct">0%</span>
+          </div>
+          <span class="ring-name" data-i18n="ringStorage">Bộ nhớ</span>
+          <span id="dataRingSub" class="ring-sub">-- / --</span>
         </div>
       </div>
 
-      <!-- CPU / GPU / NET / ANIM LIVE STRIP -->
-      <div class="meter-block">
-        <div class="meter-head">
-          <span class="meter-label" data-i18n="smoothLive">Độ mượt hệ thống (CPU · GPU · Mạng · UI)</span>
-          <span class="meter-val"><span data-i18n="animLbl">Hoạt ảnh</span>: <strong id="animLiveText">--</strong></span>
+      <!-- Detailed Inset Telemetry Group -->
+      <div class="ios-group">
+        <!-- RAM -->
+        <div class="tele-item">
+          <div class="meter-head">
+            <div class="meter-left">
+              <span class="ic-badge sm ic-blue" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M11 10v4M15 10v4M17 18v2M7 18v2"/></svg>
+              </span>
+              <span class="meter-label" data-i18n="ramTitle">RAM Vật lý</span>
+            </div>
+            <span class="meter-val"><strong id="ramUsedText">--</strong> / <span id="ramTotalText">--</span> (<span id="ramPctText">0%</span>)</span>
+          </div>
+          <div class="bar-track"><div id="ramBar" class="bar-fill"></div></div>
+          <div class="chips">
+            <span class="chip"><span data-i18n="avail">Khả dụng</span>: <strong id="ramAvailText">--</strong></span>
+            <span class="chip">Cache: <strong id="ramCacheText">--</strong></span>
+            <span class="chip">Slab: <strong id="ramSlabText">--</strong></span>
+            <span id="vitalChip" class="chip" style="display:none;">Vital: <strong id="ramVitalText">--</strong></span>
+          </div>
         </div>
-        <div class="chips">
-          <span class="chip">CPU: <strong id="cpuGovText">--</strong></span>
-          <span class="chip">Down-rate: <strong id="cpuDownText">--</strong></span>
-          <span class="chip">Touch Boost: <strong id="cpuIbText">--</strong></span>
-          <span class="chip">GPU Idle: <strong id="gpuIdleText">--</strong></span>
-          <span class="chip">TCP SlowStart: <strong id="netSlowText">--</strong></span>
-          <span class="chip">Qdisc: <strong id="netQdiscText">--</strong></span>
+
+        <!-- ZRAM -->
+        <div class="tele-item">
+          <div class="meter-head">
+            <div class="meter-left">
+              <span class="ic-badge sm ic-purple" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8"/><path d="M7 12h10M12 4v16"/></svg>
+              </span>
+              <span class="meter-label" data-i18n="zramTitle">ZRAM / Swap nén</span>
+            </div>
+            <span class="meter-val"><strong id="zramUsedText">--</strong> / <span id="zramTotalText">--</span> (<span id="zramPctText">0%</span>)</span>
+          </div>
+          <div class="bar-track"><div id="zramBar" class="bar-fill purple"></div></div>
+          <div class="chips">
+            <span class="chip"><span data-i18n="algo">Thuật toán</span>: <strong id="zramAlgoText">--</strong></span>
+            <span class="chip"><span data-i18n="ratio">Tỉ lệ nén</span>: <strong id="zramRatioText">--</strong></span>
+            <span class="chip"><span data-i18n="zramRam">RAM chiếm</span>: <strong id="zramMemText">--</strong></span>
+            <span class="chip">Recomp: <strong id="zramRecompText">--</strong></span>
+          </div>
+        </div>
+
+        <!-- STORAGE -->
+        <div class="tele-item">
+          <div class="meter-head">
+            <div class="meter-left">
+              <span class="ic-badge sm ic-green" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg>
+              </span>
+              <span class="meter-label" data-i18n="storageTitle">Bộ nhớ lưu trữ (/data · F2FS)</span>
+            </div>
+            <span class="meter-val"><strong id="dataUsedText">--</strong> / <span id="dataTotalText">--</span> (<span id="dataPctText">0%</span>)</span>
+          </div>
+          <div class="bar-track"><div id="dataBar" class="bar-fill ok"></div></div>
+          <div class="chips">
+            <span class="chip"><span data-i18n="free">Còn trống</span>: <strong id="dataAvailText">--</strong></span>
+            <span class="chip">F2FS Dirty: <strong id="f2fsDirtyText">--</strong></span>
+            <span class="chip">Free Segs: <strong id="f2fsFreeText">--</strong></span>
+            <span class="chip">UFS: <strong id="ufsSchedText">--</strong></span>
+            <span class="chip">RA: <strong id="ufsRaText">--</strong></span>
+            <span id="wbChip" class="chip" style="display:none;">WB: <strong id="ufsWbText">--</strong></span>
+          </div>
+        </div>
+
+        <!-- THERMAL -->
+        <div class="tele-item">
+          <div class="meter-head">
+            <div class="meter-left">
+              <span class="ic-badge sm ic-orange" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+              </span>
+              <span class="meter-label" data-i18n="thermTitle">Nhiệt độ &amp; Trạng thái xung nhịp</span>
+            </div>
+            <span id="thermPill" class="pill ok">--</span>
+          </div>
+          <div class="chips">
+            <span class="chip"><span data-i18n="batTemp">Pin</span>: <strong id="batTempText">--</strong></span>
+            <span class="chip">CPU: <strong id="cpuTempText">--</strong></span>
+            <span id="shellChip" class="chip" style="display:none;"><span data-i18n="shellTemp">Vỏ</span>: <strong id="shellTempText">--</strong></span>
+            <span class="chip">GPU Max: <strong id="gpuMaxText">--</strong></span>
+            <span class="chip">CPU X4: <strong id="cpuP7MaxText">--</strong></span>
+          </div>
+        </div>
+
+        <!-- SYSTEM SMOOTHNESS STRIP -->
+        <div class="tele-item">
+          <div class="meter-head">
+            <div class="meter-left">
+              <span class="ic-badge sm ic-teal" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              </span>
+              <span class="meter-label" data-i18n="smoothLive">Độ mượt hệ thống</span>
+            </div>
+            <span class="meter-val"><span data-i18n="animLbl">Hoạt ảnh</span>: <strong id="animLiveText">--</strong></span>
+          </div>
+          <div class="chips">
+            <span class="chip">CPU: <strong id="cpuGovText">--</strong></span>
+            <span class="chip">Down-rate: <strong id="cpuDownText">--</strong></span>
+            <span class="chip">Touch Boost: <strong id="cpuIbText">--</strong></span>
+            <span class="chip">GPU Idle: <strong id="gpuIdleText">--</strong></span>
+            <span class="chip">TCP SlowStart: <strong id="netSlowText">--</strong></span>
+            <span class="chip">Qdisc: <strong id="netQdiscText">--</strong></span>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- PROFILE SELECTOR -->
-    <div class="card">
-      <h2 data-i18n="profileCardTitle">Chế độ tối ưu toàn diện</h2>
+    <!-- PROFILE SELECTOR (CONTROL CENTER TILES) -->
+    <section class="ios-section">
+      <div class="sec-head">
+        <h2 class="sec-title" data-i18n="profileCardTitle">Chế độ tối ưu toàn diện</h2>
+      </div>
       <div class="profiles">
-        <button class="prof-btn" data-profile="balanced">
-          <span class="prof-title"><span data-i18n="pBalanced">⚖️ Cân bằng</span> <span class="pill ok" style="font-size:10px;padding:2px 7px;" data-i18n="recommended">Khuyên dùng</span></span>
-          <span class="prof-desc" data-i18n="pBalancedDesc">MGLRU + WALT Touch Boost 15ms + GPU 120ms + UFS 256KB + giảm trễ TCP. Mượt &amp; mát máy.</span>
+        <button class="prof-btn" data-profile="balanced" type="button">
+          <div class="prof-top">
+            <span class="ic-badge lg ic-blue" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 7l3 7a4 4 0 0 0 6 0l-3-7M15 7l3 7a4 4 0 0 0 6 0l-3-7M4 7h16"/></svg>
+            </span>
+            <span class="prof-check" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+          </div>
+          <div class="prof-title-wrap">
+            <span class="prof-title" data-i18n="pBalanced">Cân bằng</span>
+            <span class="rec-tag" data-i18n="recommended">Khuyên dùng</span>
+          </div>
+          <span class="prof-desc" data-i18n="pBalancedDesc">MGLRU + VMA RA + UFS 256KB + schedstats=0 + TCP fq_codel. Chỉ bật tính năng thuần lợi ích, mát máy &amp; mượt.</span>
         </button>
-        <button class="prof-btn" data-profile="multitask">
-          <span class="prof-title" data-i18n="pMultitask">🧩 Đa nhiệm tối đa</span>
-          <span class="prof-desc" data-i18n="pMultitaskDesc">Giữ tối đa app nền (64 cached), swappiness 130, WALT mượt khi chuyển qua lại nhiều app.</span>
+
+        <button class="prof-btn" data-profile="multitask" type="button">
+          <div class="prof-top">
+            <span class="ic-badge lg ic-indigo" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            </span>
+            <span class="prof-check" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+          </div>
+          <div class="prof-title-wrap">
+            <span class="prof-title" data-i18n="pMultitask">Đa nhiệm tối đa</span>
+          </div>
+          <span class="prof-desc" data-i18n="pMultitaskDesc">Giữ tối đa app nền (64 cached), swappiness 130, vfs_cache 65, read_ahead 128KB hạn chế load lại app.</span>
         </button>
-        <button class="prof-btn" data-profile="gaming">
-          <span class="prof-title" data-i18n="pGaming">🎮 Gaming &amp; Phản hồi</span>
-          <span class="prof-desc" data-i18n="pGamingDesc">Ưu tiên RAM vật lý (swappiness 40), Touch Boost 3 cụm CPU, GPU 200ms + bus đồng bộ, UFS none.</span>
+
+        <button class="prof-btn" data-profile="gaming" type="button">
+          <div class="prof-top">
+            <span class="ic-badge lg ic-purple" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="5"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg>
+            </span>
+            <span class="prof-check" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+          </div>
+          <div class="prof-title-wrap">
+            <span class="prof-title" data-i18n="pGaming">Gaming Ổn định FPS</span>
+          </div>
+          <span class="prof-desc" data-i18n="pGamingDesc">Ưu tiên RAM vật lý (swappiness 40), đệm ~110MB, UFS none &amp; TCP ping thấp. Giữ máy mát tránh bóp GPU xuống 255 MHz.</span>
         </button>
-        <button class="prof-btn" data-profile="stock">
-          <span class="prof-title" data-i18n="pStock">↩️ Mặc định gốc</span>
+
+        <button class="prof-btn" data-profile="stock" type="button">
+          <div class="prof-top">
+            <span class="ic-badge lg ic-graphite" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            </span>
+            <span class="prof-check" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+          </div>
+          <div class="prof-title-wrap">
+            <span class="prof-title" data-i18n="pStock">Mặc định gốc</span>
+          </div>
           <span class="prof-desc" data-i18n="pStockDesc">Khôi phục toàn bộ RAM, UFS, F2FS, CPU WALT, GPU, TCP và hoạt ảnh về nguyên bản máy.</span>
         </button>
       </div>
-    </div>
+    </section>
 
     <!-- ONE-TAP MAINTENANCE -->
-    <div class="card">
-      <h2 data-i18n="cleanCardTitle">Dọn dẹp &amp; tối ưu 1 chạm (An toàn 100%)</h2>
-      <button id="btnQuickAll" class="primary hero-btn" data-i18n="btnQuickAll">⚡ Tối ưu nhanh toàn diện (RAM + Cache + TRIM/F2FS)</button>
-      <div class="tool-grid">
-        <button id="btnBoostRam" class="tool-btn">
-          <span class="t-main" data-i18n="btnBoost">🧹 Giải phóng &amp; nén RAM</span>
-          <span class="t-sub" data-i18n="btnBoostSub">Drop Caches · Compact RAM · ZRAM Recompress</span>
+    <section class="ios-section">
+      <div class="sec-head">
+        <h2 class="sec-title" data-i18n="cleanCardTitle">Dọn dẹp &amp; tối ưu 1 chạm (An toàn 100%)</h2>
+      </div>
+      <div class="glass-card glass-pad">
+        <button id="btnQuickAll" class="hero-btn" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span data-i18n="btnQuickAll">Tối ưu nhanh toàn diện (RAM + Cache + TRIM/F2FS)</span>
         </button>
-        <button id="btnCleanCache" class="tool-btn">
-          <span class="t-main" data-i18n="btnClean">🗑️ Dọn cache &amp; log rác</span>
-          <span class="t-sub" data-i18n="btnCleanSub">Trim cache app · Xóa tombstones/ANR/dropbox</span>
-        </button>
-        <button id="btnTrimF2fs" class="tool-btn">
-          <span class="t-main" data-i18n="btnTrim">💾 FSTRIM &amp; F2FS GC</span>
-          <span class="t-sub" data-i18n="btnTrimSub">TRIM /data + gom phân mảnh 6 giây an toàn</span>
-        </button>
-        <button id="btnArtClean" class="tool-btn">
-          <span class="t-main" data-i18n="btnArtClean">⚙️ Dọn rác ART</span>
-          <span class="t-sub" data-i18n="btnArtCleanSub">pm art cleanup · Gỡ tệp biên dịch mồ côi</span>
-        </button>
-      </div>
-      <div id="actionResult" class="result-box"></div>
-      <div class="note" data-i18n-html="safeNote">
-        An toàn tuyệt đối: Không bao giờ xóa ảnh, video, tài liệu, tin nhắn, đăng nhập, <code>code_cache</code> hay <code>Android/obb</code>.
-      </div>
-    </div>
-
-    <!-- SMOOTHNESS SUITE -->
-    <div class="card">
-      <h2 data-i18n="smoothCardTitle">🚀 Tăng độ mượt hệ thống (CPU · GPU · ART · Mạng)</h2>
-
-      <div class="setting-row">
-        <div class="setting-info">
-          <span class="setting-name" data-i18n="swCpuTitle">CPU WALT Touch Boost &amp; uclamp (Tùy chọn)</span>
-          <span class="setting-hint" data-i18n-html="swCpuHint">Tắt mặc định để giữ máy mát &amp; ổn định FPS dài hạn. Bật nếu muốn chạm vuốt 120Hz nhạy hơn (<code>down_rate_limit</code>, boost A720).</span>
-        </div>
-        <label class="switch">
-          <input id="swCpuOpt" type="checkbox" />
-          <span class="slider"></span>
-        </label>
-      </div>
-
-      <div class="setting-row">
-        <div class="setting-info">
-          <span class="setting-name" data-i18n="swGpuTitle">Tối ưu GPU Adreno KGSL (Tùy chọn)</span>
-          <span class="setting-hint" data-i18n-html="swGpuHint">Tắt mặc định để tôn trọng kiểm soát nhiệt GPU gốc. Bật sẽ nâng <code>idle_timer</code> (giữ <code>bus_split=1</code> tránh nóng DDR).</span>
-        </div>
-        <label class="switch">
-          <input id="swGpuOpt" type="checkbox" />
-          <span class="slider"></span>
-        </label>
-      </div>
-
-      <div class="setting-row">
-        <div class="setting-info">
-          <span class="setting-name" data-i18n="swNetTitle">Giảm độ trễ mạng TCP</span>
-          <span class="setting-hint" data-i18n-html="swNetHint">Tắt <code>tcp_slow_start_after_idle</code>, bật Fast Open (3), giảm bufferbloat (<code>notsent_lowat</code> &amp; <code>fq_codel</code>).</span>
-        </div>
-        <label class="switch">
-          <input id="swNetOpt" type="checkbox" checked />
-          <span class="slider"></span>
-        </label>
-      </div>
-
-      <div class="setting-col">
-        <div class="setting-info">
-          <span class="setting-name" data-i18n="animCardTitle">Tốc độ hoạt ảnh giao diện (Animation Scale)</span>
-          <span class="setting-hint" data-i18n-html="animCardHint"><code>0.85x</code> hoặc <code>0.75x</code> giúp chuyển cảnh nhanh gọn mà vẫn giữ độ uyển chuyển mượt mà.</span>
-        </div>
-        <div class="seg-group" id="animGroup">
-          <button class="seg-btn" data-anim="stock" data-i18n="stockWord">Gốc</button>
-          <button class="seg-btn" data-anim="0.5">0.5x</button>
-          <button class="seg-btn" data-anim="0.75">0.75x</button>
-          <button class="seg-btn" data-anim="0.85">0.85x ★</button>
-          <button class="seg-btn" data-anim="1.0">1.0x</button>
-        </div>
-      </div>
-
-      <div class="setting-col">
-        <div class="setting-info">
-          <span class="setting-name" data-i18n="artCardTitle">Biên dịch ứng dụng ART (Mở app nhanh 20–40%)</span>
-          <span class="setting-hint" data-i18n="artCardHint">Biên dịch mã máy ARM64 cho ứng dụng người dùng để hết khựng JIT lúc cuộn. Chạy nền kèm thanh tiến độ trực tiếp.</span>
-        </div>
         <div class="tool-grid">
-          <button id="btnArtProfile" class="tool-btn" style="background:var(--card);">
-            <span class="t-main" data-i18n="btnArtProf">⚡ Nhanh (speed-profile)</span>
-            <span class="t-sub" data-i18n="btnArtProfSub">Khuyên dùng · Nhẹ bộ nhớ · ~1–3 phút</span>
+          <button id="btnBoostRam" class="tool-btn" type="button">
+            <span class="ic-badge sm ic-blue" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            </span>
+            <span class="t-main" data-i18n="btnBoost">Giải phóng &amp; nén RAM</span>
+            <span class="t-sub" data-i18n="btnBoostSub">Drop Caches · Compact RAM · ZRAM Recompress</span>
           </button>
-          <button id="btnArtSpeed" class="tool-btn" style="background:var(--card);">
-            <span class="t-main" data-i18n="btnArtSpd">🔥 Tối đa (speed)</span>
-            <span class="t-sub" data-i18n="btnArtSpdSub">Biên dịch toàn bộ · Mở app cực nhanh</span>
+
+          <button id="btnCleanCache" class="tool-btn" type="button">
+            <span class="ic-badge sm ic-orange" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            </span>
+            <span class="t-main" data-i18n="btnClean">Dọn cache &amp; log rác</span>
+            <span class="t-sub" data-i18n="btnCleanSub">Trim cache app · Xóa tombstones/ANR/dropbox</span>
+          </button>
+
+          <button id="btnTrimF2fs" class="tool-btn" type="button">
+            <span class="ic-badge sm ic-green" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 15h4M15 15h2M7 9h10"/></svg>
+            </span>
+            <span class="t-main" data-i18n="btnTrim">FSTRIM &amp; F2FS GC</span>
+            <span class="t-sub" data-i18n="btnTrimSub">TRIM /data + gom phân mảnh 6 giây an toàn</span>
+          </button>
+
+          <button id="btnArtClean" class="tool-btn" type="button">
+            <span class="ic-badge sm ic-indigo" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </span>
+            <span class="t-main" data-i18n="btnArtClean">Dọn rác ART</span>
+            <span class="t-sub" data-i18n="btnArtCleanSub">pm art cleanup · Gỡ tệp biên dịch mồ côi</span>
           </button>
         </div>
-        <div id="artProgressBox" class="art-progress">
-          <div class="row">
-            <strong id="artStatusTitle" style="font-size:12.5px;">…</strong>
-            <span id="artCounter" style="font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;">0 / 0</span>
+        <div id="actionResult" class="result-box"></div>
+      </div>
+      <p class="sec-footer" data-i18n-html="safeNote">
+        An toàn tuyệt đối: Không bao giờ xóa ảnh, video, tài liệu, tin nhắn, đăng nhập, <code>code_cache</code> hay <code>Android/obb</code>.
+      </p>
+    </section>
+
+    <!-- SMOOTHNESS SUITE (INSET GROUPED SETTINGS) -->
+    <section class="ios-section">
+      <div class="sec-head">
+        <h2 class="sec-title" data-i18n="smoothCardTitle">Tăng độ mượt hệ thống (CPU · GPU · ART · Mạng)</h2>
+      </div>
+      <div class="ios-group">
+        <div class="ios-row">
+          <div class="row-lead">
+            <span class="ic-badge ic-orange" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+            </span>
+            <div class="setting-info">
+              <span class="setting-name" data-i18n="swCpuTitle">CPU WALT Touch Boost &amp; uclamp (Tùy chọn)</span>
+              <span class="setting-hint" data-i18n-html="swCpuHint">Tắt mặc định để giữ máy mát &amp; ổn định FPS dài hạn. Bật nếu muốn chạm vuốt 120Hz nhạy hơn (<code>down_rate_limit</code>, boost A720).</span>
+            </div>
           </div>
-          <div class="bar-track"><div id="artBar" class="bar-fill ok"></div></div>
-          <div class="row">
-            <span id="artPkgText" class="art-pkg">…</span>
-            <button id="btnArtStop" class="sm danger-btn" style="display:none;" data-i18n="btnStop">⏹ Dừng</button>
+          <label class="switch">
+            <input id="swCpuOpt" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="ios-row">
+          <div class="row-lead">
+            <span class="ic-badge ic-purple" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/></svg>
+            </span>
+            <div class="setting-info">
+              <span class="setting-name" data-i18n="swGpuTitle">Tối ưu GPU Adreno KGSL (Tùy chọn)</span>
+              <span class="setting-hint" data-i18n-html="swGpuHint">Tắt mặc định để tôn trọng kiểm soát nhiệt GPU gốc. Bật sẽ nâng <code>idle_timer</code> (giữ <code>bus_split=1</code> tránh nóng DDR).</span>
+            </div>
+          </div>
+          <label class="switch">
+            <input id="swGpuOpt" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="ios-row">
+          <div class="row-lead">
+            <span class="ic-badge ic-teal" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+            </span>
+            <div class="setting-info">
+              <span class="setting-name" data-i18n="swNetTitle">Giảm độ trễ mạng TCP (Khuyên bật)</span>
+              <span class="setting-hint" data-i18n-html="swNetHint">Tắt <code>tcp_slow_start_after_idle</code>, bật Fast Open (3), giảm bufferbloat (<code>notsent_lowat</code> &amp; <code>fq_codel</code>).</span>
+            </div>
+          </div>
+          <label class="switch">
+            <input id="swNetOpt" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="ios-row-col">
+          <div class="row-lead">
+            <span class="ic-badge ic-pink" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+            </span>
+            <div class="setting-info">
+              <span class="setting-name" data-i18n="animCardTitle">Tốc độ hoạt ảnh giao diện (Animation Scale)</span>
+              <span class="setting-hint" data-i18n-html="animCardHint"><code>0.85x</code> hoặc <code>0.75x</code> giúp chuyển cảnh nhanh gọn mà vẫn giữ độ uyển chuyển mượt mà.</span>
+            </div>
+          </div>
+          <div class="seg-group" id="animGroup">
+            <button class="seg-btn" data-anim="stock" type="button" data-i18n="stockWord">Gốc</button>
+            <button class="seg-btn" data-anim="0.5" type="button">0.5x</button>
+            <button class="seg-btn" data-anim="0.75" type="button">0.75x</button>
+            <button class="seg-btn" data-anim="0.85" type="button">0.85x ★</button>
+            <button class="seg-btn" data-anim="1.0" type="button">1.0x</button>
+          </div>
+        </div>
+
+        <div class="ios-row-col">
+          <div class="row-lead">
+            <span class="ic-badge ic-green" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </span>
+            <div class="setting-info">
+              <span class="setting-name" data-i18n="artCardTitle">Biên dịch ứng dụng ART (Mở app nhanh 20–40%)</span>
+              <span class="setting-hint" data-i18n="artCardHint">Biên dịch mã máy ARM64 cho ứng dụng người dùng để hết khựng JIT lúc cuộn. Chạy nền kèm thanh tiến độ trực tiếp.</span>
+            </div>
+          </div>
+          <div class="tool-grid">
+            <button id="btnArtProfile" class="tool-btn" type="button">
+              <span class="t-main" data-i18n="btnArtProf">Nhanh (speed-profile)</span>
+              <span class="t-sub" data-i18n="btnArtProfSub">Khuyên dùng · Nhẹ bộ nhớ · ~1–3 phút</span>
+            </button>
+            <button id="btnArtSpeed" class="tool-btn" type="button">
+              <span class="t-main" data-i18n="btnArtSpd">Tối đa (speed)</span>
+              <span class="t-sub" data-i18n="btnArtSpdSub">Biên dịch toàn bộ · Mở app cực nhanh</span>
+            </button>
+          </div>
+          <div id="artProgressBox" class="art-progress">
+            <div class="row-between">
+              <strong id="artStatusTitle" style="font-size:13px;">…</strong>
+              <span id="artCounter" style="font-size:12px;color:var(--label-2);font-variant-numeric:tabular-nums;">0 / 0</span>
+            </div>
+            <div class="bar-track"><div id="artBar" class="bar-fill ok"></div></div>
+            <div class="row-between">
+              <span id="artPkgText" class="art-pkg">…</span>
+              <button id="btnArtStop" class="ios-btn-sm danger-btn" type="button" style="display:none;" data-i18n="btnStop">Dừng</button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </section>
 
     <!-- RAM & I/O ADVANCED TUNING -->
-    <div class="card">
-      <h2 data-i18n="advCardTitle">Tinh chỉnh RAM &amp; I/O nâng cao</h2>
-
-      <div class="setting-row">
-        <div class="setting-info">
-          <span class="setting-name" data-i18n="swMglruTitle">Bật MGLRU (Multi-Gen LRU)</span>
-          <span class="setting-hint" data-i18n="swMglruHint">Quản lý trang RAM thế hệ mới trên Kernel 6.1, giảm giật khi thu hồi bộ nhớ.</span>
-        </div>
-        <label class="switch">
-          <input id="swMglru" type="checkbox" checked />
-          <span class="slider"></span>
-        </label>
+    <section class="ios-section">
+      <div class="sec-head">
+        <h2 class="sec-title" data-i18n="advCardTitle">Tinh chỉnh RAM &amp; I/O nâng cao</h2>
       </div>
-
-      <div class="setting-row">
-        <div class="setting-info">
-          <span class="setting-name" data-i18n="swVmaTitle">Tắt Swap VMA Readahead</span>
-          <span class="setting-hint" data-i18n="swVmaHint">Tránh giải nén thừa các trang lân cận khi đọc từ ZRAM, giảm độ trễ CPU.</span>
-        </div>
-        <label class="switch">
-          <input id="swVmaRa" type="checkbox" checked />
-          <span class="slider"></span>
-        </label>
-      </div>
-
-      <div class="setting-row">
-        <div class="setting-info">
-          <span class="setting-name" data-i18n="swPhantomTitle">Chống kill tiến trình nền (Phantom Procs)</span>
-          <span class="setting-hint" data-i18n="swPhantomHint">Tắt giới hạn 32 tiến trình con của Android (hữu ích cho Termux / Linux chroot).</span>
-        </div>
-        <label class="switch">
-          <input id="swPhantom" type="checkbox" />
-          <span class="slider"></span>
-        </label>
-      </div>
-
-      <div class="setting-row">
-        <div class="setting-info">
-          <span class="setting-name" data-i18n="schedTitle">I/O Scheduler ổ cứng UFS</span>
-          <span class="setting-hint" data-i18n-html="schedHint">Mặc định tự động: <code>vkyber</code> cho Cân bằng/Đa nhiệm, <code>none</code> cho Gaming.</span>
-        </div>
-        <select id="selSched">
-          <option value="auto" data-i18n="autoWord">Tự động</option>
-          <option value="vkyber">vkyber</option>
-          <option value="kyber">kyber</option>
-          <option value="mq-deadline">mq-deadline</option>
-          <option value="none">none</option>
-        </select>
-      </div>
-    </div>
-
-    <!-- OPTIONAL ZRAM CUSTOMIZER -->
-    <div class="card">
-      <details id="zramDetails">
-        <summary data-i18n="zramAdvTitle">Cấu hình ZRAM tùy chỉnh (Nâng cao)</summary>
-        <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
-          <div class="setting-row">
+      <div class="ios-group">
+        <div class="ios-row">
+          <div class="row-lead">
+            <span class="ic-badge ic-blue" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>
+            </span>
             <div class="setting-info">
-              <span class="setting-name" data-i18n="zramOverride">Ghi đè cấu hình ZRAM gốc</span>
-              <span class="setting-hint" data-i18n="zramOverrideHint">Tắt = Giữ nguyên ZRAM gốc của OriginOS &amp; ZHP (khuyên dùng nếu bật Mở rộng RAM).</span>
-            </div>
-            <label class="switch">
-              <input id="swZramCustom" type="checkbox" />
-              <span class="slider"></span>
-            </label>
-          </div>
-
-          <div id="zramPanel" class="zram-panel">
-            <div>
-              <div style="font-size:12.5px;font-weight:650;margin-bottom:6px;" data-i18n="zramSizeLbl">Dung lượng ZRAM</div>
-              <div class="seg-group" id="zramSizeGroup">
-                <button class="seg-btn" data-zsize="4">4 GB</button>
-                <button class="seg-btn" data-zsize="6">6 GB</button>
-                <button class="seg-btn" data-zsize="8">8 GB</button>
-                <button class="seg-btn" data-zsize="10">10 GB</button>
-                <button class="seg-btn" data-zsize="12">12 GB</button>
-                <button class="seg-btn" data-zsize="16">16 GB</button>
-              </div>
-            </div>
-
-            <div>
-              <div style="font-size:12.5px;font-weight:650;margin-bottom:6px;" data-i18n="zramAlgoLbl">Thuật toán nén</div>
-              <div class="seg-group" id="zramAlgoGroup">
-                <button class="seg-btn" data-zalgo="lz4" data-i18n="algoLz4">lz4 (Nhanh nhất)</button>
-                <button class="seg-btn" data-zalgo="zstd" data-i18n="algoZstd">zstd (Nén sâu)</button>
-                <button class="seg-btn" data-zalgo="lzo-rle">lzo-rle</button>
-              </div>
-            </div>
-
-            <button id="btnApplyZram" class="primary" data-i18n="btnApplyZram">Áp dụng cấu hình ZRAM ngay</button>
-            <div class="note" data-i18n="zramSafeNote">
-              Kiểm tra an toàn tự động: Nếu RAM trống hiện tại nhỏ hơn dữ liệu trong ZRAM + 1 GB, hệ thống sẽ không swapoff cưỡng bức mà lưu lại để áp dụng sạch khi khởi động lại máy.
+              <span class="setting-name" data-i18n="swMglruTitle">Bật MGLRU (Multi-Gen LRU)</span>
+              <span class="setting-hint" data-i18n="swMglruHint">Quản lý trang RAM thế hệ mới trên Kernel 6.1, giảm giật khi thu hồi bộ nhớ.</span>
             </div>
           </div>
+          <label class="switch">
+            <input id="swMglru" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
         </div>
-      </details>
-    </div>
 
-    <!-- KERNEL INSPECTOR -->
-    <div class="card">
-      <details>
-        <summary data-i18n="inspectorTitle">Chi tiết thông số Kernel đang hoạt động</summary>
-        <div class="kv-grid">
-          <div class="kv-item"><span class="kv-k">vm.swappiness / vfs</span><span class="kv-v" id="kvSwap">--</span></div>
-          <div class="kv-item"><span class="kv-k">lru_gen / min_ttl_ms</span><span class="kv-v" id="kvMglru">--</span></div>
-          <div class="kv-item"><span class="kv-k">min_free / wm_scale</span><span class="kv-v" id="kvMinFree">--</span></div>
-          <div class="kv-item"><span class="kv-k">compact / vma_ra</span><span class="kv-v" id="kvCompact">--</span></div>
-          <div class="kv-item"><span class="kv-k">sda / dm-data RA</span><span class="kv-v" id="kvRa">--</span></div>
-          <div class="kv-item"><span class="kv-k">iostats (UFS / F2FS)</span><span class="kv-v" id="kvIostat">--</span></div>
-          <div class="kv-item"><span class="kv-k">walt up / downmigrate</span><span class="kv-v" id="kvWaltMig">--</span></div>
-          <div class="kv-item"><span class="kv-k">walt down_rate (0/3/7)</span><span class="kv-v" id="kvDownRate">--</span></div>
-          <div class="kv-item"><span class="kv-k">input_boost_freq</span><span class="kv-v" id="kvIbFreq">--</span></div>
-          <div class="kv-item"><span class="kv-k">schedstats / uclamp</span><span class="kv-v" id="kvSchedStats">--</span></div>
-          <div class="kv-item"><span class="kv-k">GPU idle / bus_split</span><span class="kv-v" id="kvGpu">--</span></div>
-          <div class="kv-item"><span class="kv-k">TCP slow / TFO / lowlat</span><span class="kv-v" id="kvTcp">--</span></div>
-          <div class="kv-item"><span class="kv-k" data-i18n="kswapdEff">kswapd hiệu suất</span><span class="kv-v" id="kvKswapd">--</span></div>
-          <div class="kv-item"><span class="kv-k">Direct Reclaim / Stall</span><span class="kv-v" id="kvDirect">--</span></div>
+        <div class="ios-row">
+          <div class="row-lead">
+            <span class="ic-badge ic-indigo" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            </span>
+            <div class="setting-info">
+              <span class="setting-name" data-i18n="swVmaTitle">Tắt Swap VMA Readahead</span>
+              <span class="setting-hint" data-i18n="swVmaHint">Tránh giải nén thừa các trang lân cận khi đọc từ ZRAM, giảm độ trễ CPU.</span>
+            </div>
+          </div>
+          <label class="switch">
+            <input id="swVmaRa" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
         </div>
-      </details>
-    </div>
 
-    <!-- RUNTIME LOG -->
-    <div class="card">
-      <details id="logDetails">
-        <summary data-i18n="logTitle">Nhật ký hoạt động (Runtime Log)</summary>
-        <div id="logBox" class="log-box">…</div>
-        <div style="display:flex;gap:8px;margin-top:8px;">
-          <button id="btnReloadLog" class="sm" style="flex:1;" data-i18n="btnReloadLog">Tải lại nhật ký</button>
-          <button id="btnClearLog" class="sm" style="flex:1;" data-i18n="btnClearLog">Xóa nhật ký</button>
+        <div class="ios-row">
+          <div class="row-lead">
+            <span class="ic-badge ic-orange" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            <div class="setting-info">
+              <span class="setting-name" data-i18n="swPhantomTitle">Chống kill tiến trình nền (Phantom Procs)</span>
+              <span class="setting-hint" data-i18n="swPhantomHint">Tắt giới hạn 32 tiến trình con của Android (hữu ích cho Termux / Linux chroot).</span>
+            </div>
+          </div>
+          <label class="switch">
+            <input id="swPhantom" type="checkbox" />
+            <span class="slider"></span>
+          </label>
         </div>
-      </details>
-    </div>
+
+        <div class="ios-row">
+          <div class="row-lead">
+            <span class="ic-badge ic-green" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+            </span>
+            <div class="setting-info">
+              <span class="setting-name" data-i18n="schedTitle">I/O Scheduler ổ cứng UFS</span>
+              <span class="setting-hint" data-i18n-html="schedHint">Mặc định tự động: <code>vkyber</code> cho Cân bằng/Đa nhiệm, <code>none</code> cho Gaming.</span>
+            </div>
+          </div>
+          <div class="ios-select-wrap">
+            <select id="selSched" aria-label="UFS I/O Scheduler">
+              <option value="auto" data-i18n="autoWord">Tự động</option>
+              <option value="vkyber">vkyber</option>
+              <option value="kyber">kyber</option>
+              <option value="mq-deadline">mq-deadline</option>
+              <option value="none">none</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DISCLOSURE GROUPS: ZRAM / KERNEL INSPECTOR / RUNTIME LOG -->
+    <section class="ios-section">
+      <div class="ios-group">
+        <details id="zramDetails" class="ios-disclosure">
+          <summary>
+            <span class="disc-left">
+              <span class="ic-badge ic-purple" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+              </span>
+              <span data-i18n="zramAdvTitle">Cấu hình ZRAM tùy chỉnh (Nâng cao)</span>
+            </span>
+            <svg class="disc-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </summary>
+          <div class="disc-body">
+            <div class="ios-row">
+              <div class="setting-info">
+                <span class="setting-name" data-i18n="zramOverride">Ghi đè cấu hình ZRAM gốc</span>
+                <span class="setting-hint" data-i18n="zramOverrideHint">Tắt = Giữ nguyên ZRAM gốc của OriginOS &amp; ZHP (khuyên dùng nếu bật Mở rộng RAM).</span>
+              </div>
+              <label class="switch">
+                <input id="swZramCustom" type="checkbox" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div id="zramPanel" class="zram-panel">
+              <div>
+                <div style="font-size:12.5px;font-weight:600;color:var(--label-2);margin-bottom:7px;" data-i18n="zramSizeLbl">Dung lượng ZRAM</div>
+                <div class="seg-group" id="zramSizeGroup">
+                  <button class="seg-btn" data-zsize="4" type="button">4 GB</button>
+                  <button class="seg-btn" data-zsize="6" type="button">6 GB</button>
+                  <button class="seg-btn" data-zsize="8" type="button">8 GB</button>
+                  <button class="seg-btn" data-zsize="10" type="button">10 GB</button>
+                  <button class="seg-btn" data-zsize="12" type="button">12 GB</button>
+                  <button class="seg-btn" data-zsize="16" type="button">16 GB</button>
+                </div>
+              </div>
+              <div>
+                <div style="font-size:12.5px;font-weight:600;color:var(--label-2);margin-bottom:7px;" data-i18n="zramAlgoLbl">Thuật toán nén</div>
+                <div class="seg-group" id="zramAlgoGroup">
+                  <button class="seg-btn" data-zalgo="lz4" type="button" data-i18n="algoLz4">lz4 (Nhanh nhất)</button>
+                  <button class="seg-btn" data-zalgo="zstd" type="button" data-i18n="algoZstd">zstd (Nén sâu)</button>
+                  <button class="seg-btn" data-zalgo="lzo-rle" type="button">lzo-rle</button>
+                </div>
+              </div>
+              <button id="btnApplyZram" class="hero-btn" type="button" data-i18n="btnApplyZram">Áp dụng cấu hình ZRAM ngay</button>
+              <p class="sec-footer" style="padding:0;" data-i18n="zramSafeNote">
+                Kiểm tra an toàn tự động: Nếu RAM trống hiện tại nhỏ hơn dữ liệu trong ZRAM + 1 GB, hệ thống sẽ không swapoff cưỡng bức mà lưu lại để áp dụng sạch khi khởi động lại máy.
+              </p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="ios-group">
+        <details class="ios-disclosure">
+          <summary>
+            <span class="disc-left">
+              <span class="ic-badge ic-teal" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+              </span>
+              <span data-i18n="inspectorTitle">Chi tiết thông số Kernel đang hoạt động</span>
+            </span>
+            <svg class="disc-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </summary>
+          <div class="disc-body">
+            <div class="kv-grid">
+              <div class="kv-item"><span class="kv-k">vm.swappiness / vfs</span><span class="kv-v" id="kvSwap">--</span></div>
+              <div class="kv-item"><span class="kv-k">lru_gen / min_ttl_ms</span><span class="kv-v" id="kvMglru">--</span></div>
+              <div class="kv-item"><span class="kv-k">min_free / wm_scale</span><span class="kv-v" id="kvMinFree">--</span></div>
+              <div class="kv-item"><span class="kv-k">compact / vma_ra</span><span class="kv-v" id="kvCompact">--</span></div>
+              <div class="kv-item"><span class="kv-k">sda / dm-data RA</span><span class="kv-v" id="kvRa">--</span></div>
+              <div class="kv-item"><span class="kv-k">iostats (UFS / F2FS)</span><span class="kv-v" id="kvIostat">--</span></div>
+              <div class="kv-item"><span class="kv-k">walt up / downmigrate</span><span class="kv-v" id="kvWaltMig">--</span></div>
+              <div class="kv-item"><span class="kv-k">walt down_rate (0/3/7)</span><span class="kv-v" id="kvDownRate">--</span></div>
+              <div class="kv-item"><span class="kv-k">input_boost_freq</span><span class="kv-v" id="kvIbFreq">--</span></div>
+              <div class="kv-item"><span class="kv-k">schedstats / uclamp</span><span class="kv-v" id="kvSchedStats">--</span></div>
+              <div class="kv-item"><span class="kv-k">GPU idle / bus_split</span><span class="kv-v" id="kvGpu">--</span></div>
+              <div class="kv-item"><span class="kv-k">TCP slow / TFO / lowlat</span><span class="kv-v" id="kvTcp">--</span></div>
+              <div class="kv-item"><span class="kv-k" data-i18n="kswapdEff">kswapd hiệu suất</span><span class="kv-v" id="kvKswapd">--</span></div>
+              <div class="kv-item"><span class="kv-k">Direct Reclaim / Stall</span><span class="kv-v" id="kvDirect">--</span></div>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="ios-group">
+        <details id="logDetails" class="ios-disclosure">
+          <summary>
+            <span class="disc-left">
+              <span class="ic-badge ic-graphite" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+              </span>
+              <span data-i18n="logTitle">Nhật ký hoạt động (Runtime Log)</span>
+            </span>
+            <svg class="disc-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </summary>
+          <div class="disc-body">
+            <div class="log-wrap">
+              <div id="logBox" class="log-box">…</div>
+              <div class="log-actions">
+                <button id="btnReloadLog" class="ios-btn-sm" type="button" data-i18n="btnReloadLog">Tải lại nhật ký</button>
+                <button id="btnClearLog" class="ios-btn-sm danger-btn" type="button" data-i18n="btnClearLog">Xóa nhật ký</button>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
     const ENGINE = "/data/adb/modules/ram_storage_opt_huyzxr/bin/ramopt.sh";
+    const RING_C = 2 * Math.PI * 28;
     let cbSeq = 0;
     let busy = false;
-    let autoRefresh = false;
+    let autoRefresh = true;
     let refreshTimer = null;
     let artPollTimer = null;
     let lastMetrics = null;
@@ -804,6 +1753,7 @@
         autoOff: "Tự cập nhật 5s: Tắt",
         liveTitle: "Giám sát tài nguyên trực tiếp",
         updatedAt: "Cập nhật",
+        ringStorage: "Bộ nhớ",
         ramTitle: "RAM Vật lý",
         avail: "Khả dụng",
         zramTitle: "ZRAM / Swap nén",
@@ -817,30 +1767,30 @@
         thermCool: "Mát · Toàn hiệu năng",
         thermWarm: "Hơi ấm · Giảm xung nhẹ",
         thermHot: "Đang bóp xung do nóng!",
-        smoothLive: "Độ mượt hệ thống (CPU · GPU · Mạng · UI)",
+        smoothLive: "Độ mượt hệ thống",
         animLbl: "Hoạt ảnh",
         profileCardTitle: "Chế độ tối ưu toàn diện",
         recommended: "Khuyên dùng",
-        pBalanced: "⚖️ Cân bằng",
+        pBalanced: "Cân bằng",
         pBalancedDesc: "MGLRU + VMA RA + UFS 256KB + schedstats=0 + TCP fq_codel. Chỉ bật tính năng thuần lợi ích, mát máy & mượt.",
-        pMultitask: "🧩 Đa nhiệm tối đa",
+        pMultitask: "Đa nhiệm tối đa",
         pMultitaskDesc: "Giữ tối đa app nền (64 cached), swappiness 130, vfs_cache 65, read_ahead 128KB hạn chế load lại app.",
-        pGaming: "🎮 Gaming Ổn định FPS",
+        pGaming: "Gaming Ổn định FPS",
         pGamingDesc: "Ưu tiên RAM vật lý (swappiness 40), đệm ~110MB, UFS none & TCP ping thấp. Giữ máy mát tránh bóp GPU xuống 255 MHz.",
-        pStock: "↩️ Mặc định gốc",
+        pStock: "Mặc định gốc",
         pStockDesc: "Khôi phục toàn bộ RAM, UFS, F2FS, CPU WALT, GPU, TCP và hoạt ảnh về nguyên bản máy.",
         cleanCardTitle: "Dọn dẹp & tối ưu 1 chạm (An toàn 100%)",
-        btnQuickAll: "⚡ Tối ưu nhanh toàn diện (RAM + Cache + TRIM/F2FS)",
-        btnBoost: "🧹 Giải phóng & nén RAM",
+        btnQuickAll: "Tối ưu nhanh toàn diện (RAM + Cache + TRIM/F2FS)",
+        btnBoost: "Giải phóng & nén RAM",
         btnBoostSub: "Drop Caches · Compact RAM · ZRAM Recompress",
-        btnClean: "🗑️ Dọn cache & log rác",
+        btnClean: "Dọn cache & log rác",
         btnCleanSub: "Trim cache app · Xóa tombstones/ANR/dropbox",
-        btnTrim: "💾 FSTRIM & F2FS GC",
+        btnTrim: "FSTRIM & F2FS GC",
         btnTrimSub: "TRIM /data + gom phân mảnh 6 giây an toàn",
-        btnArtClean: "⚙️ Dọn rác ART",
+        btnArtClean: "Dọn rác ART",
         btnArtCleanSub: "pm art cleanup · Gỡ tệp biên dịch mồ côi",
         safeNote: "An toàn tuyệt đối: Không bao giờ xóa ảnh, video, tài liệu, tin nhắn, đăng nhập, <code>code_cache</code> hay <code>Android/obb</code>.",
-        smoothCardTitle: "🚀 Tăng độ mượt hệ thống (CPU · GPU · ART · Mạng)",
+        smoothCardTitle: "Tăng độ mượt hệ thống (CPU · GPU · ART · Mạng)",
         swCpuTitle: "CPU WALT Touch Boost & uclamp (Tùy chọn)",
         swCpuHint: "Tắt mặc định để giữ máy mát &amp; ổn định FPS dài hạn. Bật nếu muốn chạm vuốt 120Hz nhạy hơn (<code>down_rate_limit</code>, boost A720).",
         swGpuTitle: "Tối ưu GPU Adreno KGSL (Tùy chọn)",
@@ -852,11 +1802,11 @@
         stockWord: "Gốc",
         artCardTitle: "Biên dịch ứng dụng ART (Mở app nhanh 20–40%)",
         artCardHint: "Biên dịch mã máy ARM64 cho ứng dụng người dùng để hết khựng JIT lúc cuộn. Chạy nền kèm thanh tiến độ trực tiếp.",
-        btnArtProf: "⚡ Nhanh (speed-profile)",
+        btnArtProf: "Nhanh (speed-profile)",
         btnArtProfSub: "Khuyên dùng · Nhẹ bộ nhớ · ~1–3 phút",
-        btnArtSpd: "🔥 Tối đa (speed)",
+        btnArtSpd: "Tối đa (speed)",
         btnArtSpdSub: "Biên dịch toàn bộ · Mở app cực nhanh",
-        btnStop: "⏹ Dừng",
+        btnStop: "Dừng",
         advCardTitle: "Tinh chỉnh RAM & I/O nâng cao",
         swMglruTitle: "Bật MGLRU (Multi-Gen LRU)",
         swMglruHint: "Quản lý trang RAM thế hệ mới trên Kernel 6.1, giảm giật khi thu hồi bộ nhớ.",
@@ -882,15 +1832,16 @@
         btnReloadLog: "Tải lại nhật ký",
         btnClearLog: "Xóa nhật ký",
         profNames: { balanced: "Cân bằng", multitask: "Đa nhiệm", gaming: "Gaming", stock: "Mặc định gốc" },
+        themeNames: { auto: "Giao diện: Tự động (theo máy)", light: "Giao diện: iOS Sáng", dark: "Giao diện: iOS Tối" },
         profPrefix: "Chế độ",
         demoBadge: "Xem thử (ngoài KSU)",
         onWord: "Bật", offWord: "Tắt", noneWord: "không",
         optWord: "Tối ưu",
         clustersWord: "cụm",
         slowOff: "Tắt (Nhanh)", slowOn: "Bật (Gốc)",
-        artRunning: "⏳ Đang biên dịch ART",
-        artDone: "✅ Hoàn tất biên dịch ART",
-        artStopped: "⏹ Đã dừng biên dịch ART",
+        artRunning: "Đang biên dịch ART",
+        artDone: "Hoàn tất biên dịch ART",
+        artStopped: "Đã dừng biên dịch ART",
         artScan: "Đang quét…",
         busyApply: "Đang áp dụng chế độ",
         busyQuick: "Đang chạy tối ưu toàn diện (Kernel + RAM + Cache + FSTRIM & F2FS GC)…",
@@ -913,6 +1864,7 @@
         autoOff: "Auto 5s: OFF",
         liveTitle: "Live Resource Monitor",
         updatedAt: "Updated",
+        ringStorage: "Storage",
         ramTitle: "Physical RAM",
         avail: "Available",
         zramTitle: "ZRAM / Compressed Swap",
@@ -926,30 +1878,30 @@
         thermCool: "Cool · Full Speed",
         thermWarm: "Warm · Mild Limit",
         thermHot: "Thermal Throttling!",
-        smoothLive: "System Smoothness (CPU · GPU · Net · UI)",
+        smoothLive: "System Smoothness",
         animLbl: "Animation",
         profileCardTitle: "Optimization Profiles",
         recommended: "Recommended",
-        pBalanced: "⚖️ Balanced",
+        pBalanced: "Balanced",
         pBalancedDesc: "MGLRU + VMA RA + UFS 256KB + schedstats=0 + TCP fq_codel. Pure zero-tradeoff gains, cool & fluid.",
-        pMultitask: "🧩 Multitask Max",
+        pMultitask: "Multitask Max",
         pMultitaskDesc: "Keep max background apps (64 cached), swappiness 130, vfs_cache 65, 128KB read-ahead.",
-        pGaming: "🎮 Gaming Steady FPS",
+        pGaming: "Gaming Steady FPS",
         pGamingDesc: "Physical RAM priority (swappiness 40), ~110MB headroom, UFS none & low-ping TCP. Stays cooler to avoid GPU thermal caps.",
-        pStock: "↩️ Stock Defaults",
+        pStock: "Stock Defaults",
         pStockDesc: "Restore all RAM, UFS, F2FS, CPU WALT, GPU, TCP & animation settings to factory snapshot.",
         cleanCardTitle: "1-Tap Maintenance (100% Safe)",
-        btnQuickAll: "⚡ Quick All-in-One Optimize (RAM + Cache + TRIM/F2FS)",
-        btnBoost: "🧹 Boost & Compact RAM",
+        btnQuickAll: "Quick All-in-One Optimize (RAM + Cache + TRIM/F2FS)",
+        btnBoost: "Boost & Compact RAM",
         btnBoostSub: "Drop Caches · Compact RAM · ZRAM Recompress",
-        btnClean: "🗑️ Clean Cache & Logs",
+        btnClean: "Clean Cache & Logs",
         btnCleanSub: "Trim app caches · Delete tombstones/ANR/dropbox",
-        btnTrim: "💾 FSTRIM & F2FS GC",
+        btnTrim: "FSTRIM & F2FS GC",
         btnTrimSub: "TRIM /data + safe 6s F2FS GC burst",
-        btnArtClean: "⚙️ ART Cleanup",
+        btnArtClean: "ART Cleanup",
         btnArtCleanSub: "pm art cleanup · Remove orphaned ODEX files",
         safeNote: "100% Safe: Never touches photos, videos, documents, logins, chats, <code>code_cache</code>, or <code>Android/obb</code>.",
-        smoothCardTitle: "🚀 System Smoothness Suite (CPU · GPU · ART · Net)",
+        smoothCardTitle: "System Smoothness Suite (CPU · GPU · ART · Net)",
         swCpuTitle: "CPU WALT Touch Boost & uclamp (Optional)",
         swCpuHint: "OFF by default for cooler sustained FPS. Turn ON for snappier 120Hz touch response (<code>down_rate_limit</code>, A720 boost).",
         swGpuTitle: "Adreno GPU KGSL Tuning (Optional)",
@@ -961,11 +1913,11 @@
         stockWord: "Stock",
         artCardTitle: "ART App Compiler (20–40% Faster App Launch)",
         artCardHint: "Pre-compile user apps to native ARM64 machine code to eliminate JIT scroll jank. Runs in background with live progress.",
-        btnArtProf: "⚡ Fast (speed-profile)",
+        btnArtProf: "Fast (speed-profile)",
         btnArtProfSub: "Recommended · Compact · ~1–3 min",
-        btnArtSpd: "🔥 Full (speed)",
+        btnArtSpd: "Full (speed)",
         btnArtSpdSub: "Compile 100% code · Maximum launch speed",
-        btnStop: "⏹ Stop",
+        btnStop: "Stop",
         advCardTitle: "Advanced RAM & I/O Tuning",
         swMglruTitle: "Enable MGLRU (Multi-Gen LRU)",
         swMglruHint: "Modern Linux 6.1 page reclamation, cuts direct reclaim stutter.",
@@ -991,15 +1943,16 @@
         btnReloadLog: "Reload Log",
         btnClearLog: "Clear Log",
         profNames: { balanced: "Balanced", multitask: "Multitask", gaming: "Gaming", stock: "Stock" },
+        themeNames: { auto: "Appearance: Auto (System)", light: "Appearance: iOS Light", dark: "Appearance: iOS Dark" },
         profPrefix: "Profile",
         demoBadge: "Preview (No KSU)",
         onWord: "ON", offWord: "OFF", noneWord: "none",
         optWord: "Tuned",
         clustersWord: "clusters",
         slowOff: "OFF (Fast)", slowOn: "ON (Stock)",
-        artRunning: "⏳ Compiling ART",
-        artDone: "✅ ART Compile Done",
-        artStopped: "⏹ ART Compile Stopped",
+        artRunning: "Compiling ART",
+        artDone: "ART Compile Done",
+        artStopped: "ART Compile Stopped",
         artScan: "Scanning…",
         busyApply: "Applying profile",
         busyQuick: "Running all-in-one optimization (Kernel + RAM + Cache + TRIM/GC)…",
@@ -1022,6 +1975,7 @@
         autoOff: "5秒自动刷新：关",
         liveTitle: "实时资源监控",
         updatedAt: "更新",
+        ringStorage: "存储",
         ramTitle: "物理内存 (RAM)",
         avail: "可用",
         zramTitle: "ZRAM / 压缩交换",
@@ -1035,30 +1989,30 @@
         thermCool: "凉爽 · 满血运行",
         thermWarm: "微温 · 轻度限频",
         thermHot: "高温降频中！",
-        smoothLive: "系统流畅度 (CPU · GPU · 网络 · 动画)",
+        smoothLive: "系统流畅度",
         animLbl: "动画速度",
         profileCardTitle: "综合优化模式",
         recommended: "推荐",
-        pBalanced: "⚖️ 均衡模式",
+        pBalanced: "均衡模式",
         pBalancedDesc: "MGLRU + VMA RA + UFS 256KB + schedstats=0 + TCP fq_codel。仅启用零副作用核心优化，清凉流畅。",
-        pMultitask: "🧩 极限多任务",
+        pMultitask: "极限多任务",
         pMultitaskDesc: "保留最多后台（64 缓存），swappiness 130，vfs_cache 65，128KB 预读，大幅减少杀后台。",
-        pGaming: "🎮 游戏稳帧模式",
+        pGaming: "游戏稳帧模式",
         pGamingDesc: "物理内存优先（swappiness 40），~110MB 突发缓冲，UFS none 与低延迟 TCP，控温避免 GPU 锁频 255 MHz。",
-        pStock: "↩️ 恢复系统默认",
+        pStock: "恢复系统默认",
         pStockDesc: "依据首次备份还原所有 RAM、UFS、F2FS、CPU WALT、GPU、TCP 与动画设置。",
         cleanCardTitle: "一键安全清理与维护（100% 安全）",
-        btnQuickAll: "⚡ 一键全面优化（内存 + 缓存 + TRIM/F2FS）",
-        btnBoost: "🧹 释放并压缩内存",
+        btnQuickAll: "一键全面优化（内存 + 缓存 + TRIM/F2FS）",
+        btnBoost: "释放并压缩内存",
         btnBoostSub: "释放缓存 · 整理内存碎片 · ZRAM 重压缩",
-        btnClean: "🗑️ 清理缓存与崩溃日志",
+        btnClean: "清理缓存与崩溃日志",
         btnCleanSub: "安全裁剪应用缓存 · 清理 tombstones/ANR/dropbox",
-        btnTrim: "💾 FSTRIM 与 F2FS GC",
+        btnTrim: "FSTRIM 与 F2FS GC",
         btnTrimSub: "TRIM /data + 6 秒安全垃圾回收",
-        btnArtClean: "⚙️ 清理 ART 残留",
+        btnArtClean: "清理 ART 残留",
         btnArtCleanSub: "pm art cleanup · 清理孤立编译文件",
         safeNote: "绝对安全：绝不删除照片、视频、文档、聊天记录、登录数据、<code>code_cache</code> 或 <code>Android/obb</code>。",
-        smoothCardTitle: "🚀 系统流畅度增强（CPU · GPU · ART · 网络）",
+        smoothCardTitle: "系统流畅度增强（CPU · GPU · ART · 网络）",
         swCpuTitle: "CPU WALT 触控加速与 uclamp（可选）",
         swCpuHint: "默认关闭以保持低温稳帧；开启后可提升 120Hz 滑动触控跟手度（<code>down_rate_limit</code>、A720 加速）。",
         swGpuTitle: "Adreno GPU KGSL 调优（可选）",
@@ -1070,11 +2024,11 @@
         stockWord: "默认",
         artCardTitle: "ART 应用编译（启动提速 20–40%）",
         artCardHint: "提前将用户应用编译为原生 ARM64 机器码，消除滑动时的 JIT 卡顿。后台运行并实时显示进度。",
-        btnArtProf: "⚡ 快速 (speed-profile)",
+        btnArtProf: "快速 (speed-profile)",
         btnArtProfSub: "推荐 · 省空间 · 约 1–3 分钟",
-        btnArtSpd: "🔥 深度 (speed)",
+        btnArtSpd: "深度 (speed)",
         btnArtSpdSub: "100% 全量编译 · 极致启动速度",
-        btnStop: "⏹ 停止",
+        btnStop: "停止",
         advCardTitle: "高级内存与 I/O 调优",
         swMglruTitle: "启用 MGLRU（多代 LRU）",
         swMglruHint: "Linux 6.1 新一代内存页回收机制，显著减少直接回收卡顿。",
@@ -1100,15 +2054,16 @@
         btnReloadLog: "刷新日志",
         btnClearLog: "清空日志",
         profNames: { balanced: "均衡", multitask: "多任务", gaming: "游戏", stock: "系统默认" },
+        themeNames: { auto: "外观：跟随系统", light: "外观：iOS 浅色", dark: "外观：iOS 深色" },
         profPrefix: "模式",
         demoBadge: "预览模式（非 KSU）",
         onWord: "开", offWord: "关", noneWord: "无",
         optWord: "已优化",
         clustersWord: "丛集",
         slowOff: "关（极速）", slowOn: "开（默认）",
-        artRunning: "⏳ 正在编译 ART",
-        artDone: "✅ ART 编译完成",
-        artStopped: "⏹ 已停止 ART 编译",
+        artRunning: "正在编译 ART",
+        artDone: "ART 编译完成",
+        artStopped: "已停止 ART 编译",
         artScan: "正在扫描…",
         busyApply: "正在应用模式",
         busyQuick: "正在执行一键全面优化（内核 + 内存 + 缓存 + TRIM/GC）…",
@@ -1131,6 +2086,7 @@
         autoOff: "Авто 5с: ВЫКЛ",
         liveTitle: "Мониторинг ресурсов в реальном времени",
         updatedAt: "Обновлено",
+        ringStorage: "Память",
         ramTitle: "Оперативная память (RAM)",
         avail: "Доступно",
         zramTitle: "ZRAM / Сжатый Swap",
@@ -1144,30 +2100,30 @@
         thermCool: "Холодный · Полная мощь",
         thermWarm: "Тёплый · Лёгкое сниж.",
         thermHot: "Троттлинг от нагрева!",
-        smoothLive: "Плавность системы (CPU · GPU · Сеть · UI)",
+        smoothLive: "Плавность системы",
         animLbl: "Анимация",
         profileCardTitle: "Профили оптимизации",
         recommended: "Рекомендуется",
-        pBalanced: "⚖️ Баланс",
+        pBalanced: "Баланс",
         pBalancedDesc: "MGLRU + VMA RA + UFS 256КБ + schedstats=0 + TCP fq_codel. Только чистая польза без нагрева.",
-        pMultitask: "🧩 Макс. многозадачность",
+        pMultitask: "Макс. многозадачность",
         pMultitaskDesc: "Удержание до 64 фоновых приложений, swappiness 130, vfs_cache 65, read_ahead 128КБ.",
-        pGaming: "🎮 Игры (Стабильный FPS)",
+        pGaming: "Игры (Стабильный FPS)",
         pGamingDesc: "Приоритет физ. ОЗУ (swappiness 40), буфер ~110МБ, UFS none и низкий пинг. Без перегрева и сброса GPU до 255 МГц.",
-        pStock: "↩️ Заводские (Сток)",
+        pStock: "Заводские (Сток)",
         pStockDesc: "Восстановление всех параметров RAM, UFS, F2FS, CPU WALT, GPU, TCP и анимаций из снимка.",
         cleanCardTitle: "Очистка и оптимизация в 1 клик (100% безопасно)",
-        btnQuickAll: "⚡ Быстрая комплексная оптимизация (RAM + Кэш + TRIM/F2FS)",
-        btnBoost: "🧹 Очистка и сжатие ОЗУ",
+        btnQuickAll: "Быстрая комплексная оптимизация (RAM + Кэш + TRIM/F2FS)",
+        btnBoost: "Очистка и сжатие ОЗУ",
         btnBoostSub: "Drop Caches · Compact RAM · ZRAM Recompress",
-        btnClean: "🗑️ Очистка кэша и логов",
+        btnClean: "Очистка кэша и логов",
         btnCleanSub: "Trim кэша приложений · tombstones/ANR/dropbox",
-        btnTrim: "💾 FSTRIM и F2FS GC",
+        btnTrim: "FSTRIM и F2FS GC",
         btnTrimSub: "TRIM /data + безопасный 6с цикл F2FS GC",
-        btnArtClean: "⚙️ Очистка ART",
+        btnArtClean: "Очистка ART",
         btnArtCleanSub: "pm art cleanup · Удаление лишних ODEX",
         safeNote: "100% безопасно: фото, видео, документы, чаты, аккаунты, <code>code_cache</code> и <code>Android/obb</code> никогда не удаляются.",
-        smoothCardTitle: "🚀 Плавность системы (CPU · GPU · ART · Сеть)",
+        smoothCardTitle: "Плавность системы (CPU · GPU · ART · Сеть)",
         swCpuTitle: "CPU WALT Touch Boost и uclamp (Опция)",
         swCpuHint: "ВЫКЛ по умолчанию ради стабильного FPS без перегрева. Включите для более резкого отклика 120 Гц.",
         swGpuTitle: "Тюнинг GPU Adreno KGSL (Опция)",
@@ -1179,11 +2135,11 @@
         stockWord: "Сток",
         artCardTitle: "Компиляция приложений ART (Запуск быстрее на 20–40%)",
         artCardHint: "Предкомпиляция пользовательских приложений в нативный код ARM64 убирает микролаги JIT. Работает в фоне с прогрессом.",
-        btnArtProf: "⚡ Быстрая (speed-profile)",
+        btnArtProf: "Быстрая (speed-profile)",
         btnArtProfSub: "Рекомендуется · Компактно · ~1–3 мин",
-        btnArtSpd: "🔥 Полная (speed)",
+        btnArtSpd: "Полная (speed)",
         btnArtSpdSub: "Компиляция 100% кода · Макс. скорость",
-        btnStop: "⏹ Стоп",
+        btnStop: "Стоп",
         advCardTitle: "Расширенные настройки RAM и I/O",
         swMglruTitle: "Включить MGLRU (Multi-Gen LRU)",
         swMglruHint: "Современный механизм управления памятью в ядре 6.1, снижает статтеры при очистке.",
@@ -1209,15 +2165,16 @@
         btnReloadLog: "Обновить журнал",
         btnClearLog: "Очистить журнал",
         profNames: { balanced: "Баланс", multitask: "Многозадачность", gaming: "Игры", stock: "Сток" },
+        themeNames: { auto: "Тема: Авто (система)", light: "Тема: iOS Светлая", dark: "Тема: iOS Тёмная" },
         profPrefix: "Профиль",
         demoBadge: "Превью (без KSU)",
         onWord: "ВКЛ", offWord: "ВЫКЛ", noneWord: "нет",
         optWord: "Оптим.",
         clustersWord: "класт.",
         slowOff: "ВЫКЛ (Быстро)", slowOn: "ВКЛ (Сток)",
-        artRunning: "⏳ Компиляция ART",
-        artDone: "✅ Компиляция ART завершена",
-        artStopped: "⏹ Компиляция ART остановлена",
+        artRunning: "Компиляция ART",
+        artDone: "Компиляция ART завершена",
+        artStopped: "Компиляция ART остановлена",
         artScan: "Сканирование…",
         busyApply: "Применение профиля",
         busyQuick: "Комплексная оптимизация (Ядро + ОЗУ + Кэш + TRIM/GC)…",
@@ -1235,6 +2192,26 @@
         localeFmt: "ru-RU"
       }
     };
+
+    const THEME_ICONS = {
+      auto: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>`,
+      light: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`,
+      dark: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>`
+    };
+
+    let curTheme = localStorage.getItem("ramopt_theme") || "auto";
+    if (!THEME_ICONS[curTheme]) curTheme = "auto";
+
+    function applyTheme(t, notify) {
+      if (!THEME_ICONS[t]) t = "auto";
+      curTheme = t;
+      document.documentElement.setAttribute("data-theme", t);
+      localStorage.setItem("ramopt_theme", t);
+      const btn = document.getElementById("btnTheme");
+      btn.innerHTML = THEME_ICONS[t];
+      btn.title = L().themeNames[t] || t;
+      if (notify) showToast(L().themeNames[t] || t);
+    }
 
     function detectInitialLang() {
       const saved = localStorage.getItem("ramopt_lang");
@@ -1265,7 +2242,9 @@
       document.querySelectorAll(".lang-btn").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.lang === curLang);
       });
-      document.getElementById("btnAutoRefresh").textContent = autoRefresh ? d.autoOn : d.autoOff;
+      document.getElementById("autoRefreshLabel").textContent = autoRefresh ? d.autoOn : d.autoOff;
+      document.getElementById("btnAutoRefresh").classList.toggle("off", !autoRefresh);
+      document.getElementById("btnTheme").title = d.themeNames[curTheme] || curTheme;
       if (lastMetrics) updateUI(lastMetrics, lastIsDemo);
     }
 
@@ -1293,190 +2272,198 @@
     function setBusy(state, label) {
       busy = state;
       document.querySelectorAll("button, input[type='checkbox'], select").forEach(el => {
-        if (el.id !== "btnAutoRefresh" && el.id !== "btnArtStop" && !el.classList.contains("lang-btn")) {
+        if (el.id !== "btnAutoRefresh" && el.id !== "btnArtStop" && el.id !== "btnTheme" && !el.classList.contains("lang-btn")) {
           el.disabled = state;
         }
       });
-      if (state && label) showResult("⏳ " + label, "ok");
+      if (state && label) showResult(label, "ok");
     }
 
-    // Interactive browser simulator for GitHub Pages live preview (v2.2.0 VI/EN/ZH/RU)
-    const demoState = {
-      MOD_VER: "2.2.0", DEVICE_BRAND: "iQOO", DEVICE_MODEL: "PD2352", ANDROID_VER: "16",
-      SOC_NAME: "CLIFFS", KERNEL_VER: "6.1.145-android14-11",
-      MEM_TOTAL_KB: 11555136, MEM_USED_KB: 5620000, MEM_AVAIL_KB: 5935136,
-      MEM_CACHED_KB: 4412000, MEM_SLAB_RECLAIM_KB: 325000, MEM_SLAB_UNRECLAIM_KB: 498000,
-      MEM_VITAL_KB: 767668, SWAP_TOTAL_KB: 12582908, SWAP_USED_KB: 2384760,
-      ZRAM_ALGO: "lz4", ZRAM_RECOMP_ALGO: "lz4m", ZRAM_ORIG_BYTES: 2439389184,
-      ZRAM_COMPR_BYTES: 827588778, ZRAM_MEM_USED_BYTES: 867446784,
-      DATA_TOTAL_KB: 233905740, DATA_USED_KB: 142383140, DATA_AVAIL_KB: 91391528, DATA_USE_PCT: 61,
-      F2FS_DIRTY_SEGS: 43387, F2FS_FREE_SEGS: 14951, UFS_SCHED: "vkyber", UFS_RA_KB: 256,
-      UFS_WB_ON: "1", UFS_WB_AVAIL_HEX: "0x0A", MGLRU_AVAIL: "1", MGLRU_ENABLED: "0x0003",
-      MGLRU_MIN_TTL_MS: "1000", VM_SWAPPINESS: "80", VM_VFS_CACHE: "80",
-      VM_MIN_FREE_KB: "24576", VM_WATERMARK_SCALE: "64", VM_COMPACT_PROACT: "10",
-      SWAP_VMA_RA: "false", DM_DATA_RA_KB: "128", UFS_IOSTATS: "0", F2FS_IOSTAT: "0",
-      VM_PGSCAN_KSWAPD: 92302458, VM_PGSTEAL_KSWAPD: 69411448,
-      VM_PGSCAN_DIRECT: 142000, VM_COMPACT_STALL: 12,
-      CPU_GOV: "walt", CPU_P0_DOWN_US: "0", CPU_P3_DOWN_US: "0", CPU_P7_DOWN_US: "0",
-      CPU_UPMIGRATE: "71 95 95", CPU_DOWNMIGRATE: "65 85 85",
-      CPU_INPUT_BOOST: "1113600 0 0 0 0 0 0 0", CPU_INPUT_MS: "120",
-      SCHED_STATS: "0", UCLAMP_TOP_MIN: "0", UCLAMP_TOP_LS: "0",
-      GPU_GOV: "msm-adreno-tz", GPU_IDLE_TIMER: "80", GPU_BUS_SPLIT: "1",
-      GPU_MAX_MHZ: "1100", GPU_HWMAX_MHZ: "1100", THERM_BAT_C10: "365", THERM_CPU_C: "54", THERM_SHELL_C10: "372",
-      CPU_P7_MAX_MHZ: "2918", CPU_P7_HWMAX_MHZ: "3014",
-      NET_SLOW_START: "0", NET_TFO: "3", NET_LOW_LAT: "1", NET_NOTSENT: "131072", NET_QDISC: "fq_codel",
-      ANIM_WIN: "1.0", ANIM_TRANS: "1.0", ANIM_DUR: "1.0",
-      ART_STATE: "idle", ART_MODE: "", ART_CUR: 0, ART_TOTAL: 0, ART_OK: 0, ART_PKG: "",
-      CFG_PROFILE: "balanced", CFG_LANG_UI: "auto", SYS_LANG: "vi",
-      CFG_MGLRU: "1", CFG_VMA_RA_OFF: "1", CFG_PHANTOM_FIX: "0",
-      CFG_IO_SCHED: "auto", CFG_CPU_OPT: "0", CFG_GPU_OPT: "0", CFG_NET_OPT: "1",
-      CFG_ANIM_SCALE: "stock", CFG_ZRAM_CUSTOM: "0", CFG_ZRAM_SIZE_GB: "12", CFG_ZRAM_ALGO: "lz4",
-      LAST_APPLY_TIME: "2026-12-10 21:08:00"
+    // Interactive Browser Simulator (100% faithful to ramopt.sh v2.3.0 KV protocol)
+    const SIM = {
+      profile: "balanced",
+      mglru: "1", vmaRa: "1", phantom: "0", sched: "auto",
+      cpuOpt: "0", gpuOpt: "0", netOpt: "1", anim: "stock",
+      zramCustom: "0", zramSize: "12", zramAlgo: "lz4",
+      memUsed: 5620000, cached: 4412000, swapUsed: 2384760,
+      dataUsed: 142383140, dirtySegs: 44434, freeSegs: 14951,
+      artState: "idle", artMode: "speed-profile", artCur: 0, artTotal: 117, artTimer: null,
+      lastApply: "2026-12-11 00:20:00",
+      logs: [
+        "[2026-12-11 00:18:02] Boot service started — RAM & Storage Optimizer v2.3.0",
+        "[2026-12-11 00:18:03] Snapshot verified (OriginOS 6 · SM8635 · GKI 6.1.145)",
+        "[2026-12-11 00:18:04] Applied profile=balanced (MGLRU=1, VMA_RA_OFF=1, NET=1, CPU=0, GPU=0, SCHED=vkyber)"
+      ]
     };
-    const demoLogs = [
-      "[2026-12-10 21:07:10] Captured v2 stock snapshot (RAM/UFS/F2FS/CPU/GPU/TCP/Anim).",
-      "[2026-12-10 21:08:00] Applied profile=balanced (MGLRU=1, VMA_RA=0, NET=1, CPU_OPT=0, GPU_OPT=0, ANIM=stock)."
+
+    const SIM_PKGS = [
+      "com.android.chrome", "com.ss.android.ugc.trill", "com.facebook.katana",
+      "com.google.android.youtube", "com.tencent.ig", "com.garena.game.kgvn",
+      "com.miHoYo.GenshinImpact", "org.telegram.messenger", "com.zing.zalo"
     ];
-    let demoArtTimer = null;
-    const demoApps = ["com.facebook.katana", "com.ss.android.ugc.trill", "com.shopee.vn", "com.android.chrome", "org.telegram.messenger", "com.tencent.ig", "com.google.android.youtube", "com.vkontakte.android"];
-    function dl(vi, en, zh, ru) { return curLang === "vi" ? vi : curLang === "zh" ? zh : curLang === "ru" ? ru : en; }
 
-    function demoApplyProfile(p) {
-      demoState.CFG_PROFILE = p;
-      const presets = {
-        balanced:  { sw:"80",  vfs:"80",  mf:"24576", wm:"64", cp:"10", ttl:"1000", sch:"vkyber", ra:256, dm:"128", io:"0", d0:"15000", d3:"15000", d7:"12000", up:"68 90 95", dn:"60 80 85", ib:"1228800 0 0 1190400 0 0 0 0", ms:"100", uc:"5", gi:"120", gb:"1", nl:"1" },
-        multitask: { sw:"130", vfs:"65",  mf:"16384", wm:"48", cp:"15", ttl:"1500", sch:"vkyber", ra:128, dm:"128", io:"0", d0:"15000", d3:"15000", d7:"12000", up:"68 90 95", dn:"60 80 85", ib:"1228800 0 0 1190400 0 0 0 0", ms:"110", uc:"5", gi:"100", gb:"1", nl:"0" },
-        gaming:    { sw:"40",  vfs:"100", mf:"32768", wm:"96", cp:"0",  ttl:"500",  sch:"none",   ra:128, dm:"128", io:"0", d0:"10000", d3:"10000", d7:"8000",  up:"75 95 95", dn:"65 85 85", ib:"1113600 0 0 1190400 0 0 0 0", ms:"80",  uc:"5", gi:"120", gb:"1", nl:"1" },
-        stock:     { sw:"100", vfs:"100", mf:"16384", wm:"48", cp:"0",  ttl:"0",    sch:"vkyber", ra:1024, dm:"256", io:"1", d0:"0", d3:"0", d7:"0", up:"71 95 95", dn:"65 85 85", ib:"1113600 0 0 0 0 0 0 0", ms:"120", uc:"0", gi:"80", gb:"1", nl:"0" }
-      };
-      const t = presets[p] || presets.balanced;
-      const isStk = p === "stock";
-      demoState.VM_SWAPPINESS = t.sw; demoState.VM_VFS_CACHE = t.vfs;
-      demoState.VM_MIN_FREE_KB = t.mf; demoState.VM_WATERMARK_SCALE = t.wm; demoState.VM_COMPACT_PROACT = t.cp;
-      demoState.MGLRU_ENABLED = (isStk || demoState.CFG_MGLRU === "0") ? "0x0000" : "0x0003";
-      demoState.MGLRU_MIN_TTL_MS = (isStk || demoState.CFG_MGLRU === "0") ? "0" : t.ttl;
-      demoState.SWAP_VMA_RA = (isStk || demoState.CFG_VMA_RA_OFF === "0") ? "true" : "false";
-      demoState.UFS_SCHED = (!isStk && demoState.CFG_IO_SCHED !== "auto") ? demoState.CFG_IO_SCHED : t.sch;
-      demoState.UFS_RA_KB = t.ra; demoState.DM_DATA_RA_KB = t.dm;
-      demoState.UFS_IOSTATS = t.io; demoState.F2FS_IOSTAT = t.io;
-      demoState.SCHED_STATS = isStk ? "1" : "0";
-
-      const cpuOn = !isStk && demoState.CFG_CPU_OPT === "1";
-      demoState.CPU_P0_DOWN_US = cpuOn ? t.d0 : "0";
-      demoState.CPU_P3_DOWN_US = cpuOn ? t.d3 : "0";
-      demoState.CPU_P7_DOWN_US = cpuOn ? t.d7 : "0";
-      demoState.CPU_UPMIGRATE = cpuOn ? t.up : "71 95 95";
-      demoState.CPU_DOWNMIGRATE = cpuOn ? t.dn : "65 85 85";
-      demoState.CPU_INPUT_BOOST = cpuOn ? t.ib : "1113600 0 0 0 0 0 0 0";
-      demoState.CPU_INPUT_MS = cpuOn ? t.ms : "120";
-      demoState.UCLAMP_TOP_MIN = cpuOn ? t.uc : "0";
-
-      const gpuOn = !isStk && demoState.CFG_GPU_OPT === "1";
-      demoState.GPU_IDLE_TIMER = gpuOn ? t.gi : "80";
-      demoState.GPU_BUS_SPLIT = gpuOn ? t.gb : "1";
-
-      const netOn = !isStk && demoState.CFG_NET_OPT !== "0";
-      demoState.NET_SLOW_START = netOn ? "0" : "1";
-      demoState.NET_TFO = netOn ? "3" : "1";
-      demoState.NET_LOW_LAT = netOn ? t.nl : "0";
-      demoState.NET_QDISC = netOn ? "fq_codel" : "pfifo_fast";
-
-      const anim = (isStk || demoState.CFG_ANIM_SCALE === "stock") ? "1.0" : demoState.CFG_ANIM_SCALE;
-      demoState.ANIM_WIN = anim; demoState.ANIM_TRANS = anim; demoState.ANIM_DUR = anim;
-      demoState.LAST_APPLY_TIME = new Date().toISOString().replace("T", " ").slice(0, 19);
-      demoLogs.push(`[${demoState.LAST_APPLY_TIME}] Applied profile=${p} (CPU=${demoState.CFG_CPU_OPT}, GPU=${demoState.CFG_GPU_OPT}, NET=${demoState.CFG_NET_OPT}, ANIM=${anim}).`);
+    function simNow() {
+      const d = new Date();
+      const p = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
     }
 
-    function execShell(cmd) {
-      return new Promise((resolve) => {
-        const after = cmd.split(/ramopt\.sh"\s+/)[1] || "";
-        const parts = after.trim().split(/\s+/);
-        const sub = parts[0] || "status";
-        const delay = (sub === "quick_all" || sub === "trim_f2fs") ? 550 : 140;
+    function simLog(msg) {
+      SIM.logs.push(`[${simNow()}] ${msg}`);
+      if (SIM.logs.length > 40) SIM.logs.shift();
+    }
+
+    function simStatusKV() {
+      const p = SIM.profile;
+      const isStock = p === "stock";
+      const profMap = {
+        balanced:  { swap: 80,  vfs: 80,  minf: 24576, wm: 64, comp: 10, ttl: 1000, sched: "vkyber", ra: 256, dmRa: 128, down: 15000, ib: "1228800 0 0 1190400 0 0 0 0", ibMs: 100, gpuIdle: 120, bat: 362, cpu: 52, shell: 368, gMax: 1100 },
+        multitask: { swap: 130, vfs: 65,  minf: 16384, wm: 48, comp: 15, ttl: 1500, sched: "vkyber", ra: 128, dmRa: 128, down: 15000, ib: "1228800 0 0 1190400 0 0 0 0", ibMs: 110, gpuIdle: 100, bat: 368, cpu: 55, shell: 374, gMax: 1100 },
+        gaming:    { swap: 40,  vfs: 100, minf: 32768, wm: 96, comp: 0,  ttl: 500,  sched: "none",   ra: 128, dmRa: 128, down: 10000, ib: "1113600 0 0 1190400 0 0 0 0", ibMs: 80,  gpuIdle: 120, bat: 382, cpu: 64, shell: 388, gMax: 1100 },
+        stock:     { swap: 100, vfs: 100, minf: 16384, wm: 48, comp: 0,  ttl: 0,    sched: "vkyber", ra: 1024,dmRa: 256, down: 0,     ib: "1113600 0 0 0 0 0 0 0",       ibMs: 120, gpuIdle: 80,  bat: 365, cpu: 54, shell: 372, gMax: 1100 }
+      }[p];
+
+      const jitter = Math.round((Math.random() - 0.5) * 90000);
+      const memTot = 11555136;
+      const memUsed = Math.max(3200000, Math.min(9800000, SIM.memUsed + jitter));
+      const swTot = (SIM.zramCustom === "1" ? Number(SIM.zramSize) : 12) * 1048576;
+      const effSched = isStock ? "vkyber" : (SIM.sched === "auto" ? profMap.sched : SIM.sched);
+      const cpuOn = !isStock && SIM.cpuOpt === "1";
+      const gpuOn = !isStock && SIM.gpuOpt === "1";
+      const netOn = !isStock && SIM.netOpt === "1";
+      const animVal = isStock || SIM.anim === "stock" ? "1.0" : SIM.anim;
+      const origB = SIM.swapUsed * 1024;
+      const ratio = SIM.zramAlgo === "zstd" ? 3.45 : (SIM.zramAlgo === "lzo-rle" ? 2.65 : 2.95);
+      const comprB = Math.round(origB / ratio);
+
+      return [
+        "MOD_VER=2.3.0",
+        "DEVICE_BRAND=iQOO", "DEVICE_MODEL=PD2352", "SOC_NAME=CLIFFS", "KERNEL_VER=6.1.145-android14-11",
+        `MEM_TOTAL_KB=${memTot}`, `MEM_USED_KB=${memUsed}`, `MEM_AVAIL_KB=${memTot - memUsed}`,
+        `MEM_CACHED_KB=${SIM.cached}`, "MEM_SLAB_RECLAIM_KB=325000", "MEM_SLAB_UNRECLAIM_KB=498000", "MEM_VITAL_KB=767668",
+        `SWAP_TOTAL_KB=${swTot}`, `SWAP_USED_KB=${SIM.swapUsed}`,
+        `ZRAM_ALGO=${SIM.zramCustom === "1" ? SIM.zramAlgo : "lz4"}`, "ZRAM_RECOMP_ALGO=lz4m",
+        `ZRAM_ORIG_BYTES=${origB}`, `ZRAM_COMPR_BYTES=${comprB}`, `ZRAM_MEM_USED_BYTES=${Math.round(comprB * 1.05)}`,
+        `DATA_TOTAL_KB=233905740`, `DATA_USED_KB=${SIM.dataUsed}`, `DATA_AVAIL_KB=${233905740 - SIM.dataUsed}`,
+        `DATA_USE_PCT=${Math.round(SIM.dataUsed * 100 / 233905740)}`,
+        `F2FS_DIRTY_SEGS=${SIM.dirtySegs}`, `F2FS_FREE_SEGS=${SIM.freeSegs}`,
+        `UFS_SCHED=${effSched}`, `UFS_RA_KB=${profMap.ra}`, "UFS_WB_ON=1", "UFS_WB_AVAIL_HEX=0x0A",
+        "MGLRU_AVAIL=1", `MGLRU_ENABLED=${(!isStock && SIM.mglru === "1") ? "0x0007" : "0x0000"}`,
+        `MGLRU_MIN_TTL_MS=${(!isStock && SIM.mglru === "1") ? profMap.ttl : 0}`,
+        `VM_SWAPPINESS=${profMap.swap}`, `VM_VFS_CACHE=${profMap.vfs}`,
+        `VM_MIN_FREE_KB=${profMap.minf}`, `VM_WATERMARK_SCALE=${profMap.wm}`, `VM_COMPACT_PROACT=${profMap.comp}`,
+        `SWAP_VMA_RA=${(!isStock && SIM.vmaRa === "1") ? "false" : "true"}`,
+        `DM_DATA_RA_KB=${profMap.dmRa}`, `UFS_IOSTATS=${isStock ? "1" : "0"}`, `F2FS_IOSTAT=${isStock ? "1" : "0"}`,
+        "VM_PGSCAN_KSWAPD=412800", "VM_PGSTEAL_KSWAPD=389500", "VM_PGSCAN_DIRECT=124", "VM_COMPACT_STALL=2",
+        "CPU_GOV=walt",
+        `CPU_P0_DOWN_US=${cpuOn ? profMap.down : 0}`, `CPU_P3_DOWN_US=${cpuOn ? profMap.down : 0}`, `CPU_P7_DOWN_US=${cpuOn ? Math.round(profMap.down * 0.8) : 0}`,
+        `CPU_UPMIGRATE=${cpuOn ? "68 90 90" : "71 95 95"}`, `CPU_DOWNMIGRATE=${cpuOn ? "60 80 80" : "65 85 85"}`,
+        `CPU_INPUT_BOOST=${cpuOn ? profMap.ib : "1113600 0 0 0 0 0 0 0"}`, `CPU_INPUT_MS=${cpuOn ? profMap.ibMs : 120}`,
+        `SCHED_STATS=${isStock ? "1" : "0"}`, `UCLAMP_TOP_MIN=${cpuOn ? "5" : "0"}`,
+        `GPU_IDLE_TIMER=${gpuOn ? profMap.gpuIdle : 80}`, "GPU_BUS_SPLIT=1",
+        `GPU_MAX_MHZ=${profMap.gMax}`, "GPU_HWMAX_MHZ=1100",
+        `THERM_BAT_C10=${profMap.bat}`, `THERM_CPU_C=${profMap.cpu}`, `THERM_SHELL_C10=${profMap.shell}`,
+        "CPU_P7_MAX_MHZ=3014", "CPU_P7_HWMAX_MHZ=3014",
+        `NET_SLOW_START=${netOn ? "0" : "1"}`, `NET_TFO=${netOn ? "3" : "1"}`, `NET_LOW_LAT=${netOn ? "1" : "0"}`,
+        `NET_QDISC=${netOn ? "fq_codel" : "pfifo_fast"}`,
+        `ANIM_WIN=${animVal}`, `ANIM_TRANS=${animVal}`, `ANIM_DUR=${animVal}`,
+        `ART_STATE=${SIM.artState}`, `ART_MODE=${SIM.artMode}`, `ART_CUR=${SIM.artCur}`, `ART_TOTAL=${SIM.artTotal}`,
+        `ART_PKG=${SIM_PKGS[SIM.artCur % SIM_PKGS.length]}`,
+        `CFG_PROFILE=${SIM.profile}`, `CFG_LANG_UI=${curLang}`, `SYS_LANG=${curLang}`,
+        `CFG_MGLRU=${SIM.mglru}`, `CFG_VMA_RA_OFF=${SIM.vmaRa}`, `CFG_PHANTOM_FIX=${SIM.phantom}`,
+        `CFG_IO_SCHED=${SIM.sched}`, `CFG_CPU_OPT=${SIM.cpuOpt}`, `CFG_GPU_OPT=${SIM.gpuOpt}`, `CFG_NET_OPT=${SIM.netOpt}`,
+        `CFG_ANIM_SCALE=${SIM.anim}`, `CFG_ZRAM_CUSTOM=${SIM.zramCustom}`, `CFG_ZRAM_SIZE_GB=${SIM.zramSize}`, `CFG_ZRAM_ALGO=${SIM.zramAlgo}`,
+        `LAST_APPLY_TIME=${SIM.lastApply}`
+      ].join("\n");
+    }
+
+    function runEngine(args) {
+      const parts = args.trim().split(/\s+/);
+      const cmd = parts[0];
+      const delay = (cmd === "status" || cmd === "get_log" || cmd === "clear_log") ? 90 : 380;
+      return new Promise(resolve => {
         setTimeout(() => {
-          if (sub === "status") {
-            resolve({ errno: 0, stdout: Object.entries(demoState).map(([k, v]) => `${k}=${v}`).join("\n"), stderr: "" });
-          } else if (sub === "apply") {
-            const p = parts[1] || demoState.CFG_PROFILE;
-            demoApplyProfile(p);
-            resolve({ errno: 0, stdout: "OK=" + dl(`Đã áp dụng chế độ ${p} thành công.`, `Applied profile '${p}' successfully.`, `已成功应用模式：${p}。`, `Профиль «${p}» успешно применён.`), stderr: "" });
-          } else if (sub === "set_config") {
-            const k = parts[1], v = parts[2];
-            demoState["CFG_" + k] = v;
-            if (!["ZRAM_CUSTOM", "ZRAM_SIZE_GB", "ZRAM_ALGO", "LANG_UI"].includes(k)) demoApplyProfile(demoState.CFG_PROFILE);
-            resolve({ errno: 0, stdout: `OK=${k}=${v}`, stderr: "" });
-          } else if (sub === "apply_zram") {
-            const gb = Number(demoState.CFG_ZRAM_SIZE_GB) || 12;
-            demoState.SWAP_TOTAL_KB = gb * 1048576;
-            demoState.ZRAM_ALGO = demoState.CFG_ZRAM_ALGO || "lz4";
-            resolve({ errno: 0, stdout: "OK=" + dl(`Đã đổi ZRAM sang ${gb} GB (${demoState.ZRAM_ALGO})!`, `Switched ZRAM to ${gb} GB (${demoState.ZRAM_ALGO})!`, `已切换 ZRAM 为 ${gb} GB（${demoState.ZRAM_ALGO}）！`, `ZRAM переключён на ${gb} ГБ (${demoState.ZRAM_ALGO})!`), stderr: "" });
-          } else if (sub === "boost_ram") {
-            demoState.MEM_AVAIL_KB = Math.min(demoState.MEM_TOTAL_KB - 3600000, demoState.MEM_AVAIL_KB + 580000);
-            demoState.MEM_USED_KB = demoState.MEM_TOTAL_KB - demoState.MEM_AVAIL_KB;
-            demoState.ZRAM_MEM_USED_BYTES = Math.max(420000000, demoState.ZRAM_MEM_USED_BYTES - 72000000);
-            const mb = Math.round(demoState.MEM_AVAIL_KB / 1024);
-            resolve({ errno: 0, stdout: "OK=" + dl(`RAM khả dụng: ${mb} MB (+566 MB) · ZRAM thu gọn: 68 MB`, `Available RAM: ${mb} MB (+566 MB) · ZRAM saved: 68 MB`, `可用内存：${mb} MB（+566 MB）· ZRAM 缩减：68 MB`, `Доступно ОЗУ: ${mb} МБ (+566 МБ) · Сжато ZRAM: 68 МБ`), stderr: "" });
-          } else if (sub === "clean_cache") {
-            demoState.DATA_AVAIL_KB += 348160;
-            demoState.DATA_USED_KB = Math.max(0, demoState.DATA_USED_KB - 348160);
-            resolve({ errno: 0, stdout: "OK=" + dl("Đã dọn an toàn ~340 MB · 18 app cache ngoài · 14 file crash/log.", "Safely freed ~340 MB · 18 ext cache dirs · 14 crash/log files.", "已安全释放约 340 MB · 18 个外部缓存 · 14 个崩溃日志。", "Безопасно очищено ~340 МБ · 18 внешн. кэшей · 14 логов."), stderr: "" });
-          } else if (sub === "trim_f2fs") {
-            const before = demoState.F2FS_DIRTY_SEGS;
-            demoState.F2FS_DIRTY_SEGS = Math.max(8000, demoState.F2FS_DIRTY_SEGS - 1840);
-            demoState.F2FS_FREE_SEGS += 1840;
-            resolve({ errno: 0, stdout: "OK=" + dl(`TRIM & F2FS GC xong · Dirty: ${before} → ${demoState.F2FS_DIRTY_SEGS} (-1840)`, `TRIM & F2FS GC done · Dirty: ${before} → ${demoState.F2FS_DIRTY_SEGS} (-1840)`, `TRIM 与 F2FS GC 完成 · 脏段：${before} → ${demoState.F2FS_DIRTY_SEGS}（-1840）`, `TRIM и F2FS GC готовы · Грязные сегм.: ${before} → ${demoState.F2FS_DIRTY_SEGS} (-1840)`), stderr: "" });
-          } else if (sub === "art_cleanup") {
-            resolve({ errno: 0, stdout: "OK=" + dl("Đã dọn sạch tệp ART/ODEX thừa an toàn.", "Cleaned orphaned ART/ODEX files safely.", "已安全清理残留 ART/ODEX 文件。", "Лишние файлы ART/ODEX безопасно очищены."), stderr: "" });
-          } else if (sub === "art_compile_start") {
-            const mode = parts[1] || "speed-profile";
-            if (demoArtTimer) clearInterval(demoArtTimer);
-            demoState.ART_STATE = "running"; demoState.ART_MODE = mode;
-            demoState.ART_CUR = 0; demoState.ART_TOTAL = demoApps.length; demoState.ART_OK = 0;
-            demoState.ART_PKG = demoApps[0];
-            demoArtTimer = setInterval(() => {
-              demoState.ART_CUR += 1; demoState.ART_OK = demoState.ART_CUR;
-              if (demoState.ART_CUR >= demoState.ART_TOTAL) {
-                clearInterval(demoArtTimer); demoArtTimer = null;
-                demoState.ART_STATE = "done";
-                demoState.ART_PKG = `${demoState.ART_TOTAL}/${demoState.ART_TOTAL}`;
-              } else {
-                demoState.ART_PKG = demoApps[demoState.ART_CUR];
-              }
-            }, 900);
-            resolve({ errno: 0, stdout: "OK=" + dl(`Đã khởi chạy biên dịch ART (${mode})!`, `Started ART compile (${mode})!`, `已启动 ART 编译（${mode}）！`, `Запущена компиляция ART (${mode})!`), stderr: "" });
-          } else if (sub === "art_compile_stop") {
-            if (demoArtTimer) { clearInterval(demoArtTimer); demoArtTimer = null; }
-            demoState.ART_STATE = "stopped";
-            demoState.ART_PKG = "";
-            resolve({ errno: 0, stdout: "OK=" + dl("Đã dừng biên dịch ART.", "Stopped ART compilation.", "已停止 ART 编译。", "Компиляция ART остановлена."), stderr: "" });
-          } else if (sub === "quick_all") {
-            demoState.MEM_AVAIL_KB = Math.min(demoState.MEM_TOTAL_KB - 3500000, demoState.MEM_AVAIL_KB + 610000);
-            demoState.MEM_USED_KB = demoState.MEM_TOTAL_KB - demoState.MEM_AVAIL_KB;
-            demoState.F2FS_DIRTY_SEGS = Math.max(8000, demoState.F2FS_DIRTY_SEGS - 1920);
-            demoState.F2FS_FREE_SEGS += 1920;
-            resolve({ errno: 0, stdout: [
-              "============================================",
-              "  RAM & Storage Optimizer v2.2.0 (@huyzxr)",
-              `  Profile: ${demoState.CFG_PROFILE} · CPU=${demoState.CFG_CPU_OPT} GPU=${demoState.CFG_GPU_OPT} NET=${demoState.CFG_NET_OPT}`,
-              "============================================",
-              "[1/4] Synced RAM, MGLRU, UFS/F2FS, schedstats=0, TCP fq_codel.",
-              `[2/4] RAM avail: ${Math.round(demoState.MEM_AVAIL_KB/1024)} MB (+595 MB) · ZRAM saved 72 MB`,
-              "[3/4] Safely freed ~340 MB cache & 14 crash logs.",
-              `[4/4] FSTRIM & F2FS GC done · Dirty segs: ${demoState.F2FS_DIRTY_SEGS} (-1920).`
-            ].join("\n"), stderr: "" });
-          } else if (sub === "get_log") {
-            resolve({ errno: 0, stdout: demoLogs.join("\n"), stderr: "" });
-          } else if (sub === "clear_log") {
-            demoLogs.length = 0;
-            resolve({ errno: 0, stdout: "OK=" + dl("Đã xóa nhật ký.", "Log cleared.", "日志已清空。", "Журнал очищен."), stderr: "" });
-          } else {
-            resolve({ errno: 0, stdout: "OK=Done", stderr: "" });
+          const d = L();
+          if (cmd === "status") return resolve({ errno: 0, stdout: simStatusKV(), stderr: "" });
+          if (cmd === "get_log") return resolve({ errno: 0, stdout: SIM.logs.join("\n"), stderr: "" });
+          if (cmd === "clear_log") { SIM.logs = []; return resolve({ errno: 0, stdout: "OK=Cleared", stderr: "" }); }
+          if (cmd === "apply") {
+            SIM.profile = parts[1] || "balanced";
+            SIM.lastApply = simNow();
+            simLog(`Applied profile=${SIM.profile}`);
+            return resolve({ errno: 0, stdout: `OK=${d.profPrefix}: ${d.profNames[SIM.profile] || SIM.profile} ✓`, stderr: "" });
           }
+          if (cmd === "set_config") {
+            const k = parts[1], v = parts[2];
+            const map = { MGLRU: "mglru", VMA_RA_OFF: "vmaRa", PHANTOM_FIX: "phantom", IO_SCHED: "sched", CPU_OPT: "cpuOpt", GPU_OPT: "gpuOpt", NET_OPT: "netOpt", ANIM_SCALE: "anim", ZRAM_CUSTOM: "zramCustom", ZRAM_SIZE_GB: "zramSize", ZRAM_ALGO: "zramAlgo" };
+            if (map[k]) SIM[map[k]] = v;
+            SIM.lastApply = simNow();
+            simLog(`Updated ${k}=${v}`);
+            return resolve({ errno: 0, stdout: `OK=${k} = ${v}`, stderr: "" });
+          }
+          if (cmd === "boost_ram") {
+            SIM.memUsed = Math.max(4100000, SIM.memUsed - 940000);
+            SIM.cached = Math.max(2100000, SIM.cached - 1150000);
+            simLog("Boost RAM: +918 MB available, ZRAM recompressed");
+            return resolve({ errno: 0, stdout: "OK=RAM +918 MB · ZRAM recompressed (2.95x → 3.24x)", stderr: "" });
+          }
+          if (cmd === "clean_cache") {
+            SIM.dataUsed = Math.max(120000000, SIM.dataUsed - 486000);
+            simLog("Safe cache & crash logs cleaned: +474 MB");
+            return resolve({ errno: 0, stdout: "OK=Cleaned app cache & tombstones/ANR (+474 MB)", stderr: "" });
+          }
+          if (cmd === "trim_f2fs") {
+            SIM.dirtySegs = Math.max(18000, SIM.dirtySegs - 6200);
+            SIM.freeSegs += 420;
+            simLog("FSTRIM /data & 6s F2FS GC complete");
+            return resolve({ errno: 0, stdout: "OK=FSTRIM /data OK · F2FS Dirty -6,200 segs", stderr: "" });
+          }
+          if (cmd === "art_cleanup") {
+            simLog("pm art cleanup complete");
+            return resolve({ errno: 0, stdout: "OK=pm art cleanup · 14 orphaned ODEX files removed", stderr: "" });
+          }
+          if (cmd === "quick_all") {
+            SIM.memUsed = Math.max(4100000, SIM.memUsed - 880000);
+            SIM.dataUsed = Math.max(120000000, SIM.dataUsed - 420000);
+            SIM.dirtySegs = Math.max(18000, SIM.dirtySegs - 4800);
+            SIM.lastApply = simNow();
+            simLog("Quick All-in-One optimize completed");
+            return resolve({ errno: 0, stdout: "✓ Kernel profile synced\n✓ RAM freed +860 MB & ZRAM recompressed\n✓ Safe cache & logs trimmed +410 MB\n✓ FSTRIM /data & 6s F2FS GC complete", stderr: "" });
+          }
+          if (cmd === "apply_zram") {
+            simLog(`ZRAM applied: ${SIM.zramSize} GB (${SIM.zramAlgo})`);
+            return resolve({ errno: 0, stdout: `OK=ZRAM ${SIM.zramSize} GB (${SIM.zramAlgo}) ✓`, stderr: "" });
+          }
+          if (cmd === "art_compile_start") {
+            SIM.artMode = parts[1] || "speed-profile";
+            SIM.artState = "running";
+            SIM.artCur = 1;
+            SIM.artTotal = 36;
+            if (SIM.artTimer) clearInterval(SIM.artTimer);
+            SIM.artTimer = setInterval(() => {
+              if (SIM.artState !== "running") return;
+              SIM.artCur += 3;
+              if (SIM.artCur >= SIM.artTotal) {
+                SIM.artCur = SIM.artTotal;
+                SIM.artState = "done";
+                clearInterval(SIM.artTimer);
+                SIM.artTimer = null;
+                simLog(`ART compile (${SIM.artMode}) done: ${SIM.artTotal}/${SIM.artTotal}`);
+              }
+            }, 650);
+            simLog(`Started ART compile (${SIM.artMode})`);
+            return resolve({ errno: 0, stdout: `OK=${d.artRunning} (${SIM.artMode})…`, stderr: "" });
+          }
+          if (cmd === "art_compile_stop") {
+            if (SIM.artTimer) { clearInterval(SIM.artTimer); SIM.artTimer = null; }
+            SIM.artState = "stopped";
+            simLog("ART compile stopped by user");
+            return resolve({ errno: 0, stdout: `OK=${d.artStopped}`, stderr: "" });
+          }
+          resolve({ errno: 0, stdout: "OK=Done", stderr: "" });
         }, delay);
       });
     }
-
-    function runEngine(args) { return execShell(`sh "${ENGINE}" ${args}`); }
 
     function parseKV(text) {
       const map = {};
@@ -1491,6 +2478,10 @@
       const gb = (Number(kb) || 0) / 1048576;
       return gb >= 10 ? gb.toFixed(1) + " GB" : gb.toFixed(2) + " GB";
     }
+    function fmtGBCompact(kb) {
+      const gb = (Number(kb) || 0) / 1048576;
+      return gb >= 100 ? Math.round(gb) + "G" : gb.toFixed(1) + "G";
+    }
     function fmtMBOrGBFromKB(kb) {
       const n = Number(kb) || 0;
       return n >= 1048576 ? (n / 1048576).toFixed(2) + " GB" : Math.round(n / 1024) + " MB";
@@ -1500,14 +2491,22 @@
       return n >= 1073741824 ? (n / 1073741824).toFixed(2) + " GB" : Math.round(n / 1048576) + " MB";
     }
 
-    function setBar(elId, pct, defaultClass) {
-      const el = document.getElementById(elId);
+    function setBarAndRing(barId, ringId, pct, defaultClass) {
       const p = Math.max(0, Math.min(100, Math.round(pct)));
-      el.style.width = p + "%";
       let cls = defaultClass || "";
       if (p >= 90) cls = "danger";
       else if (p >= 78) cls = "warn";
-      el.className = "bar-fill" + (cls ? " " + cls : "");
+
+      const bar = document.getElementById(barId);
+      if (bar) {
+        bar.style.width = p + "%";
+        bar.className = "bar-fill" + (cls ? " " + cls : "");
+      }
+      const ring = document.getElementById(ringId);
+      if (ring) {
+        ring.style.strokeDashoffset = (RING_C * (1 - p / 100)).toFixed(2);
+        ring.setAttribute("class", "ring-fill" + (cls ? " " + cls : ""));
+      }
     }
 
     function updateArtUI(m) {
@@ -1551,7 +2550,6 @@
       lastIsDemo = isDemo;
       const d = L();
 
-      // Auto-sync system/saved language once on initial load if user hasn't picked explicitly
       if (!userPickedLang && !isDemo) {
         const cfgL = m.CFG_LANG_UI;
         const sysL = m.SYS_LANG;
@@ -1593,7 +2591,7 @@
       const smoothOn = prof !== "stock" && (m.CFG_CPU_OPT === "1" || m.CFG_GPU_OPT === "1");
       const smoothPill = document.getElementById("smoothPill");
       smoothPill.textContent = smoothOn ? `WALT/GPU: ${d.optWord}` : `WALT/GPU: ${d.stockWord}`;
-      smoothPill.className = "pill " + (smoothOn ? "purple" : "ok");
+      smoothPill.className = "pill " + (smoothOn ? "purple" : "accent");
 
       document.getElementById("lastApplyText").textContent = m.LAST_APPLY_TIME
         ? `${d.updatedAt}: ${m.LAST_APPLY_TIME.slice(11, 16)}` : "";
@@ -1602,11 +2600,13 @@
       const memTot = Number(m.MEM_TOTAL_KB) || 1;
       const memUsed = Number(m.MEM_USED_KB) || 0;
       const memAvail = Number(m.MEM_AVAIL_KB) || 0;
-      const ramPct = (memUsed * 100) / memTot;
+      const ramPct = Math.round((memUsed * 100) / memTot);
       document.getElementById("ramUsedText").textContent = fmtGBFromKB(memUsed);
       document.getElementById("ramTotalText").textContent = fmtGBFromKB(memTot);
-      document.getElementById("ramPctText").textContent = Math.round(ramPct) + "%";
-      setBar("ramBar", ramPct, "");
+      document.getElementById("ramPctText").textContent = ramPct + "%";
+      document.getElementById("ramRingPct").textContent = ramPct + "%";
+      document.getElementById("ramRingSub").textContent = `${fmtGBCompact(memUsed)} / ${fmtGBCompact(memTot)}`;
+      setBarAndRing("ramBar", "ramRing", ramPct, "");
       document.getElementById("ramAvailText").textContent = fmtMBOrGBFromKB(memAvail);
       document.getElementById("ramCacheText").textContent = fmtMBOrGBFromKB(m.MEM_CACHED_KB);
       const slabTot = (Number(m.MEM_SLAB_RECLAIM_KB) || 0) + (Number(m.MEM_SLAB_UNRECLAIM_KB) || 0);
@@ -1619,11 +2619,13 @@
       // ZRAM
       const swTot = Number(m.SWAP_TOTAL_KB) || 0;
       const swUsed = Number(m.SWAP_USED_KB) || 0;
-      const swPct = swTot > 0 ? (swUsed * 100) / swTot : 0;
+      const swPct = swTot > 0 ? Math.round((swUsed * 100) / swTot) : 0;
       document.getElementById("zramUsedText").textContent = fmtGBFromKB(swUsed);
       document.getElementById("zramTotalText").textContent = swTot > 0 ? fmtGBFromKB(swTot) : d.offWord;
-      document.getElementById("zramPctText").textContent = Math.round(swPct) + "%";
-      setBar("zramBar", swPct, "purple");
+      document.getElementById("zramPctText").textContent = swPct + "%";
+      document.getElementById("zramRingPct").textContent = swPct + "%";
+      document.getElementById("zramRingSub").textContent = swTot > 0 ? `${fmtGBCompact(swUsed)} / ${fmtGBCompact(swTot)}` : d.offWord;
+      setBarAndRing("zramBar", "zramRing", swPct, "purple");
       document.getElementById("zramAlgoText").textContent = m.ZRAM_ALGO || "--";
       const origB = Number(m.ZRAM_ORIG_BYTES) || 0;
       const compB = Number(m.ZRAM_COMPR_BYTES) || 0;
@@ -1639,7 +2641,9 @@
       document.getElementById("dataUsedText").textContent = fmtGBFromKB(dUsed);
       document.getElementById("dataTotalText").textContent = fmtGBFromKB(dTot);
       document.getElementById("dataPctText").textContent = dPct + "%";
-      setBar("dataBar", dPct, "ok");
+      document.getElementById("dataRingPct").textContent = dPct + "%";
+      document.getElementById("dataRingSub").textContent = `${fmtGBCompact(dUsed)} / ${fmtGBCompact(dTot)}`;
+      setBarAndRing("dataBar", "dataRing", dPct, "ok");
       document.getElementById("dataAvailText").textContent = fmtGBFromKB(dAvail);
       document.getElementById("f2fsDirtyText").textContent = m.F2FS_DIRTY_SEGS
         ? Number(m.F2FS_DIRTY_SEGS).toLocaleString(d.localeFmt) : "--";
@@ -1695,7 +2699,7 @@
       document.getElementById("netSlowText").textContent = m.NET_SLOW_START === "0" ? d.slowOff : d.slowOn;
       document.getElementById("netQdiscText").textContent = m.NET_QDISC || "--";
 
-      // Active states (v2.2.0: CPU_OPT & GPU_OPT default OFF, ANIM default stock)
+      // Active states
       document.querySelectorAll(".prof-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.profile === prof));
       document.getElementById("swCpuOpt").checked = m.CFG_CPU_OPT === "1";
       document.getElementById("swGpuOpt").checked = m.CFG_GPU_OPT === "1";
@@ -1809,11 +2813,17 @@
       btn.addEventListener("click", () => setLanguage(btn.dataset.lang, true));
     });
 
-    // Listen to parent GitHub Pages language sync
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      const order = ["auto", "light", "dark"];
+      const next = order[(order.indexOf(curTheme) + 1) % order.length];
+      applyTheme(next, true);
+    });
+
+    // Sync Language & Theme from parent GitHub Pages landing site
     window.addEventListener("message", ev => {
-      if (ev.data && ev.data.type === "setLang" && I18N[ev.data.lang]) {
-        setLanguage(ev.data.lang, false);
-      }
+      if (!ev.data) return;
+      if (ev.data.type === "setLang" && I18N[ev.data.lang]) setLanguage(ev.data.lang, false);
+      if (ev.data.type === "setTheme" && THEME_ICONS[ev.data.theme]) applyTheme(ev.data.theme, false);
     });
 
     // Profiles
@@ -1928,12 +2938,16 @@
     document.getElementById("btnApplyZram").addEventListener("click", () => runTool("apply_zram", "busyZram"));
 
     document.getElementById("btnRefresh").addEventListener("click", async () => {
+      const ico = document.getElementById("refreshIco");
+      ico.classList.add("spin");
       await refreshStatus(false);
+      setTimeout(() => ico.classList.remove("spin"), 500);
       showToast(L().refreshed);
     });
     document.getElementById("btnAutoRefresh").addEventListener("click", () => {
       autoRefresh = !autoRefresh;
-      document.getElementById("btnAutoRefresh").textContent = autoRefresh ? L().autoOn : L().autoOff;
+      document.getElementById("autoRefreshLabel").textContent = autoRefresh ? L().autoOn : L().autoOff;
+      document.getElementById("btnAutoRefresh").classList.toggle("off", !autoRefresh);
       setupTimer();
     });
     document.getElementById("logDetails").addEventListener("toggle", e => { if (e.target.open) loadLog(); });
@@ -1950,6 +2964,7 @@
       }
     }
 
+    applyTheme(curTheme, false);
     applyI18n();
     refreshStatus(false);
     setupTimer();

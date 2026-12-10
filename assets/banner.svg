@@ -1,101 +1,130 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="RAM and Storage Optimizer Banner">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#070b14"/>
-      <stop offset="50%" stop-color="#0f172a"/>
-      <stop offset="100%" stop-color="#0a1224"/>
+      <stop offset="0%" stop-color="#070a14"/>
+      <stop offset="50%" stop-color="#0b1022"/>
+      <stop offset="100%" stop-color="#080c18"/>
     </linearGradient>
-    <radialGradient id="glow1" cx="82%" cy="32%" r="42%">
-      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.34"/>
-      <stop offset="60%" stop-color="#7c3aed" stop-opacity="0.12"/>
-      <stop offset="100%" stop-color="#070b14" stop-opacity="0"/>
+    <radialGradient id="glowBlue" cx="18%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#0a84ff" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#0a84ff" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="glow2" cx="18%" cy="85%" r="38%">
-      <stop offset="0%" stop-color="#10b981" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#070b14" stop-opacity="0"/>
+    <radialGradient id="glowPurple" cx="82%" cy="24%" r="46%">
+      <stop offset="0%" stop-color="#bf5af2" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#bf5af2" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#60a5fa"/>
-      <stop offset="55%" stop-color="#a78bfa"/>
-      <stop offset="100%" stop-color="#34d399"/>
+    <radialGradient id="glowGreen" cx="62%" cy="92%" r="45%">
+      <stop offset="0%" stop-color="#30d158" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#30d158" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="appIcon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0a84ff"/>
+      <stop offset="55%" stop-color="#5e5ce6"/>
+      <stop offset="100%" stop-color="#bf5af2"/>
     </linearGradient>
-    <linearGradient id="chipGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#1e293b"/>
-      <stop offset="100%" stop-color="#0f172a"/>
+    <linearGradient id="titleGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="65%" stop-color="#e5f0ff"/>
+      <stop offset="100%" stop-color="#c4b5fd"/>
     </linearGradient>
-    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#334155" stroke-width="0.6" stroke-opacity="0.22"/>
-    </pattern>
+    <linearGradient id="glassCard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.05"/>
+    </linearGradient>
+    <linearGradient id="glassStroke" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.08"/>
+    </linearGradient>
   </defs>
 
-  <rect width="1200" height="360" rx="24" fill="url(#bg)"/>
-  <rect width="1200" height="360" rx="24" fill="url(#grid)"/>
-  <rect width="1200" height="360" rx="24" fill="url(#glow1)"/>
-  <rect width="1200" height="360" rx="24" fill="url(#glow2)"/>
-  <rect x="1.5" y="1.5" width="1197" height="357" rx="22.5" fill="none" stroke="#334155" stroke-opacity="0.6" stroke-width="1.5"/>
+  <!-- Canvas -->
+  <rect width="1200" height="360" rx="28" fill="url(#bg)"/>
+  <rect width="1200" height="360" rx="28" fill="url(#glowBlue)"/>
+  <rect width="1200" height="360" rx="28" fill="url(#glowPurple)"/>
+  <rect width="1200" height="360" rx="28" fill="url(#glowGreen)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="358.5" rx="27.25" fill="none" stroke="url(#glassStroke)" stroke-width="1.5"/>
 
-  <!-- Top left badge -->
-  <rect x="64" y="48" width="296" height="32" rx="16" fill="#1e293b" stroke="#3b82f6" stroke-opacity="0.45"/>
-  <circle cx="84" cy="64" r="5" fill="#34d399"/>
-  <text x="98" y="69" fill="#cbd5e1" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="13" font-weight="600">MAGISK · KERNELSU · APATCH MODULE</text>
+  <!-- Left Content -->
+  <g transform="translate(64, 58)">
+    <!-- iOS Squircle App Icon -->
+    <rect x="0" y="0" width="60" height="60" rx="16" fill="url(#appIcon)"/>
+    <rect x="0.5" y="0.5" width="59" height="59" rx="15.5" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1"/>
+    <g transform="translate(15, 15)" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="4" width="22" height="22" rx="4"/>
+      <rect x="10" y="10" width="10" height="10" rx="2"/>
+      <path d="M11 0v4M19 0v4M11 26v4M19 26v4M26 11h4M26 19h4M0 11h4M0 19h4"/>
+    </g>
 
-  <!-- Main Title -->
-  <text x="64" y="142" fill="#f8fafc" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="52" font-weight="800" letter-spacing="-1">RAM &amp; Storage</text>
-  <text x="64" y="198" fill="url(#accentGrad)" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="52" font-weight="800" letter-spacing="-1">Optimizer</text>
+    <!-- Frosted Eyebrow Pill -->
+    <rect x="76" y="13" width="356" height="34" rx="17" fill="url(#glassCard)" stroke="url(#glassStroke)" stroke-width="1"/>
+    <circle cx="96" cy="30" r="4.5" fill="#30d158"/>
+    <text x="110" y="34.5" fill="#e5eefc" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif" font-size="13.5" font-weight="600">v2.3.0 · iOS 18/26 Liquid Glass · Kernel 6.1+</text>
 
-  <!-- Subtitle -->
-  <text x="64" y="240" fill="#94a3b8" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="18" font-weight="500">MGLRU · ZRAM · UFS 4.0 · F2FS · CPU WALT · Adreno · ART · TCP</text>
+    <!-- Main Title -->
+    <text x="0" y="122" fill="url(#titleGrad)" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="48" font-weight="800" letter-spacing="-1.2">RAM &amp; Storage Optimizer</text>
+    <text x="0" y="160" fill="#a8b4c8" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif" font-size="18" font-weight="500">MGLRU · Safe ZRAM · UFS 4.0 · F2FS GC/TRIM · TCP fq_codel · Thermal-Aware Gaming</text>
 
-  <!-- Feature Pills -->
-  <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="13" font-weight="600">
-    <rect x="64" y="268" width="142" height="32" rx="10" fill="#172554" stroke="#3b82f6" stroke-opacity="0.45"/>
-    <text x="80" y="289" fill="#93c5fd">OriginOS 5 &amp; 6</text>
+    <!-- Feature Glass Pills -->
+    <g transform="translate(0, 192)" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif" font-size="13" font-weight="600">
+      <rect x="0" y="0" width="152" height="34" rx="17" fill="#0a84ff" fill-opacity="0.22" stroke="#0a84ff" stroke-opacity="0.5"/>
+      <text x="76" y="21.5" text-anchor="middle" fill="#64b5ff">Auto Light / Dark</text>
 
-    <rect x="218" y="268" width="128" height="32" rx="10" fill="#1e1b4b" stroke="#8b5cf6" stroke-opacity="0.45"/>
-    <text x="234" y="289" fill="#c4b5fd">4 Chế độ Live</text>
+      <rect x="164" y="0" width="142" height="34" rx="17" fill="#30d158" fill-opacity="0.20" stroke="#30d158" stroke-opacity="0.45"/>
+      <text x="235" y="21.5" text-anchor="middle" fill="#6ee794">Zero Daemon</text>
 
-    <rect x="358" y="268" width="132" height="32" rx="10" fill="#064e3b" stroke="#10b981" stroke-opacity="0.45"/>
-    <text x="374" y="289" fill="#6ee7b7">Zero Daemon</text>
+      <rect x="318" y="0" width="160" height="34" rx="17" fill="#bf5af2" fill-opacity="0.22" stroke="#bf5af2" stroke-opacity="0.45"/>
+      <text x="398" y="21.5" text-anchor="middle" fill="#deb0ff">VI · EN · 中文 · RU</text>
 
-    <rect x="502" y="268" width="128" height="32" rx="10" fill="#1e293b" stroke="#475569"/>
-    <text x="519" y="289" fill="#e2e8f0">by @huyzxr</text>
+      <rect x="490" y="0" width="128" height="34" rx="17" fill="#ffffff" fill-opacity="0.10" stroke="#ffffff" stroke-opacity="0.24"/>
+      <text x="554" y="21.5" text-anchor="middle" fill="#f1f5f9">by @huyzxr</text>
+    </g>
   </g>
 
-  <!-- Right-side stylized Telemetry Card Illustration -->
-  <g transform="translate(760, 48)">
-    <rect width="380" height="264" rx="20" fill="url(#chipGrad)" stroke="#334155" stroke-width="1.5"/>
-    <circle cx="24" cy="22" r="5" fill="#ef4444" fill-opacity="0.85"/>
-    <circle cx="42" cy="22" r="5" fill="#f59e0b" fill-opacity="0.85"/>
-    <circle cx="60" cy="22" r="5" fill="#22c55e" fill-opacity="0.85"/>
-    <text x="255" y="26" fill="#64748b" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600">v2.2.0 · GKI 6.1</text>
-    <line x1="0" y1="42" x2="380" y2="42" stroke="#1e293b" stroke-width="1.2"/>
+  <!-- Right Side: Liquid Glass iOS Widget Preview -->
+  <g transform="translate(788, 42)">
+    <rect x="0" y="0" width="352" height="276" rx="30" fill="url(#glassCard)" stroke="url(#glassStroke)" stroke-width="1.2"/>
+    <!-- Dynamic Island / Header Pill -->
+    <rect x="122" y="14" width="108" height="16" rx="8" fill="#000000" fill-opacity="0.55" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="24" y="56" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="18" font-weight="700">Live Telemetry</text>
+    <rect x="244" y="39" width="84" height="24" rx="12" fill="#30d158" fill-opacity="0.22"/>
+    <text x="286" y="55" text-anchor="middle" fill="#4ade80" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="700">Balanced</text>
 
-    <!-- RAM bar -->
-    <text x="22" y="72" fill="#e2e8f0" font-family="-apple-system,Segoe UI,sans-serif" font-size="13" font-weight="700">RAM Vật lý · MGLRU 0x0007</text>
-    <text x="306" y="72" fill="#60a5fa" font-family="ui-monospace,monospace" font-size="12" font-weight="700">12 GB</text>
-    <rect x="22" y="82" width="336" height="10" rx="5" fill="#0f172a"/>
-    <rect x="22" y="82" width="175" height="10" rx="5" fill="#3b82f6"/>
+    <!-- 3 iOS Telemetry Rings -->
+    <g transform="translate(24, 78)">
+      <!-- RAM Ring -->
+      <rect x="0" y="0" width="94" height="114" rx="20" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.16"/>
+      <circle cx="47" cy="46" r="26" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="6"/>
+      <circle cx="47" cy="46" r="26" fill="none" stroke="#0a84ff" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.3" stroke-dashoffset="83" transform="rotate(-90 47 46)"/>
+      <text x="47" y="51" text-anchor="middle" fill="#ffffff" font-family="-apple-system, sans-serif" font-size="14" font-weight="700">49%</text>
+      <text x="47" y="90" text-anchor="middle" fill="#e5e7eb" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="600">RAM</text>
+      <text x="47" y="104" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10">5.6 / 12G</text>
 
-    <!-- ZRAM bar -->
-    <text x="22" y="122" fill="#e2e8f0" font-family="-apple-system,Segoe UI,sans-serif" font-size="13" font-weight="700">ZRAM · lz4 + lz4m Recomp</text>
-    <text x="308" y="122" fill="#a78bfa" font-family="ui-monospace,monospace" font-size="12" font-weight="700">2.94x</text>
-    <rect x="22" y="132" width="336" height="10" rx="5" fill="#0f172a"/>
-    <rect x="22" y="132" width="110" height="10" rx="5" fill="#8b5cf6"/>
+      <!-- ZRAM Ring -->
+      <rect x="105" y="0" width="94" height="114" rx="20" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.16"/>
+      <circle cx="152" cy="46" r="26" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="6"/>
+      <circle cx="152" cy="46" r="26" fill="none" stroke="#bf5af2" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.3" stroke-dashoffset="128" transform="rotate(-90 152 46)"/>
+      <text x="152" y="51" text-anchor="middle" fill="#ffffff" font-family="-apple-system, sans-serif" font-size="14" font-weight="700">21%</text>
+      <text x="152" y="90" text-anchor="middle" fill="#e5e7eb" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="600">ZRAM</text>
+      <text x="152" y="104" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10">2.95x lz4</text>
 
-    <!-- F2FS / UFS bar -->
-    <text x="22" y="172" fill="#e2e8f0" font-family="-apple-system,Segoe UI,sans-serif" font-size="13" font-weight="700">UFS 4.0 · F2FS + WriteBooster</text>
-    <text x="300" y="172" fill="#34d399" font-family="ui-monospace,monospace" font-size="12" font-weight="700">256 KB</text>
-    <rect x="22" y="182" width="336" height="10" rx="5" fill="#0f172a"/>
-    <rect x="22" y="182" width="210" height="10" rx="5" fill="#10b981"/>
+      <!-- Storage Ring -->
+      <rect x="210" y="0" width="94" height="114" rx="20" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.16"/>
+      <circle cx="257" cy="46" r="26" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="6"/>
+      <circle cx="257" cy="46" r="26" fill="none" stroke="#30d158" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.3" stroke-dashoffset="64" transform="rotate(-90 257 46)"/>
+      <text x="257" y="51" text-anchor="middle" fill="#ffffff" font-family="-apple-system, sans-serif" font-size="14" font-weight="700">61%</text>
+      <text x="257" y="90" text-anchor="middle" fill="#e5e7eb" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="600">F2FS</text>
+      <text x="257" y="104" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10">UFS 4.0</text>
+    </g>
 
-    <!-- Mini chips -->
-    <rect x="22" y="212" width="104" height="32" rx="9" fill="#0f172a" stroke="#2563eb" stroke-opacity="0.5"/>
-    <text x="38" y="232" fill="#93c5fd" font-family="-apple-system,Segoe UI,sans-serif" font-size="12" font-weight="700">⚖️ Cân bằng</text>
-
-    <rect x="138" y="212" width="104" height="32" rx="9" fill="#0f172a" stroke="#334155"/>
-    <text x="154" y="232" fill="#cbd5e1" font-family="-apple-system,Segoe UI,sans-serif" font-size="12" font-weight="600">🧩 Đa nhiệm</text>
-
-    <rect x="254" y="212" width="104" height="32" rx="9" fill="#0f172a" stroke="#334155"/>
-    <text x="272" y="232" fill="#cbd5e1" font-family="-apple-system,Segoe UI,sans-serif" font-size="12" font-weight="600">🎮 Gaming</text>
+    <!-- Bottom iOS Switch Row Preview -->
+    <g transform="translate(24, 208)">
+      <rect x="0" y="0" width="304" height="48" rx="16" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.14"/>
+      <rect x="12" y="10" width="28" height="28" rx="8" fill="#0a84ff"/>
+      <text x="52" y="23" fill="#ffffff" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="650">MGLRU + TCP fq_codel</text>
+      <text x="52" y="38" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="10.5">Cool · GPU 1100 MHz · 36.2°C</text>
+      <!-- Authentic Green iOS Toggle -->
+      <rect x="246" y="11" width="46" height="26" rx="13" fill="#30d158"/>
+      <circle cx="279" cy="24" r="10.5" fill="#ffffff"/>
+    </g>
   </g>
 </svg>
