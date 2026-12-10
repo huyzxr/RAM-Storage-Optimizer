@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>RAM &amp; Storage Optimizer v2.1.1 · @huyzxr</title>
+  <title>RAM &amp; Storage Optimizer v2.2.0 · @huyzxr</title>
   <style>
     :root {
       --bg: #f3f5fa;
@@ -412,7 +412,7 @@
     <div class="card header">
       <div class="head-top">
         <div>
-          <h1 class="title">RAM &amp; Storage Optimizer <span class="ver-tag">v2.1.1</span></h1>
+          <h1 class="title">RAM &amp; Storage Optimizer <span class="ver-tag">v2.2.0</span></h1>
           <p id="deviceSub" class="sub">… · @huyzxr</p>
         </div>
         <div class="lang-bar" role="group" aria-label="Language">
@@ -484,6 +484,21 @@
           <span class="chip">UFS Sched: <strong id="ufsSchedText">--</strong></span>
           <span class="chip">Read-Ahead: <strong id="ufsRaText">--</strong></span>
           <span id="wbChip" class="chip" style="display:none;">WriteBooster: <strong id="ufsWbText">--</strong></span>
+        </div>
+      </div>
+
+      <!-- THERMAL & THROTTLING MONITOR (NEW v2.2.0) -->
+      <div class="meter-block">
+        <div class="meter-head">
+          <span class="meter-label" data-i18n="thermTitle">Nhiệt độ &amp; Trạng thái xung nhịp</span>
+          <span id="thermPill" class="pill ok">--</span>
+        </div>
+        <div class="chips">
+          <span class="chip"><span data-i18n="batTemp">Pin</span>: <strong id="batTempText">--</strong></span>
+          <span class="chip">CPU: <strong id="cpuTempText">--</strong></span>
+          <span id="shellChip" class="chip" style="display:none;"><span data-i18n="shellTemp">Vỏ</span>: <strong id="shellTempText">--</strong></span>
+          <span class="chip">GPU Max: <strong id="gpuMaxText">--</strong></span>
+          <span class="chip">CPU X4 Max: <strong id="cpuP7MaxText">--</strong></span>
         </div>
       </div>
 
@@ -561,22 +576,22 @@
 
       <div class="setting-row">
         <div class="setting-info">
-          <span class="setting-name" data-i18n="swCpuTitle">CPU WALT Touch Boost &amp; uclamp</span>
-          <span class="setting-hint" data-i18n-html="swCpuHint">Giữ xung mượt giữa khung hình 120Hz (<code>down_rate_limit</code>), boost cụm nhân lớn A720 khi chạm, tắt <code>sched_schedstats</code> &amp; ưu tiên <code>top-app</code>.</span>
+          <span class="setting-name" data-i18n="swCpuTitle">CPU WALT Touch Boost &amp; uclamp (Tùy chọn)</span>
+          <span class="setting-hint" data-i18n-html="swCpuHint">Tắt mặc định để giữ máy mát &amp; ổn định FPS dài hạn. Bật nếu muốn chạm vuốt 120Hz nhạy hơn (<code>down_rate_limit</code>, boost A720).</span>
         </div>
         <label class="switch">
-          <input id="swCpuOpt" type="checkbox" checked />
+          <input id="swCpuOpt" type="checkbox" />
           <span class="slider"></span>
         </label>
       </div>
 
       <div class="setting-row">
         <div class="setting-info">
-          <span class="setting-name" data-i18n="swGpuTitle">Tối ưu GPU Adreno (KGSL)</span>
-          <span class="setting-hint" data-i18n-html="swGpuHint">Nâng <code>idle_timer</code> tránh GPU ngủ sớm giữa nhịp cuộn 120Hz; đồng bộ bus RAM (<code>bus_split=0</code>) khi Gaming.</span>
+          <span class="setting-name" data-i18n="swGpuTitle">Tối ưu GPU Adreno KGSL (Tùy chọn)</span>
+          <span class="setting-hint" data-i18n-html="swGpuHint">Tắt mặc định để tôn trọng kiểm soát nhiệt GPU gốc. Bật sẽ nâng <code>idle_timer</code> (giữ <code>bus_split=1</code> tránh nóng DDR).</span>
         </div>
         <label class="switch">
-          <input id="swGpuOpt" type="checkbox" checked />
+          <input id="swGpuOpt" type="checkbox" />
           <span class="slider"></span>
         </label>
       </div>
@@ -797,16 +812,21 @@
         zramRam: "RAM chiếm",
         storageTitle: "Bộ nhớ lưu trữ (/data · F2FS)",
         free: "Còn trống",
+        thermTitle: "Nhiệt độ & Trạng thái xung nhịp",
+        batTemp: "Pin", shellTemp: "Vỏ",
+        thermCool: "Mát · Toàn hiệu năng",
+        thermWarm: "Hơi ấm · Giảm xung nhẹ",
+        thermHot: "Đang bóp xung do nóng!",
         smoothLive: "Độ mượt hệ thống (CPU · GPU · Mạng · UI)",
         animLbl: "Hoạt ảnh",
         profileCardTitle: "Chế độ tối ưu toàn diện",
         recommended: "Khuyên dùng",
         pBalanced: "⚖️ Cân bằng",
-        pBalancedDesc: "MGLRU + WALT Touch Boost 15ms + GPU 120ms + UFS 256KB + giảm trễ TCP. Mượt & mát máy.",
+        pBalancedDesc: "MGLRU + VMA RA + UFS 256KB + schedstats=0 + TCP fq_codel. Chỉ bật tính năng thuần lợi ích, mát máy & mượt.",
         pMultitask: "🧩 Đa nhiệm tối đa",
-        pMultitaskDesc: "Giữ tối đa app nền (64 cached), swappiness 130, WALT mượt khi chuyển qua lại nhiều app.",
-        pGaming: "🎮 Gaming & Phản hồi",
-        pGamingDesc: "Ưu tiên RAM vật lý (swappiness 40), Touch Boost 3 cụm CPU, GPU 200ms + bus đồng bộ, UFS none.",
+        pMultitaskDesc: "Giữ tối đa app nền (64 cached), swappiness 130, vfs_cache 65, read_ahead 128KB hạn chế load lại app.",
+        pGaming: "🎮 Gaming Ổn định FPS",
+        pGamingDesc: "Ưu tiên RAM vật lý (swappiness 40), đệm ~110MB, UFS none & TCP ping thấp. Giữ máy mát tránh bóp GPU xuống 255 MHz.",
         pStock: "↩️ Mặc định gốc",
         pStockDesc: "Khôi phục toàn bộ RAM, UFS, F2FS, CPU WALT, GPU, TCP và hoạt ảnh về nguyên bản máy.",
         cleanCardTitle: "Dọn dẹp & tối ưu 1 chạm (An toàn 100%)",
@@ -821,11 +841,11 @@
         btnArtCleanSub: "pm art cleanup · Gỡ tệp biên dịch mồ côi",
         safeNote: "An toàn tuyệt đối: Không bao giờ xóa ảnh, video, tài liệu, tin nhắn, đăng nhập, <code>code_cache</code> hay <code>Android/obb</code>.",
         smoothCardTitle: "🚀 Tăng độ mượt hệ thống (CPU · GPU · ART · Mạng)",
-        swCpuTitle: "CPU WALT Touch Boost & uclamp",
-        swCpuHint: "Giữ xung mượt giữa khung hình 120Hz (<code>down_rate_limit</code>), boost cụm nhân lớn A720 khi chạm, tắt <code>sched_schedstats</code> &amp; ưu tiên <code>top-app</code>.",
-        swGpuTitle: "Tối ưu GPU Adreno (KGSL)",
-        swGpuHint: "Nâng <code>idle_timer</code> tránh GPU ngủ sớm giữa nhịp cuộn 120Hz; đồng bộ bus RAM (<code>bus_split=0</code>) khi Gaming.",
-        swNetTitle: "Giảm độ trễ mạng TCP",
+        swCpuTitle: "CPU WALT Touch Boost & uclamp (Tùy chọn)",
+        swCpuHint: "Tắt mặc định để giữ máy mát &amp; ổn định FPS dài hạn. Bật nếu muốn chạm vuốt 120Hz nhạy hơn (<code>down_rate_limit</code>, boost A720).",
+        swGpuTitle: "Tối ưu GPU Adreno KGSL (Tùy chọn)",
+        swGpuHint: "Tắt mặc định để tôn trọng kiểm soát nhiệt GPU gốc. Bật sẽ nâng <code>idle_timer</code> (giữ <code>bus_split=1</code> tránh nóng DDR).",
+        swNetTitle: "Giảm độ trễ mạng TCP (Khuyên bật)",
         swNetHint: "Tắt <code>tcp_slow_start_after_idle</code>, bật Fast Open (3), giảm bufferbloat (<code>notsent_lowat</code> &amp; <code>fq_codel</code>).",
         animCardTitle: "Tốc độ hoạt ảnh giao diện (Animation Scale)",
         animCardHint: "<code>0.85x</code> hoặc <code>0.75x</code> giúp chuyển cảnh nhanh gọn mà vẫn giữ độ uyển chuyển mượt mà.",
@@ -901,16 +921,21 @@
         zramRam: "RAM Used",
         storageTitle: "Storage (/data · F2FS)",
         free: "Free",
+        thermTitle: "Thermal & Clock Throttling",
+        batTemp: "Battery", shellTemp: "Skin",
+        thermCool: "Cool · Full Speed",
+        thermWarm: "Warm · Mild Limit",
+        thermHot: "Thermal Throttling!",
         smoothLive: "System Smoothness (CPU · GPU · Net · UI)",
         animLbl: "Animation",
         profileCardTitle: "Optimization Profiles",
         recommended: "Recommended",
         pBalanced: "⚖️ Balanced",
-        pBalancedDesc: "MGLRU + WALT Touch Boost 15ms + GPU 120ms + UFS 256KB + TCP low-latency. Smooth & cool.",
+        pBalancedDesc: "MGLRU + VMA RA + UFS 256KB + schedstats=0 + TCP fq_codel. Pure zero-tradeoff gains, cool & fluid.",
         pMultitask: "🧩 Multitask Max",
-        pMultitaskDesc: "Keep max background apps (64 cached), swappiness 130, silky WALT app switching.",
-        pGaming: "🎮 Gaming & Fast",
-        pGamingDesc: "Favor physical RAM (swappiness 40), 3-cluster Touch Boost, GPU 200ms + bus sync, UFS none.",
+        pMultitaskDesc: "Keep max background apps (64 cached), swappiness 130, vfs_cache 65, 128KB read-ahead.",
+        pGaming: "🎮 Gaming Steady FPS",
+        pGamingDesc: "Physical RAM priority (swappiness 40), ~110MB headroom, UFS none & low-ping TCP. Stays cooler to avoid GPU thermal caps.",
         pStock: "↩️ Stock Defaults",
         pStockDesc: "Restore all RAM, UFS, F2FS, CPU WALT, GPU, TCP & animation settings to factory snapshot.",
         cleanCardTitle: "1-Tap Maintenance (100% Safe)",
@@ -925,11 +950,11 @@
         btnArtCleanSub: "pm art cleanup · Remove orphaned ODEX files",
         safeNote: "100% Safe: Never touches photos, videos, documents, logins, chats, <code>code_cache</code>, or <code>Android/obb</code>.",
         smoothCardTitle: "🚀 System Smoothness Suite (CPU · GPU · ART · Net)",
-        swCpuTitle: "CPU WALT Touch Boost & uclamp",
-        swCpuHint: "Prevent 120Hz frame drops (<code>down_rate_limit</code>), boost big A720 cluster on touch, disable <code>sched_schedstats</code> &amp; prioritize <code>top-app</code>.",
-        swGpuTitle: "Adreno GPU (KGSL) Tuning",
-        swGpuHint: "Raise <code>idle_timer</code> so GPU stays warm across 120Hz scrolls; sync memory bus (<code>bus_split=0</code>) in Gaming.",
-        swNetTitle: "TCP Low-Latency Network",
+        swCpuTitle: "CPU WALT Touch Boost & uclamp (Optional)",
+        swCpuHint: "OFF by default for cooler sustained FPS. Turn ON for snappier 120Hz touch response (<code>down_rate_limit</code>, A720 boost).",
+        swGpuTitle: "Adreno GPU KGSL Tuning (Optional)",
+        swGpuHint: "OFF by default to respect stock GPU thermals. Turn ON to raise <code>idle_timer</code> (keeps <code>bus_split=1</code> cool).",
+        swNetTitle: "TCP Low-Latency Network (Recommended)",
         swNetHint: "Disable <code>tcp_slow_start_after_idle</code>, enable Fast Open (3), cut bufferbloat (<code>notsent_lowat</code> &amp; <code>fq_codel</code>).",
         animCardTitle: "UI Animation Scale",
         animCardHint: "<code>0.85x</code> or <code>0.75x</code> makes transitions crisp while keeping fluid motion.",
@@ -1005,16 +1030,21 @@
         zramRam: "占用内存",
         storageTitle: "存储空间 (/data · F2FS)",
         free: "剩余",
+        thermTitle: "温度与降频监控",
+        batTemp: "电池", shellTemp: "机身",
+        thermCool: "凉爽 · 满血运行",
+        thermWarm: "微温 · 轻度限频",
+        thermHot: "高温降频中！",
         smoothLive: "系统流畅度 (CPU · GPU · 网络 · 动画)",
         animLbl: "动画速度",
         profileCardTitle: "综合优化模式",
         recommended: "推荐",
         pBalanced: "⚖️ 均衡模式",
-        pBalancedDesc: "MGLRU + WALT 触控加速 15ms + GPU 120ms + UFS 256KB + 低延迟 TCP，流畅且温控佳。",
+        pBalancedDesc: "MGLRU + VMA RA + UFS 256KB + schedstats=0 + TCP fq_codel。仅启用零副作用核心优化，清凉流畅。",
         pMultitask: "🧩 极限多任务",
-        pMultitaskDesc: "保留更多后台应用（64 缓存），swappiness 130，频繁切换应用不杀后台。",
-        pGaming: "🎮 游戏与极速响应",
-        pGamingDesc: "优先物理内存（swappiness 40），三丛集触控加速，GPU 200ms + 总线同步，UFS none。",
+        pMultitaskDesc: "保留最多后台（64 缓存），swappiness 130，vfs_cache 65，128KB 预读，大幅减少杀后台。",
+        pGaming: "🎮 游戏稳帧模式",
+        pGamingDesc: "物理内存优先（swappiness 40），~110MB 突发缓冲，UFS none 与低延迟 TCP，控温避免 GPU 锁频 255 MHz。",
         pStock: "↩️ 恢复系统默认",
         pStockDesc: "依据首次备份还原所有 RAM、UFS、F2FS、CPU WALT、GPU、TCP 与动画设置。",
         cleanCardTitle: "一键安全清理与维护（100% 安全）",
@@ -1029,11 +1059,11 @@
         btnArtCleanSub: "pm art cleanup · 清理孤立编译文件",
         safeNote: "绝对安全：绝不删除照片、视频、文档、聊天记录、登录数据、<code>code_cache</code> 或 <code>Android/obb</code>。",
         smoothCardTitle: "🚀 系统流畅度增强（CPU · GPU · ART · 网络）",
-        swCpuTitle: "CPU WALT 触控加速与 uclamp",
-        swCpuHint: "保持 120Hz 滑动稳频（<code>down_rate_limit</code>），触控拉升大核 A720，关闭 <code>sched_schedstats</code> 并提升 <code>top-app</code> 优先级。",
-        swGpuTitle: "Adreno GPU (KGSL) 调优",
-        swGpuHint: "提高 <code>idle_timer</code> 避免 120Hz 滑动间 GPU 过早休眠；游戏模式同步内存总线（<code>bus_split=0</code>）。",
-        swNetTitle: "TCP 网络低延迟优化",
+        swCpuTitle: "CPU WALT 触控加速与 uclamp（可选）",
+        swCpuHint: "默认关闭以保持低温稳帧；开启后可提升 120Hz 滑动触控跟手度（<code>down_rate_limit</code>、A720 加速）。",
+        swGpuTitle: "Adreno GPU KGSL 调优（可选）",
+        swGpuHint: "默认关闭以遵循原厂 GPU 温控；开启后提高 <code>idle_timer</code>（保持 <code>bus_split=1</code> 控温）。",
+        swNetTitle: "TCP 网络低延迟优化（推荐开启）",
         swNetHint: "关闭 <code>tcp_slow_start_after_idle</code>，开启 Fast Open (3)，降低缓冲膨胀（<code>notsent_lowat</code> 与 <code>fq_codel</code>）。",
         animCardTitle: "界面动画缩放 (Animation Scale)",
         animCardHint: "<code>0.85x</code> 或 <code>0.75x</code> 让切屏更跟手，同时保留细腻过渡动效。",
@@ -1109,16 +1139,21 @@
         zramRam: "Занято ОЗУ",
         storageTitle: "Накопитель (/data · F2FS)",
         free: "Свободно",
+        thermTitle: "Температура и троттлинг частот",
+        batTemp: "Батарея", shellTemp: "Корпус",
+        thermCool: "Холодный · Полная мощь",
+        thermWarm: "Тёплый · Лёгкое сниж.",
+        thermHot: "Троттлинг от нагрева!",
         smoothLive: "Плавность системы (CPU · GPU · Сеть · UI)",
         animLbl: "Анимация",
         profileCardTitle: "Профили оптимизации",
         recommended: "Рекомендуется",
         pBalanced: "⚖️ Баланс",
-        pBalancedDesc: "MGLRU + WALT Touch Boost 15мс + GPU 120мс + UFS 256КБ + низкий пинг TCP. Плавно и без нагрева.",
+        pBalancedDesc: "MGLRU + VMA RA + UFS 256КБ + schedstats=0 + TCP fq_codel. Только чистая польза без нагрева.",
         pMultitask: "🧩 Макс. многозадачность",
-        pMultitaskDesc: "Удержание до 64 фоновых приложений, swappiness 130, плавное переключение WALT.",
-        pGaming: "🎮 Игры и отклик",
-        pGamingDesc: "Приоритет физ. ОЗУ (swappiness 40), Touch Boost 3 кластера, GPU 200мс + шина, UFS none.",
+        pMultitaskDesc: "Удержание до 64 фоновых приложений, swappiness 130, vfs_cache 65, read_ahead 128КБ.",
+        pGaming: "🎮 Игры (Стабильный FPS)",
+        pGamingDesc: "Приоритет физ. ОЗУ (swappiness 40), буфер ~110МБ, UFS none и низкий пинг. Без перегрева и сброса GPU до 255 МГц.",
         pStock: "↩️ Заводские (Сток)",
         pStockDesc: "Восстановление всех параметров RAM, UFS, F2FS, CPU WALT, GPU, TCP и анимаций из снимка.",
         cleanCardTitle: "Очистка и оптимизация в 1 клик (100% безопасно)",
@@ -1133,11 +1168,11 @@
         btnArtCleanSub: "pm art cleanup · Удаление лишних ODEX",
         safeNote: "100% безопасно: фото, видео, документы, чаты, аккаунты, <code>code_cache</code> и <code>Android/obb</code> никогда не удаляются.",
         smoothCardTitle: "🚀 Плавность системы (CPU · GPU · ART · Сеть)",
-        swCpuTitle: "CPU WALT Touch Boost и uclamp",
-        swCpuHint: "Ровные частоты при 120 Гц (<code>down_rate_limit</code>), буст больших ядер A720 при касании, отключение <code>sched_schedstats</code> и приоритет <code>top-app</code>.",
-        swGpuTitle: "Оптимизация GPU Adreno (KGSL)",
-        swGpuHint: "Увеличение <code>idle_timer</code> против раннего сна GPU при прокрутке 120 Гц; синхронизация шины (<code>bus_split=0</code>) в играх.",
-        swNetTitle: "Снижение задержки сети TCP",
+        swCpuTitle: "CPU WALT Touch Boost и uclamp (Опция)",
+        swCpuHint: "ВЫКЛ по умолчанию ради стабильного FPS без перегрева. Включите для более резкого отклика 120 Гц.",
+        swGpuTitle: "Тюнинг GPU Adreno KGSL (Опция)",
+        swGpuHint: "ВЫКЛ по умолчанию для сохранения штатного теплопакета GPU. При включении повышает <code>idle_timer</code>.",
+        swNetTitle: "Снижение задержки сети TCP (Рекомендуется)",
         swNetHint: "Отключение <code>tcp_slow_start_after_idle</code>, Fast Open (3), снижение bufferbloat (<code>notsent_lowat</code> и <code>fq_codel</code>).",
         animCardTitle: "Скорость анимаций интерфейса (Animation Scale)",
         animCardHint: "<code>0.85x</code> или <code>0.75x</code> делают переходы быстрее, сохраняя плавность.",
@@ -1265,9 +1300,9 @@
       if (state && label) showResult("⏳ " + label, "ok");
     }
 
-    // Interactive browser simulator for GitHub Pages live preview (v2.1.1 VI/EN/ZH/RU)
+    // Interactive browser simulator for GitHub Pages live preview (v2.2.0 VI/EN/ZH/RU)
     const demoState = {
-      MOD_VER: "2.1.1", DEVICE_BRAND: "iQOO", DEVICE_MODEL: "PD2352", ANDROID_VER: "16",
+      MOD_VER: "2.2.0", DEVICE_BRAND: "iQOO", DEVICE_MODEL: "PD2352", ANDROID_VER: "16",
       SOC_NAME: "CLIFFS", KERNEL_VER: "6.1.145-android14-11",
       MEM_TOTAL_KB: 11555136, MEM_USED_KB: 5620000, MEM_AVAIL_KB: 5935136,
       MEM_CACHED_KB: 4412000, MEM_SLAB_RECLAIM_KB: 325000, MEM_SLAB_UNRECLAIM_KB: 498000,
@@ -1275,30 +1310,32 @@
       ZRAM_ALGO: "lz4", ZRAM_RECOMP_ALGO: "lz4m", ZRAM_ORIG_BYTES: 2439389184,
       ZRAM_COMPR_BYTES: 827588778, ZRAM_MEM_USED_BYTES: 867446784,
       DATA_TOTAL_KB: 233905740, DATA_USED_KB: 142383140, DATA_AVAIL_KB: 91391528, DATA_USE_PCT: 61,
-      F2FS_DIRTY_SEGS: 44434, F2FS_FREE_SEGS: 14951, UFS_SCHED: "vkyber", UFS_RA_KB: 256,
-      UFS_WB_ON: "1", UFS_WB_AVAIL_HEX: "0x0A", MGLRU_AVAIL: "1", MGLRU_ENABLED: "0x0007",
+      F2FS_DIRTY_SEGS: 43387, F2FS_FREE_SEGS: 14951, UFS_SCHED: "vkyber", UFS_RA_KB: 256,
+      UFS_WB_ON: "1", UFS_WB_AVAIL_HEX: "0x0A", MGLRU_AVAIL: "1", MGLRU_ENABLED: "0x0003",
       MGLRU_MIN_TTL_MS: "1000", VM_SWAPPINESS: "80", VM_VFS_CACHE: "80",
       VM_MIN_FREE_KB: "24576", VM_WATERMARK_SCALE: "64", VM_COMPACT_PROACT: "10",
       SWAP_VMA_RA: "false", DM_DATA_RA_KB: "128", UFS_IOSTATS: "0", F2FS_IOSTAT: "0",
-      VM_PGSCAN_KSWAPD: 37277699, VM_PGSTEAL_KSWAPD: 29822159,
+      VM_PGSCAN_KSWAPD: 92302458, VM_PGSTEAL_KSWAPD: 69411448,
       VM_PGSCAN_DIRECT: 142000, VM_COMPACT_STALL: 12,
-      CPU_GOV: "walt", CPU_P0_DOWN_US: "15000", CPU_P3_DOWN_US: "15000", CPU_P7_DOWN_US: "12000",
-      CPU_UPMIGRATE: "68 90 90", CPU_DOWNMIGRATE: "60 80 80",
-      CPU_INPUT_BOOST: "1228800 0 0 1190400 0 0 0 0", CPU_INPUT_MS: "100",
-      SCHED_STATS: "0", UCLAMP_TOP_MIN: "5", UCLAMP_TOP_LS: "1",
-      GPU_GOV: "msm-adreno-tz", GPU_IDLE_TIMER: "120", GPU_BUS_SPLIT: "1",
+      CPU_GOV: "walt", CPU_P0_DOWN_US: "0", CPU_P3_DOWN_US: "0", CPU_P7_DOWN_US: "0",
+      CPU_UPMIGRATE: "71 95 95", CPU_DOWNMIGRATE: "65 85 85",
+      CPU_INPUT_BOOST: "1113600 0 0 0 0 0 0 0", CPU_INPUT_MS: "120",
+      SCHED_STATS: "0", UCLAMP_TOP_MIN: "0", UCLAMP_TOP_LS: "0",
+      GPU_GOV: "msm-adreno-tz", GPU_IDLE_TIMER: "80", GPU_BUS_SPLIT: "1",
+      GPU_MAX_MHZ: "1100", GPU_HWMAX_MHZ: "1100", THERM_BAT_C10: "365", THERM_CPU_C: "54", THERM_SHELL_C10: "372",
+      CPU_P7_MAX_MHZ: "2918", CPU_P7_HWMAX_MHZ: "3014",
       NET_SLOW_START: "0", NET_TFO: "3", NET_LOW_LAT: "1", NET_NOTSENT: "131072", NET_QDISC: "fq_codel",
-      ANIM_WIN: "0.85", ANIM_TRANS: "0.85", ANIM_DUR: "0.85",
+      ANIM_WIN: "1.0", ANIM_TRANS: "1.0", ANIM_DUR: "1.0",
       ART_STATE: "idle", ART_MODE: "", ART_CUR: 0, ART_TOTAL: 0, ART_OK: 0, ART_PKG: "",
       CFG_PROFILE: "balanced", CFG_LANG_UI: "auto", SYS_LANG: "vi",
       CFG_MGLRU: "1", CFG_VMA_RA_OFF: "1", CFG_PHANTOM_FIX: "0",
-      CFG_IO_SCHED: "auto", CFG_CPU_OPT: "1", CFG_GPU_OPT: "1", CFG_NET_OPT: "1",
-      CFG_ANIM_SCALE: "0.85", CFG_ZRAM_CUSTOM: "0", CFG_ZRAM_SIZE_GB: "12", CFG_ZRAM_ALGO: "lz4",
-      LAST_APPLY_TIME: "2026-12-10 17:14:00"
+      CFG_IO_SCHED: "auto", CFG_CPU_OPT: "0", CFG_GPU_OPT: "0", CFG_NET_OPT: "1",
+      CFG_ANIM_SCALE: "stock", CFG_ZRAM_CUSTOM: "0", CFG_ZRAM_SIZE_GB: "12", CFG_ZRAM_ALGO: "lz4",
+      LAST_APPLY_TIME: "2026-12-10 21:08:00"
     };
     const demoLogs = [
-      "[2026-12-10 17:13:10] Captured v2 stock snapshot (RAM/UFS/F2FS/CPU/GPU/TCP/Anim).",
-      "[2026-12-10 17:14:00] Applied profile=balanced (MGLRU=1, CPU=1, GPU=1, NET=1, ANIM=0.85)."
+      "[2026-12-10 21:07:10] Captured v2 stock snapshot (RAM/UFS/F2FS/CPU/GPU/TCP/Anim).",
+      "[2026-12-10 21:08:00] Applied profile=balanced (MGLRU=1, VMA_RA=0, NET=1, CPU_OPT=0, GPU_OPT=0, ANIM=stock)."
     ];
     let demoArtTimer = null;
     const demoApps = ["com.facebook.katana", "com.ss.android.ugc.trill", "com.shopee.vn", "com.android.chrome", "org.telegram.messenger", "com.tencent.ig", "com.google.android.youtube", "com.vkontakte.android"];
@@ -1307,23 +1344,24 @@
     function demoApplyProfile(p) {
       demoState.CFG_PROFILE = p;
       const presets = {
-        balanced:  { sw:"80",  vfs:"80",  mf:"24576", wm:"64", cp:"10", ttl:"1000", sch:"vkyber", ra:256, dm:"128", io:"0", d0:"15000", d3:"15000", d7:"12000", up:"68 90 90", dn:"60 80 80", ib:"1228800 0 0 1190400 0 0 0 0", ms:"100", uc:"5", gi:"120", gb:"1", nl:"1" },
-        multitask: { sw:"130", vfs:"65",  mf:"16384", wm:"48", cp:"15", ttl:"1500", sch:"vkyber", ra:128, dm:"128", io:"0", d0:"15000", d3:"15000", d7:"12000", up:"68 90 90", dn:"60 80 80", ib:"1228800 0 0 1190400 0 0 0 0", ms:"110", uc:"5", gi:"100", gb:"1", nl:"0" },
-        gaming:    { sw:"40",  vfs:"100", mf:"32768", wm:"96", cp:"0",  ttl:"500",  sch:"none",   ra:128, dm:"128", io:"0", d0:"25000", d3:"25000", d7:"20000", up:"60 82 82", dn:"52 72 72", ib:"1478400 0 0 1497600 0 0 0 1459200", ms:"120", uc:"15", gi:"200", gb:"0", nl:"1" },
+        balanced:  { sw:"80",  vfs:"80",  mf:"24576", wm:"64", cp:"10", ttl:"1000", sch:"vkyber", ra:256, dm:"128", io:"0", d0:"15000", d3:"15000", d7:"12000", up:"68 90 95", dn:"60 80 85", ib:"1228800 0 0 1190400 0 0 0 0", ms:"100", uc:"5", gi:"120", gb:"1", nl:"1" },
+        multitask: { sw:"130", vfs:"65",  mf:"16384", wm:"48", cp:"15", ttl:"1500", sch:"vkyber", ra:128, dm:"128", io:"0", d0:"15000", d3:"15000", d7:"12000", up:"68 90 95", dn:"60 80 85", ib:"1228800 0 0 1190400 0 0 0 0", ms:"110", uc:"5", gi:"100", gb:"1", nl:"0" },
+        gaming:    { sw:"40",  vfs:"100", mf:"32768", wm:"96", cp:"0",  ttl:"500",  sch:"none",   ra:128, dm:"128", io:"0", d0:"10000", d3:"10000", d7:"8000",  up:"75 95 95", dn:"65 85 85", ib:"1113600 0 0 1190400 0 0 0 0", ms:"80",  uc:"5", gi:"120", gb:"1", nl:"1" },
         stock:     { sw:"100", vfs:"100", mf:"16384", wm:"48", cp:"0",  ttl:"0",    sch:"vkyber", ra:1024, dm:"256", io:"1", d0:"0", d3:"0", d7:"0", up:"71 95 95", dn:"65 85 85", ib:"1113600 0 0 0 0 0 0 0", ms:"120", uc:"0", gi:"80", gb:"1", nl:"0" }
       };
       const t = presets[p] || presets.balanced;
       const isStk = p === "stock";
       demoState.VM_SWAPPINESS = t.sw; demoState.VM_VFS_CACHE = t.vfs;
       demoState.VM_MIN_FREE_KB = t.mf; demoState.VM_WATERMARK_SCALE = t.wm; demoState.VM_COMPACT_PROACT = t.cp;
-      demoState.MGLRU_ENABLED = (isStk || demoState.CFG_MGLRU === "0") ? "0x0000" : "0x0007";
+      demoState.MGLRU_ENABLED = (isStk || demoState.CFG_MGLRU === "0") ? "0x0000" : "0x0003";
       demoState.MGLRU_MIN_TTL_MS = (isStk || demoState.CFG_MGLRU === "0") ? "0" : t.ttl;
       demoState.SWAP_VMA_RA = (isStk || demoState.CFG_VMA_RA_OFF === "0") ? "true" : "false";
       demoState.UFS_SCHED = (!isStk && demoState.CFG_IO_SCHED !== "auto") ? demoState.CFG_IO_SCHED : t.sch;
       demoState.UFS_RA_KB = t.ra; demoState.DM_DATA_RA_KB = t.dm;
       demoState.UFS_IOSTATS = t.io; demoState.F2FS_IOSTAT = t.io;
+      demoState.SCHED_STATS = isStk ? "1" : "0";
 
-      const cpuOn = !isStk && demoState.CFG_CPU_OPT !== "0";
+      const cpuOn = !isStk && demoState.CFG_CPU_OPT === "1";
       demoState.CPU_P0_DOWN_US = cpuOn ? t.d0 : "0";
       demoState.CPU_P3_DOWN_US = cpuOn ? t.d3 : "0";
       demoState.CPU_P7_DOWN_US = cpuOn ? t.d7 : "0";
@@ -1331,10 +1369,9 @@
       demoState.CPU_DOWNMIGRATE = cpuOn ? t.dn : "65 85 85";
       demoState.CPU_INPUT_BOOST = cpuOn ? t.ib : "1113600 0 0 0 0 0 0 0";
       demoState.CPU_INPUT_MS = cpuOn ? t.ms : "120";
-      demoState.SCHED_STATS = cpuOn ? "0" : "1";
       demoState.UCLAMP_TOP_MIN = cpuOn ? t.uc : "0";
 
-      const gpuOn = !isStk && demoState.CFG_GPU_OPT !== "0";
+      const gpuOn = !isStk && demoState.CFG_GPU_OPT === "1";
       demoState.GPU_IDLE_TIMER = gpuOn ? t.gi : "80";
       demoState.GPU_BUS_SPLIT = gpuOn ? t.gb : "1";
 
@@ -1419,10 +1456,10 @@
             demoState.F2FS_FREE_SEGS += 1920;
             resolve({ errno: 0, stdout: [
               "============================================",
-              "  RAM & Storage Optimizer v2.1.1 (@huyzxr)",
+              "  RAM & Storage Optimizer v2.2.0 (@huyzxr)",
               `  Profile: ${demoState.CFG_PROFILE} · CPU=${demoState.CFG_CPU_OPT} GPU=${demoState.CFG_GPU_OPT} NET=${demoState.CFG_NET_OPT}`,
               "============================================",
-              "[1/4] Synced RAM, MGLRU, UFS/F2FS, CPU WALT, GPU, TCP.",
+              "[1/4] Synced RAM, MGLRU, UFS/F2FS, schedstats=0, TCP fq_codel.",
               `[2/4] RAM avail: ${Math.round(demoState.MEM_AVAIL_KB/1024)} MB (+595 MB) · ZRAM saved 72 MB`,
               "[3/4] Safely freed ~340 MB cache & 14 crash logs.",
               `[4/4] FSTRIM & F2FS GC done · Dirty segs: ${demoState.F2FS_DIRTY_SEGS} (-1920).`
@@ -1553,10 +1590,10 @@
         : "MGLRU: N/A";
       mglruPill.className = "pill " + (mglruOn ? "ok" : "warn");
 
-      const smoothOn = prof !== "stock" && (m.CFG_CPU_OPT !== "0" || m.CFG_GPU_OPT !== "0");
+      const smoothOn = prof !== "stock" && (m.CFG_CPU_OPT === "1" || m.CFG_GPU_OPT === "1");
       const smoothPill = document.getElementById("smoothPill");
       smoothPill.textContent = smoothOn ? `WALT/GPU: ${d.optWord}` : `WALT/GPU: ${d.stockWord}`;
-      smoothPill.className = "pill " + (smoothOn ? "purple" : "warn");
+      smoothPill.className = "pill " + (smoothOn ? "purple" : "ok");
 
       document.getElementById("lastApplyText").textContent = m.LAST_APPLY_TIME
         ? `${d.updatedAt}: ${m.LAST_APPLY_TIME.slice(11, 16)}` : "";
@@ -1616,6 +1653,36 @@
           ? `${d.onWord} (${m.UFS_WB_AVAIL_HEX || "OK"})` : d.offWord;
       }
 
+      // Thermal & throttling monitor
+      const batC = (Number(m.THERM_BAT_C10) || 0) / 10;
+      const cpuC = Number(m.THERM_CPU_C) || 0;
+      const shellC = (Number(m.THERM_SHELL_C10) || 0) / 10;
+      const gMax = Number(m.GPU_MAX_MHZ) || 0;
+      const gHw = Number(m.GPU_HWMAX_MHZ) || 1100;
+      const p7Max = Number(m.CPU_P7_MAX_MHZ) || 0;
+      const p7Hw = Number(m.CPU_P7_HWMAX_MHZ) || 3014;
+
+      document.getElementById("batTempText").textContent = batC > 0 ? batC.toFixed(1) + "°C" : "--";
+      document.getElementById("cpuTempText").textContent = cpuC > 0 ? cpuC + "°C" : "--";
+      if (shellC > 0) {
+        document.getElementById("shellChip").style.display = "";
+        document.getElementById("shellTempText").textContent = shellC.toFixed(1) + "°C";
+      }
+      document.getElementById("gpuMaxText").textContent = gMax > 0 ? `${gMax} / ${gHw} MHz` : "--";
+      document.getElementById("cpuP7MaxText").textContent = p7Max > 0 ? `${(p7Max / 1000).toFixed(2)} GHz` : "--";
+
+      const thermPill = document.getElementById("thermPill");
+      if ((gMax > 0 && gMax <= gHw * 0.55) || batC >= 42.0 || (p7Max > 0 && p7Max <= p7Hw * 0.6)) {
+        thermPill.textContent = d.thermHot;
+        thermPill.className = "pill danger";
+      } else if ((gMax > 0 && gMax < gHw * 0.85) || batC >= 39.5 || cpuC >= 80) {
+        thermPill.textContent = d.thermWarm;
+        thermPill.className = "pill warn";
+      } else {
+        thermPill.textContent = d.thermCool;
+        thermPill.className = "pill ok";
+      }
+
       // Smoothness strip
       document.getElementById("animLiveText").textContent = (m.ANIM_DUR || "1.0") + "x";
       document.getElementById("cpuGovText").textContent = m.CPU_GOV || "--";
@@ -1628,16 +1695,16 @@
       document.getElementById("netSlowText").textContent = m.NET_SLOW_START === "0" ? d.slowOff : d.slowOn;
       document.getElementById("netQdiscText").textContent = m.NET_QDISC || "--";
 
-      // Active states
+      // Active states (v2.2.0: CPU_OPT & GPU_OPT default OFF, ANIM default stock)
       document.querySelectorAll(".prof-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.profile === prof));
-      document.getElementById("swCpuOpt").checked = m.CFG_CPU_OPT !== "0";
-      document.getElementById("swGpuOpt").checked = m.CFG_GPU_OPT !== "0";
+      document.getElementById("swCpuOpt").checked = m.CFG_CPU_OPT === "1";
+      document.getElementById("swGpuOpt").checked = m.CFG_GPU_OPT === "1";
       document.getElementById("swNetOpt").checked = m.CFG_NET_OPT !== "0";
       document.getElementById("swMglru").checked = m.CFG_MGLRU !== "0";
       document.getElementById("swVmaRa").checked = m.CFG_VMA_RA_OFF !== "0";
       document.getElementById("swPhantom").checked = m.CFG_PHANTOM_FIX === "1";
 
-      const cfgAnim = m.CFG_ANIM_SCALE || "0.85";
+      const cfgAnim = m.CFG_ANIM_SCALE || "stock";
       document.querySelectorAll("#animGroup .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.anim === cfgAnim));
 
       const selSched = document.getElementById("selSched");
@@ -1692,15 +1759,17 @@
             MGLRU_MIN_TTL_MS: "1000", VM_SWAPPINESS: "80", VM_VFS_CACHE: "80",
             VM_MIN_FREE_KB: "24576", VM_WATERMARK_SCALE: "64", VM_COMPACT_PROACT: "10",
             SWAP_VMA_RA: "false", DM_DATA_RA_KB: "128", UFS_IOSTATS: "0", F2FS_IOSTAT: "0",
-            CPU_GOV: "walt", CPU_P0_DOWN_US: "15000", CPU_P3_DOWN_US: "15000", CPU_P7_DOWN_US: "12000",
-            CPU_UPMIGRATE: "68 90 90", CPU_DOWNMIGRATE: "60 80 80",
-            CPU_INPUT_BOOST: "1228800 0 0 1190400 0 0 0 0", CPU_INPUT_MS: "100",
-            SCHED_STATS: "0", UCLAMP_TOP_MIN: "5", GPU_IDLE_TIMER: "120", GPU_BUS_SPLIT: "1",
+            CPU_GOV: "walt", CPU_P0_DOWN_US: "0", CPU_P3_DOWN_US: "0", CPU_P7_DOWN_US: "0",
+            CPU_UPMIGRATE: "71 95 95", CPU_DOWNMIGRATE: "65 85 85",
+            CPU_INPUT_BOOST: "1113600 0 0 0 0 0 0 0", CPU_INPUT_MS: "120",
+            SCHED_STATS: "0", UCLAMP_TOP_MIN: "0", GPU_IDLE_TIMER: "80", GPU_BUS_SPLIT: "1",
+            GPU_MAX_MHZ: "1100", GPU_HWMAX_MHZ: "1100", THERM_BAT_C10: "365", THERM_CPU_C: "54", THERM_SHELL_C10: "372",
+            CPU_P7_MAX_MHZ: "2918", CPU_P7_HWMAX_MHZ: "3014",
             NET_SLOW_START: "0", NET_TFO: "3", NET_LOW_LAT: "1", NET_QDISC: "fq_codel",
-            ANIM_WIN: "0.85", ANIM_TRANS: "0.85", ANIM_DUR: "0.85", ART_STATE: "idle",
+            ANIM_WIN: "1.0", ANIM_TRANS: "1.0", ANIM_DUR: "1.0", ART_STATE: "idle",
             CFG_PROFILE: "balanced", CFG_MGLRU: "1", CFG_VMA_RA_OFF: "1", CFG_PHANTOM_FIX: "0",
-            CFG_IO_SCHED: "auto", CFG_CPU_OPT: "1", CFG_GPU_OPT: "1", CFG_NET_OPT: "1",
-            CFG_ANIM_SCALE: "0.85", CFG_ZRAM_CUSTOM: "0", CFG_ZRAM_SIZE_GB: "12", CFG_ZRAM_ALGO: "lz4"
+            CFG_IO_SCHED: "auto", CFG_CPU_OPT: "0", CFG_GPU_OPT: "0", CFG_NET_OPT: "1",
+            CFG_ANIM_SCALE: "stock", CFG_ZRAM_CUSTOM: "0", CFG_ZRAM_SIZE_GB: "12", CFG_ZRAM_ALGO: "lz4"
           }, true);
         }
       }

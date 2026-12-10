@@ -1,5 +1,15 @@
 # Changelog — RAM & Storage Optimizer
 
+## v2.2.0 (2026-12-10) — Best-Only Defaults & Thermal-Aware Gaming
+- **Tinh gọn mặc định (Chỉ bật sẵn những tính năng tốt nhất — 0 đánh đổi pin/nhiệt)**:
+  - **Bật mặc định:** MGLRU (`0x0007`), tắt Swap VMA Readahead (`vma_ra_enabled=false`), tắt `sched_schedstats=0`, tối ưu UFS 4.0 & F2FS (`read_ahead_kb`, `iostats=0`, giữ `WriteBooster=1`) và giảm trễ TCP (`fq_codel`, `slow_start=0`, `TFO=3`, `notsent_lowat`).
+  - **Tắt mặc định (Tùy chọn):** `CPU WALT Touch Boost` (`CPU_OPT=0`), `GPU Adreno KGSL` (`GPU_OPT=0`), `Animation Scale` (`stock`), `Phantom Procs` (`0`), `ZRAM Override` (`0`).
+- **Làm lại chế độ Gaming theo hướng Perf-per-Watt (Ổn định FPS dài hạn)**:
+  - Giữ tối ưu RAM vật lý (`swappiness=40`, đệm ~110 MB, `compaction=0`), `UFS none` & `TCP low-latency` giúp giảm khựng mà không sinh thêm nhiệt.
+  - Kể cả khi người dùng tự bật `CPU_OPT`/`GPU_OPT` trong Gaming, không còn boost nhân X4 hay khóa `bus_split=0` gây quá nhiệt DDR/CPU và tránh chạm ngưỡng bóp GPU xuống `255 MHz`.
+- **Giám sát Nhiệt độ & Cảnh báo Thermal Throttling trực tiếp trong WebUI**:
+  - Hiển thị nhiệt độ Pin / CPU / Vỏ máy, xung trần `GPU Max` (so với `1100 MHz`) và `CPU X4 Max` kèm cảnh báo màu (Mát / Hơi ấm / Đang bóp xung do nóng) bằng cả 4 ngôn ngữ `VI / EN / 中文 / RU`.
+
 ## v2.1.1 (2026-12-10) — Thêm Tiếng Nga (VI / EN / 中文 / RU)
 - **Bổ sung đầy đủ tiếng Nga (`Русский / RU`)** trên toàn bộ hệ thống:
   - **WebUI**: Nút chuyển nhanh 4 ngôn ngữ `VI | EN | 中文 | RU` + tự nhận ngôn ngữ máy (`ru`).

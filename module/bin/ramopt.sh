@@ -2,7 +2,7 @@
 # ramopt.sh — Core engine cho RAM & Storage Optimizer v2.0.0 (@huyzxr)
 # Tương thích POSIX /system/bin/sh (mksh 32-bit, toybox, busybox, Magisk, KernelSU, APatch)
 
-MOD_VER="2.1.1"
+MOD_VER="2.2.0"
 DATA_DIR="/data/adb/ram_storage_opt"
 CFG_FILE="$DATA_DIR/config.conf"
 SNAP_FILE="$DATA_DIR/stock_snapshot.conf"
@@ -22,17 +22,17 @@ for _p in /system/bin /system/xbin /vendor/bin /data/adb/ksu/bin /data/adb/ap/bi
 done
 export PATH
 
-# Giá trị mặc định cấu hình v2.1.0
+# Giá trị mặc định tối ưu nhất v2.2.0 (chỉ bật tính năng thuần lợi ích, không gây nóng/tốn pin)
 PROFILE="balanced"
 LANG_UI="auto"
 MGLRU="1"
 VMA_RA_OFF="1"
 PHANTOM_FIX="0"
 IO_SCHED="auto"
-CPU_OPT="1"
-GPU_OPT="1"
+CPU_OPT="0"
+GPU_OPT="0"
 NET_OPT="1"
-ANIM_SCALE="0.85"
+ANIM_SCALE="stock"
 ZRAM_CUSTOM="0"
 ZRAM_SIZE_GB="12"
 ZRAM_ALGO="lz4"
@@ -139,6 +139,7 @@ ANIM_SCALE=$ANIM_SCALE
 ZRAM_CUSTOM=$ZRAM_CUSTOM
 ZRAM_SIZE_GB=$ZRAM_SIZE_GB
 ZRAM_ALGO=$ZRAM_ALGO
+OPT_DEFAULTS_V22=1
 EOF
 }
 
@@ -615,7 +616,6 @@ load_snapshot() {
 restore_cpu_stock() {
   detect_cpu_policies
   _topapp="$(detect_topapp_dir)"
-  write_node /proc/sys/kernel/sched_schedstats "$STK_SCHED_STATS"
   write_walt_migrate "$STK_WALT_UPMIGRATE" "$STK_WALT_DNMIGRATE"
   write_node /proc/sys/walt/input_boost/input_boost_freq "$STK_INPUT_FREQ"
   write_node /proc/sys/walt/input_boost/input_boost_ms "$STK_INPUT_MS"
@@ -725,6 +725,7 @@ cmd_apply() {
       write_node "/sys/fs/f2fs/$_f2fs/gc_urgent" 0
     fi
 
+    write_node /proc/sys/kernel/sched_schedstats "$STK_SCHED_STATS"
     restore_cpu_stock
     restore_gpu_stock
     restore_net_stock
@@ -757,16 +758,19 @@ cmd_apply() {
       N_LOWLAT=0; N_NOTSENT=262144
       ;;
     gaming)
+      # Gaming v2.2.0 (Sustained FPS / Perf-per-Watt):
+      # Tập trung tối ưu RAM vật lý, I/O không trễ & TCP ping thấp;
+      # khi người dùng tự bật CPU_OPT/GPU_OPT cũng tránh đốt nhân X4 & bus DDR để hạn chế bóp nhiệt GPU 255 MHz!
       P_SWAP=40; P_VFS=100; P_DIRTY=30; P_DIRTY_BG=10; P_EXPIRE=500; P_WB=1000
       P_MINFREE=32768; P_WMSCALE=96; P_COMPACT=0; P_STAT=10; P_TTL=500
       P_SCHED="none"; P_UFS_RA=128; P_UFS_NR=256; P_DM_RA=128
       P_F2FS_RAM=1; P_MAX_CACHED=32
-      C_DOWN0=25000; C_DOWN3=25000; C_DOWN7=20000
-      C_HI0=75; C_HI3=70; C_HI7=75
-      C_UPMIG="60 82 82"; C_DNMIG="52 72 72"
-      C_IB_LIT=1478400; C_IB_BIG=1497600; C_IB_PRM=1459200; C_IB_MS=120
-      C_UCLAMP_MIN=15
-      G_IDLE=200; G_BUS=0
+      C_DOWN0=10000; C_DOWN3=10000; C_DOWN7=8000
+      C_HI0=85; C_HI3=85; C_HI7=90
+      C_UPMIG="75 95 95"; C_DNMIG="65 85 85"
+      C_IB_LIT=1113600; C_IB_BIG=1190400; C_IB_PRM=0; C_IB_MS=80
+      C_UCLAMP_MIN=5
+      G_IDLE=120; G_BUS=1
       N_LOWLAT=1; N_NOTSENT=131072
       ;;
     *) # balanced
@@ -854,9 +858,9 @@ cmd_apply() {
     write_node "/sys/fs/f2fs/$_f2fs/gc_urgent" 0
   fi
 
-  # --- C. CPU WALT, TOUCH BOOST, SCHEDSTATS & UCLAMP ---
+  # --- C. SCHEDSTATS (LUÔN TẮT KHI TỐI ƯU — 0 ĐÁNH ĐỔI) & CPU WALT (TÙY CHỌN) ---
+  write_node /proc/sys/kernel/sched_schedstats 0
   if [ "$CPU_OPT" = "1" ]; then
-    write_node /proc/sys/kernel/sched_schedstats 0
     write_walt_migrate "$C_UPMIG" "$C_DNMIG"
 
     if [ -n "$P_LITTLE" ] && [ -d "/sys/devices/system/cpu/cpufreq/$P_LITTLE/walt" ]; then
@@ -1476,6 +1480,43 @@ cmd_status() {
   _gpu_bus="$(read_node /sys/class/kgsl/kgsl-3d0/bus_split || echo '')"
   _gpu_cur="$(hz_to_mhz "$(read_node /sys/class/kgsl/kgsl-3d0/devfreq/cur_freq || echo 0)")"
   _gpu_max="$(hz_to_mhz "$(read_node /sys/class/kgsl/kgsl-3d0/devfreq/max_freq || echo 0)")"
+  _gpu_avail="$(read_node /sys/class/kgsl/kgsl-3d0/devfreq/available_frequencies || echo '')"
+  _gpu_hwmax=0
+  for _gf in $_gpu_avail; do
+    _gm="$(hz_to_mhz "$_gf")"
+    [ "$_gm" -gt "$_gpu_hwmax" ] && _gpu_hwmax="$_gm"
+  done
+  _gpu_tlvl="$(read_node /sys/class/kgsl/kgsl-3d0/thermal_pwrlevel || echo '')"
+
+  # Thermal & CPU cap telemetry (giúp phát hiện bóp xung nhiệt trực tiếp)
+  _bat_temp="$(read_node /sys/class/power_supply/battery/temp || echo 0)"
+  _cpu_temp_max=0
+  _shell_temp=0
+  for _tz in /sys/class/thermal/thermal_zone*; do
+    [ -r "$_tz/type" ] && [ -r "$_tz/temp" ] || continue
+    _tt="$(cat "$_tz/type" 2>/dev/null)"
+    case "$_tt" in
+      cpuss-*|cpu-1-*)
+        _tv="$(cat "$_tz/temp" 2>/dev/null)"
+        case "$_tv" in ''|*[!0-9]*) continue ;; esac
+        [ "$_tv" -gt "$_cpu_temp_max" ] && _cpu_temp_max="$_tv"
+        ;;
+      tz_shell|shell_back|skin-msm-therm)
+        _tv="$(cat "$_tz/temp" 2>/dev/null)"
+        case "$_tv" in ''|*[!0-9]*) continue ;; esac
+        [ "$_tv" -gt "$_shell_temp" ] && _shell_temp="$_tv"
+        ;;
+    esac
+  done
+  _cpu_temp_c=$((_cpu_temp_max / 1000))
+  _shell_temp_c10=$((_shell_temp / 100))
+
+  _p3_max_khz="$( [ -n "$P_BIG" ] && read_node "/sys/devices/system/cpu/cpufreq/$P_BIG/scaling_max_freq" || echo 0 )"
+  _p3_hw_khz="$( [ -n "$P_BIG" ] && read_node "/sys/devices/system/cpu/cpufreq/$P_BIG/cpuinfo_max_freq" || echo 0 )"
+  _p7_max_khz="$( [ -n "$P_PRIME" ] && read_node "/sys/devices/system/cpu/cpufreq/$P_PRIME/scaling_max_freq" || echo 0 )"
+  _p7_hw_khz="$( [ -n "$P_PRIME" ] && read_node "/sys/devices/system/cpu/cpufreq/$P_PRIME/cpuinfo_max_freq" || echo 0 )"
+  _p3_max_mhz=$((_p3_max_khz / 1000)); _p3_hw_mhz=$((_p3_hw_khz / 1000))
+  _p7_max_mhz=$((_p7_max_khz / 1000)); _p7_hw_mhz=$((_p7_hw_khz / 1000))
 
   _net_slow="$(read_node /proc/sys/net/ipv4/tcp_slow_start_after_idle || echo '')"
   _net_tfo="$(read_node /proc/sys/net/ipv4/tcp_fastopen || echo '')"
@@ -1594,6 +1635,15 @@ GPU_IDLE_TIMER=$_gpu_idle
 GPU_BUS_SPLIT=$_gpu_bus
 GPU_CUR_MHZ=$_gpu_cur
 GPU_MAX_MHZ=$_gpu_max
+GPU_HWMAX_MHZ=$_gpu_hwmax
+GPU_THERM_LVL=$_gpu_tlvl
+THERM_BAT_C10=$_bat_temp
+THERM_CPU_C=$_cpu_temp_c
+THERM_SHELL_C10=$_shell_temp_c10
+CPU_P3_MAX_MHZ=$_p3_max_mhz
+CPU_P3_HWMAX_MHZ=$_p3_hw_mhz
+CPU_P7_MAX_MHZ=$_p7_max_mhz
+CPU_P7_HWMAX_MHZ=$_p7_hw_mhz
 NET_SLOW_START=$_net_slow
 NET_TFO=$_net_tfo
 NET_LOW_LAT=$_net_lowlat

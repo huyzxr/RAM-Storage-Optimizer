@@ -16,7 +16,7 @@
   <br/>
 
   **[🌐 Landing Page & Interactive WebUI Demo](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
-  **[⬇️ Download v2.1.1 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.1.1/RAM_Storage_Optimizer_v2.1.1_huyzxr.zip)** ·
+  **[⬇️ Download v2.2.0 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.2.0/RAM_Storage_Optimizer_v2.2.0_huyzxr.zip)** ·
   **[📜 Changelog](CHANGELOG.md)**
 
 </div>
@@ -25,7 +25,7 @@
 
 ## Overview
 
-**RAM & Storage Optimizer v2.1.1** is a multi-language (**Vietnamese · English · Simplified Chinese · Russian**) root module for **KernelSU / KernelSU Next / APatch / Magisk** delivering real, measurable Linux kernel (`GKI 6.1+`) optimizations across **RAM**, **ZRAM**, **UFS 4.0 / F2FS**, and **System Smoothness** (**CPU WALT Touch Boost, uclamp, Adreno GPU, ART App Compiler, UI Animation Scale & TCP Low-Latency**) — **zero placebo, zero unsafe frequency locks, zero permanent background daemon**.
+**RAM & Storage Optimizer v2.2.0** is a multi-language (**Vietnamese · English · Simplified Chinese · Russian**) root module for **KernelSU / KernelSU Next / APatch / Magisk** with **best-only zero-tradeoff defaults** (MGLRU, VMA RA OFF, `sched_schedstats=0`, UFS/F2FS & TCP `fq_codel`), **thermal-aware Gaming mode**, live CPU/GPU throttling monitor, and **zero background daemon**.
 
 Engineered and verified on **Snapdragon 8s Gen 3 (SM8635 / PD2352)** with dynamic sysfs/frequency auto-detection so it works safely on **OriginOS 5 (Android 15)**, **OriginOS 6 (Android 16)**, and other Android 14–16 devices.
 
@@ -84,7 +84,7 @@ Engineered and verified on **Snapdragon 8s Gen 3 (SM8635 / PD2352)** with dynami
 | **KernelSU / KSU Next / APatch** | ✅ Full | Native WebUI + Action + `updateJson` auto-updates |
 | **Magisk 27+** | ✅ Full | Action + `updateJson` (use **WebUI-X** for WebUI) |
 
-1. Download `RAM_Storage_Optimizer_v2.1.1_huyzxr.zip` from **[Releases](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/latest)**.
+1. Download `RAM_Storage_Optimizer_v2.2.0_huyzxr.zip` from **[Releases](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/latest)**.
 2. Flash in **KernelSU / APatch / Magisk Manager** and **reboot**.
 3. Open the module **WebUI** to monitor live telemetry, switch profiles, or run 1-tap optimization.
 
