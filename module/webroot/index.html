@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>RAM &amp; Storage Optimizer v2.1.0 · @huyzxr</title>
+  <title>RAM &amp; Storage Optimizer v2.1.1 · @huyzxr</title>
   <style>
     :root {
       --bg: #f3f5fa;
@@ -412,13 +412,14 @@
     <div class="card header">
       <div class="head-top">
         <div>
-          <h1 class="title">RAM &amp; Storage Optimizer <span class="ver-tag">v2.1.0</span></h1>
+          <h1 class="title">RAM &amp; Storage Optimizer <span class="ver-tag">v2.1.1</span></h1>
           <p id="deviceSub" class="sub">… · @huyzxr</p>
         </div>
         <div class="lang-bar" role="group" aria-label="Language">
           <button class="lang-btn" data-lang="vi">VI</button>
           <button class="lang-btn" data-lang="en">EN</button>
           <button class="lang-btn" data-lang="zh">中文</button>
+          <button class="lang-btn" data-lang="ru">RU</button>
         </div>
       </div>
       <div class="head-actions">
@@ -1093,6 +1094,110 @@
         logCleared: "日志已清空。",
         quickDone: "一键全面优化已完成！",
         localeFmt: "zh-CN"
+      },
+      ru: {
+        refresh: "Обновить",
+        autoOn: "Авто 5с: ВКЛ",
+        autoOff: "Авто 5с: ВЫКЛ",
+        liveTitle: "Мониторинг ресурсов в реальном времени",
+        updatedAt: "Обновлено",
+        ramTitle: "Оперативная память (RAM)",
+        avail: "Доступно",
+        zramTitle: "ZRAM / Сжатый Swap",
+        algo: "Алгоритм",
+        ratio: "Сжатие",
+        zramRam: "Занято ОЗУ",
+        storageTitle: "Накопитель (/data · F2FS)",
+        free: "Свободно",
+        smoothLive: "Плавность системы (CPU · GPU · Сеть · UI)",
+        animLbl: "Анимация",
+        profileCardTitle: "Профили оптимизации",
+        recommended: "Рекомендуется",
+        pBalanced: "⚖️ Баланс",
+        pBalancedDesc: "MGLRU + WALT Touch Boost 15мс + GPU 120мс + UFS 256КБ + низкий пинг TCP. Плавно и без нагрева.",
+        pMultitask: "🧩 Макс. многозадачность",
+        pMultitaskDesc: "Удержание до 64 фоновых приложений, swappiness 130, плавное переключение WALT.",
+        pGaming: "🎮 Игры и отклик",
+        pGamingDesc: "Приоритет физ. ОЗУ (swappiness 40), Touch Boost 3 кластера, GPU 200мс + шина, UFS none.",
+        pStock: "↩️ Заводские (Сток)",
+        pStockDesc: "Восстановление всех параметров RAM, UFS, F2FS, CPU WALT, GPU, TCP и анимаций из снимка.",
+        cleanCardTitle: "Очистка и оптимизация в 1 клик (100% безопасно)",
+        btnQuickAll: "⚡ Быстрая комплексная оптимизация (RAM + Кэш + TRIM/F2FS)",
+        btnBoost: "🧹 Очистка и сжатие ОЗУ",
+        btnBoostSub: "Drop Caches · Compact RAM · ZRAM Recompress",
+        btnClean: "🗑️ Очистка кэша и логов",
+        btnCleanSub: "Trim кэша приложений · tombstones/ANR/dropbox",
+        btnTrim: "💾 FSTRIM и F2FS GC",
+        btnTrimSub: "TRIM /data + безопасный 6с цикл F2FS GC",
+        btnArtClean: "⚙️ Очистка ART",
+        btnArtCleanSub: "pm art cleanup · Удаление лишних ODEX",
+        safeNote: "100% безопасно: фото, видео, документы, чаты, аккаунты, <code>code_cache</code> и <code>Android/obb</code> никогда не удаляются.",
+        smoothCardTitle: "🚀 Плавность системы (CPU · GPU · ART · Сеть)",
+        swCpuTitle: "CPU WALT Touch Boost и uclamp",
+        swCpuHint: "Ровные частоты при 120 Гц (<code>down_rate_limit</code>), буст больших ядер A720 при касании, отключение <code>sched_schedstats</code> и приоритет <code>top-app</code>.",
+        swGpuTitle: "Оптимизация GPU Adreno (KGSL)",
+        swGpuHint: "Увеличение <code>idle_timer</code> против раннего сна GPU при прокрутке 120 Гц; синхронизация шины (<code>bus_split=0</code>) в играх.",
+        swNetTitle: "Снижение задержки сети TCP",
+        swNetHint: "Отключение <code>tcp_slow_start_after_idle</code>, Fast Open (3), снижение bufferbloat (<code>notsent_lowat</code> и <code>fq_codel</code>).",
+        animCardTitle: "Скорость анимаций интерфейса (Animation Scale)",
+        animCardHint: "<code>0.85x</code> или <code>0.75x</code> делают переходы быстрее, сохраняя плавность.",
+        stockWord: "Сток",
+        artCardTitle: "Компиляция приложений ART (Запуск быстрее на 20–40%)",
+        artCardHint: "Предкомпиляция пользовательских приложений в нативный код ARM64 убирает микролаги JIT. Работает в фоне с прогрессом.",
+        btnArtProf: "⚡ Быстрая (speed-profile)",
+        btnArtProfSub: "Рекомендуется · Компактно · ~1–3 мин",
+        btnArtSpd: "🔥 Полная (speed)",
+        btnArtSpdSub: "Компиляция 100% кода · Макс. скорость",
+        btnStop: "⏹ Стоп",
+        advCardTitle: "Расширенные настройки RAM и I/O",
+        swMglruTitle: "Включить MGLRU (Multi-Gen LRU)",
+        swMglruHint: "Современный механизм управления памятью в ядре 6.1, снижает статтеры при очистке.",
+        swVmaTitle: "Отключить Swap VMA Readahead",
+        swVmaHint: "Убирает лишнюю распаковку соседних страниц ZRAM и снижает нагрузку на CPU.",
+        swPhantomTitle: "Отключить Phantom Process Killer",
+        swPhantomHint: "Снимает лимит Android в 32 дочерних процесса (полезно для Termux / Linux chroot).",
+        schedTitle: "Планировщик I/O накопителя UFS",
+        schedHint: "Авто: <code>vkyber</code> для Баланса/Многозадачности, <code>none</code> для Игр.",
+        autoWord: "Авто",
+        zramAdvTitle: "Настройка ZRAM вручную (Расширенно)",
+        zramOverride: "Переопределить системный ZRAM",
+        zramOverrideHint: "ВЫКЛ = Сохранить штатный ZRAM OriginOS и ZHP (рекомендуется при Расширении ОЗУ).",
+        zramSizeLbl: "Размер ZRAM",
+        zramAlgoLbl: "Алгоритм сжатия",
+        algoLz4: "lz4 (Быстрый)",
+        algoZstd: "zstd (Глубокий)",
+        btnApplyZram: "Применить настройки ZRAM",
+        zramSafeNote: "Проверка безопасности: если свободной ОЗУ меньше занятого ZRAM + 1 ГБ, живой swapoff пропускается и применится после перезагрузки.",
+        inspectorTitle: "Активные параметры ядра (Kernel Inspector)",
+        kswapdEff: "Эффективность kswapd",
+        logTitle: "Журнал работы (Runtime Log)",
+        btnReloadLog: "Обновить журнал",
+        btnClearLog: "Очистить журнал",
+        profNames: { balanced: "Баланс", multitask: "Многозадачность", gaming: "Игры", stock: "Сток" },
+        profPrefix: "Профиль",
+        demoBadge: "Превью (без KSU)",
+        onWord: "ВКЛ", offWord: "ВЫКЛ", noneWord: "нет",
+        optWord: "Оптим.",
+        clustersWord: "класт.",
+        slowOff: "ВЫКЛ (Быстро)", slowOn: "ВКЛ (Сток)",
+        artRunning: "⏳ Компиляция ART",
+        artDone: "✅ Компиляция ART завершена",
+        artStopped: "⏹ Компиляция ART остановлена",
+        artScan: "Сканирование…",
+        busyApply: "Применение профиля",
+        busyQuick: "Комплексная оптимизация (Ядро + ОЗУ + Кэш + TRIM/GC)…",
+        busyBoost: "Очистка кэша, сжатие ОЗУ и ZRAM Recompress…",
+        busyClean: "Безопасная очистка кэша приложений и краш-логов…",
+        busyTrim: "Выполнение FSTRIM и 6с цикла F2FS GC…",
+        busyArtClean: "Очистка лишних файлов ART…",
+        busyZram: "Проверка ОЗУ и перенастройка ZRAM…",
+        noKsu: "Root-команды работают только при открытии WebUI в KernelSU / APatch / WebUI-X.",
+        refreshed: "Показатели обновлены.",
+        logEmpty: "(Журнал пока пуст)",
+        logNoKsu: "(Журнал доступен только внутри KernelSU / APatch Manager)",
+        logCleared: "Журнал очищен.",
+        quickDone: "Комплексная оптимизация завершена!",
+        localeFmt: "ru-RU"
       }
     };
 
@@ -1102,6 +1207,7 @@
       const nav = (navigator.language || "en").toLowerCase();
       if (nav.startsWith("vi")) return "vi";
       if (nav.startsWith("zh")) return "zh";
+      if (nav.startsWith("ru")) return "ru";
       return "en";
     }
 

@@ -11,12 +11,12 @@
 
   <br/>
 
-  **[🇻🇳 Tiếng Việt](README.md)** · **🇺🇸 English** · **[🇨🇳 简体中文](README_ZH.md)**
+  **[🇻🇳 Tiếng Việt](README.md)** · **🇺🇸 English** · **[🇨🇳 简体中文](README_ZH.md)** · **[🇷🇺 Русский](README_RU.md)**
 
   <br/>
 
   **[🌐 Landing Page & Interactive WebUI Demo](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
-  **[⬇️ Download v2.1.0 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.1.0/RAM_Storage_Optimizer_v2.1.0_huyzxr.zip)** ·
+  **[⬇️ Download v2.1.1 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.1.1/RAM_Storage_Optimizer_v2.1.1_huyzxr.zip)** ·
   **[📜 Changelog](CHANGELOG.md)**
 
 </div>
@@ -25,7 +25,7 @@
 
 ## Overview
 
-**RAM & Storage Optimizer v2.1.0** is a multi-language (**Vietnamese · English · Simplified Chinese**) root module for **KernelSU / KernelSU Next / APatch / Magisk** delivering real, measurable Linux kernel (`GKI 6.1+`) optimizations across **RAM**, **ZRAM**, **UFS 4.0 / F2FS**, and **System Smoothness** (**CPU WALT Touch Boost, uclamp, Adreno GPU, ART App Compiler, UI Animation Scale & TCP Low-Latency**) — **zero placebo, zero unsafe frequency locks, zero permanent background daemon**.
+**RAM & Storage Optimizer v2.1.1** is a multi-language (**Vietnamese · English · Simplified Chinese · Russian**) root module for **KernelSU / KernelSU Next / APatch / Magisk** delivering real, measurable Linux kernel (`GKI 6.1+`) optimizations across **RAM**, **ZRAM**, **UFS 4.0 / F2FS**, and **System Smoothness** (**CPU WALT Touch Boost, uclamp, Adreno GPU, ART App Compiler, UI Animation Scale & TCP Low-Latency**) — **zero placebo, zero unsafe frequency locks, zero permanent background daemon**.
 
 Engineered and verified on **Snapdragon 8s Gen 3 (SM8635 / PD2352)** with dynamic sysfs/frequency auto-detection so it works safely on **OriginOS 5 (Android 15)**, **OriginOS 6 (Android 16)**, and other Android 14–16 devices.
 
@@ -51,8 +51,8 @@ Engineered and verified on **Snapdragon 8s Gen 3 (SM8635 / PD2352)** with dynami
 - **FSTRIM + Bounded 6s F2FS GC Burst** (with `trap` guarantee restoring `gc_urgent=0`).
 - **100% Safe Cache & Crash Log Cleanup**: Only calls `pm trim-caches`, cleans `Android/data/*/cache/*`, removes `tombstones`/`anr`/`dropbox` crash logs, and supports `pm art cleanup`. Never touches user media, logins, `code_cache`, or `Android/obb`.
 
-### 4. Multi-Language WebUI (VI / EN / 中文) & Zero Daemon
-- Instant language switcher (`VI | EN | 中文`) with automatic system locale detection across WebUI, installer, and Action button.
+### 4. Multi-Language WebUI (VI / EN / 中文 / RU) & Zero Daemon
+- Instant language switcher (`VI | EN | 中文 | RU`) with automatic system locale detection across WebUI, installer, and Action button.
 - Automatic `stock_snapshot.conf` backup on first boot — switching to **Stock** or uninstalling restores exact factory parameters.
 - **0 KB background daemon**: `service.sh` applies tweaks after boot settles and exits completely.
 
@@ -84,7 +84,7 @@ Engineered and verified on **Snapdragon 8s Gen 3 (SM8635 / PD2352)** with dynami
 | **KernelSU / KSU Next / APatch** | ✅ Full | Native WebUI + Action + `updateJson` auto-updates |
 | **Magisk 27+** | ✅ Full | Action + `updateJson` (use **WebUI-X** for WebUI) |
 
-1. Download `RAM_Storage_Optimizer_v2.1.0_huyzxr.zip` from **[Releases](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/latest)**.
+1. Download `RAM_Storage_Optimizer_v2.1.1_huyzxr.zip` from **[Releases](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/latest)**.
 2. Flash in **KernelSU / APatch / Magisk Manager** and **reboot**.
 3. Open the module **WebUI** to monitor live telemetry, switch profiles, or run 1-tap optimization.
 

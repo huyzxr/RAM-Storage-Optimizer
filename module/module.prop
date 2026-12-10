@@ -1,7 +1,7 @@
 id=ram_storage_opt_huyzxr
 name=RAM & Storage Optimizer (GKI 6.1+)
-version=2.1.0
-versionCode=20100
+version=2.1.1
+versionCode=20101
 author=@huyzxr
-description=Kernel-level RAM (MGLRU, VM, ZRAM), Storage (UFS 4.0, F2FS GC/TRIM, safe cache clean) & Smoothness (CPU WALT Touch Boost, uclamp, GPU Adreno, ART Compiler, Animation, TCP) optimizer. Multi-language WebUI (VI / EN / 中文), 4 profiles & Zero Daemon.
+description=Kernel-level RAM (MGLRU, VM, ZRAM), Storage (UFS 4.0, F2FS GC/TRIM, safe cache clean) & Smoothness (CPU WALT Touch Boost, uclamp, GPU Adreno, ART Compiler, Animation, TCP) optimizer. Multi-language WebUI (VI / EN / 中文 / RU), 4 profiles & Zero Daemon.
 updateJson=https://raw.githubusercontent.com/huyzxr/RAM-Storage-Optimizer/main/update.json

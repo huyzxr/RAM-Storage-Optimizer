@@ -1,5 +1,11 @@
 # Changelog — RAM & Storage Optimizer
 
+## v2.1.1 (2026-12-10) — Thêm Tiếng Nga (VI / EN / 中文 / RU)
+- **Bổ sung đầy đủ tiếng Nga (`Русский / RU`)** trên toàn bộ hệ thống:
+  - **WebUI**: Nút chuyển nhanh 4 ngôn ngữ `VI | EN | 中文 | RU` + tự nhận ngôn ngữ máy (`ru`).
+  - **Installer (`customize.sh`), nút `Action` & Engine (`ramopt.sh`)**: Hỗ trợ phản hồi tiếng Nga đầy đủ (`LANG_UI=ru`).
+  - **Trang GitHub Pages & Tài liệu**: Bổ sung nút `RU` trên GitHub Pages (đồng bộ trực tiếp khung WebUI Demo) và tài liệu `README_RU.md`.
+
 ## v2.1.0 (2026-12-10) — Multi-Language Edition (VI / EN / 中文)
 - **Đa ngôn ngữ toàn diện (Tiếng Việt · English · 简体中文)**:
   - **WebUI**: Tự động nhận diện ngôn ngữ hệ thống và hỗ trợ chuyển đổi tức thì `VI | EN | 中文` ngay trên góc trên mà không cần tải lại trang.

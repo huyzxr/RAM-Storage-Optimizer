@@ -11,12 +11,12 @@
 
   <br/>
 
-  **[🇻🇳 Tiếng Việt](README.md)** · **[🇺🇸 English](README_EN.md)** · **🇨🇳 简体中文**
+  **[🇻🇳 Tiếng Việt](README.md)** · **[🇺🇸 English](README_EN.md)** · **🇨🇳 简体中文** · **[🇷🇺 Русский](README_RU.md)**
 
   <br/>
 
   **[🌐 官网介绍与在线 WebUI 演示](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
-  **[⬇️ 下载模块 v2.1.0 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.1.0/RAM_Storage_Optimizer_v2.1.0_huyzxr.zip)** ·
+  **[⬇️ 下载模块 v2.1.1 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.1.1/RAM_Storage_Optimizer_v2.1.1_huyzxr.zip)** ·
   **[📜 更新日志](CHANGELOG.md)**
 
 </div>
@@ -25,7 +25,7 @@
 
 ## 项目简介
 
-**RAM & Storage Optimizer v2.1.0** 是一款支持多语言（**越南语 · English · 简体中文**）的 **KernelSU / KernelSU Next / APatch / Magisk** 内核级优化模块，针对 **Linux GKI 6.1+** 提供全面且真实的 **内存 (RAM/ZRAM)**、**闪存 (UFS 4.0 / F2FS)** 与 **系统流畅度 (CPU WALT 触控加速、uclamp、Adreno GPU、ART 应用编译、动画缩放、TCP 低延迟)** 调优——**无玄学参数、不锁高频、零常驻后台守护进程**。
+**RAM & Storage Optimizer v2.1.1** 是一款支持多语言（**越南语 · English · 简体中文 · Русский**）的 **KernelSU / KernelSU Next / APatch / Magisk** 内核级优化模块，针对 **Linux GKI 6.1+** 提供全面且真实的 **内存 (RAM/ZRAM)**、**闪存 (UFS 4.0 / F2FS)** 与 **系统流畅度 (CPU WALT 触控加速、uclamp、Adreno GPU、ART 应用编译、动画缩放、TCP 低延迟)** 调优——**无玄学参数、不锁高频、零常驻后台守护进程**。
 
 基于 **骁龙 8s Gen 3 (SM8635 / PD2352)** 实测打造，采用全动态节点与频表探测，完美兼容 **OriginOS 5 (Android 15)**、**OriginOS 6 (Android 16)** 及其他 Android 14–16 设备。
 
@@ -50,8 +50,8 @@
 - **FSTRIM + 6 秒安全 F2FS GC**：带 `trap` 异常保护，确保 `gc_urgent` 始终归零。
 - **100% 安全缓存与日志清理**：仅调用 `pm trim-caches`、清理 `Android/data/*/cache/*`、清理 `tombstones`/`anr`/`dropbox` 及 `pm art cleanup`，绝不触碰个人照片、聊天、登录数据、`code_cache` 或 `Android/obb`。
 
-### 4. 多语言 WebUI（VI / EN / 中文）与零守护进程
-- 自动匹配系统语言并支持右上角一键切换 `VI | EN | 中文`；首次开机自动备份 `stock_snapshot.conf`，切换系统默认或卸载模块均可完整还原。
+### 4. 多语言 WebUI（VI / EN / 中文 / RU）与零守护进程
+- 自动匹配系统语言并支持右上角一键切换 `VI | EN | 中文 | RU`；首次开机自动备份 `stock_snapshot.conf`，切换系统默认或卸载模块均可完整还原。
 - **0 KB 后台常驻**：`service.sh` 开机应用后立即退出，零额外耗电。
 
 ---
@@ -66,7 +66,7 @@
 | **KernelSU / KSU Next / APatch** | ✅ 完整支持 | 原生 WebUI + Action 按钮 + `updateJson` 在线更新 |
 | **Magisk 27+** | ✅ 完整支持 | Action + `updateJson`（搭配 **WebUI-X** 打开 WebUI） |
 
-1. 前往 **[Releases](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/latest)** 下载 `RAM_Storage_Optimizer_v2.1.0_huyzxr.zip`。
+1. 前往 **[Releases](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/latest)** 下载 `RAM_Storage_Optimizer_v2.1.1_huyzxr.zip`。
 2. 在 **KernelSU / APatch / Magisk Manager** 中刷入并**重启设备**。
 3. 打开模块 **WebUI** 实时查看系统状态、切换模式或一键优化。
 
