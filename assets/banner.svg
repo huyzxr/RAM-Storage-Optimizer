@@ -58,7 +58,7 @@
     <!-- Frosted Eyebrow Pill -->
     <rect x="76" y="13" width="356" height="34" rx="17" fill="url(#glassCard)" stroke="url(#glassStroke)" stroke-width="1"/>
     <circle cx="96" cy="30" r="4.5" fill="#30d158"/>
-    <text x="110" y="34.5" fill="#e5eefc" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif" font-size="13.5" font-weight="600">v2.3.0 · iOS 18/26 Liquid Glass · Kernel 6.1+</text>
+    <text x="110" y="34.5" fill="#e5eefc" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif" font-size="13.5" font-weight="600">v2.3.1 · iOS 18/26 Liquid Glass · Kernel 6.1+</text>
 
     <!-- Main Title -->
     <text x="0" y="122" fill="url(#titleGrad)" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="48" font-weight="800" letter-spacing="-1.2">RAM &amp; Storage Optimizer</text>

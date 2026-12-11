@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>RAM &amp; Storage Optimizer v2.3.0 — iOS Liquid Glass · @huyzxr</title>
+  <title>RAM &amp; Storage Optimizer v2.3.1 — iOS Liquid Glass · @huyzxr</title>
   <meta name="description" content="iOS 18/26 Liquid Glass WebUI (Auto Light/Dark) · Smart kernel-level RAM (MGLRU, ZRAM), Storage (UFS 4.0, F2FS GC/TRIM), TCP fq_codel & Thermal-Aware Gaming Magisk/KernelSU/APatch module by @huyzxr." />
   <style>
     /* ============================================================
@@ -768,9 +768,9 @@
           <button class="lang-btn" data-lang="ru" type="button">RU</button>
         </div>
         <button id="btnTheme" class="icon-pill-btn" type="button" aria-label="Theme"></button>
-        <a class="nav-dl" href="https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.0/RAM_Storage_Optimizer_v2.3.0_huyzxr.zip">
+        <a class="nav-dl" href="https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.1/RAM_Storage_Optimizer_v2.3.1_huyzxr.zip">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>v2.3.0</span>
+          <span>v2.3.1</span>
         </a>
       </div>
     </nav>
@@ -781,7 +781,7 @@
     <section class="hero">
       <div class="hero-eyebrow">
         <span class="eyebrow-dot"></span>
-        <span data-i18n="eyebrow">v2.3.0 · Giao diện iOS 18/26 Liquid Glass · Kernel 6.1+ GKI · @huyzxr</span>
+        <span data-i18n="eyebrow">v2.3.1 · Giao diện iOS 18/26 Liquid Glass · Kernel 6.1+ GKI · @huyzxr</span>
       </div>
       <h1>
         <span data-i18n="heroTitle1">Tối ưu RAM &amp; Bộ nhớ</span><br />
@@ -791,9 +791,9 @@
         Module Magisk / KernelSU / APatch tinh gọn bậc nhất cho Android 14–16 (GKI 6.1+): MGLRU, ZRAM an toàn, UFS 4.0, F2FS GC/TRIM, TCP fq_codel, Gaming ổn định FPS và WebUI phong cách iOS 18/26 tự động Sáng/Tối.
       </p>
       <div class="hero-actions">
-        <a class="btn-apple primary" href="https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.0/RAM_Storage_Optimizer_v2.3.0_huyzxr.zip">
+        <a class="btn-apple primary" href="https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.1/RAM_Storage_Optimizer_v2.3.1_huyzxr.zip">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span data-i18n="ctaDownload">Tải xuống v2.3.0 (.zip · 55 KB)</span>
+          <span data-i18n="ctaDownload">Tải xuống v2.3.1 (.zip · 56 KB)</span>
         </a>
         <a class="btn-apple glass" href="#preview" data-i18n="ctaPreview">Trải nghiệm WebUI iOS trực tiếp</a>
         <a class="btn-apple glass" href="https://github.com/huyzxr/RAM-Storage-Optimizer" target="_blank" rel="noopener">GitHub Repo ↗</a>
@@ -940,9 +940,9 @@
           <span class="ic-sq ic-orange" aria-hidden="true">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
           </span>
-          <h3 data-i18n="f5T">Biên dịch ARM64 ART chạy nền</h3>
-          <p data-i18n="f5D">Hỗ trợ speed-profile (khuyên dùng, gọn nhẹ) và speed (tối đa) cho app người dùng, có thanh tiến độ trực tiếp và nút Dừng an toàn bất cứ lúc nào.</p>
-          <div class="bento-tags"><span class="bento-tag">speed-profile</span><span class="bento-tag">pm art cleanup</span></div>
+          <h3 data-i18n="f5T">Biên dịch &amp; Xóa biên dịch ART 1 chạm</h3>
+          <p data-i18n="f5D">Hỗ trợ biên dịch speed-profile / speed kèm nút Xóa biên dịch ART (pm delete-dexopt + cleanup) giải phóng hàng chục GB bộ nhớ an toàn 100%, có thanh tiến độ trực tiếp.</p>
+          <div class="bento-tags"><span class="bento-tag">speed-profile</span><span class="bento-tag">delete-dexopt</span></div>
         </article>
 
         <article class="bento-card">
@@ -989,8 +989,8 @@
       <div class="steps-grid">
         <div class="glass-panel">
           <div class="step-num">1</div>
-          <h3 style="margin:0 0 6px;font-size:16px;" data-i18n="s1T">Tải file module v2.3.0</h3>
-          <p style="margin:0;font-size:13.5px;color:var(--label-2);" data-i18n="s1D">Tải gói RAM_Storage_Optimizer_v2.3.0_huyzxr.zip từ GitHub Releases và đối chiếu SHA-256 bên dưới.</p>
+          <h3 style="margin:0 0 6px;font-size:16px;" data-i18n="s1T">Tải file module v2.3.1</h3>
+          <p style="margin:0;font-size:13.5px;color:var(--label-2);" data-i18n="s1D">Tải gói RAM_Storage_Optimizer_v2.3.1_huyzxr.zip từ GitHub Releases và đối chiếu SHA-256 bên dưới.</p>
         </div>
         <div class="glass-panel">
           <div class="step-num">2</div>
@@ -1006,8 +1006,8 @@
 
       <div class="glass-panel sha-bar">
         <div>
-          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--label-2);margin-bottom:3px;">SHA-256 · RAM_Storage_Optimizer_v2.3.0_huyzxr.zip</div>
-          <div id="shaText" class="sha-code">c64fdff7c1a08445aaaf6fbce47322046e455a0f4fd8a6fd3fa5d3f439eecd2b</div>
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--label-2);margin-bottom:3px;">SHA-256 · RAM_Storage_Optimizer_v2.3.1_huyzxr.zip</div>
+          <div id="shaText" class="sha-code">012e3791e5059e4c09595dac4c75092bdcd11ef35a3bcb8e450891c62f9da8af</div>
         </div>
         <button id="btnCopySha" class="copy-btn" type="button" data-i18n="copySha">Sao chép SHA-256</button>
       </div>
@@ -1028,10 +1028,10 @@
 
     <footer>
       <div class="foot-row">
-        <div>© 2026 <strong>@huyzxr</strong> · RAM &amp; Storage Optimizer v2.3.0 · MIT License</div>
+        <div>© 2026 <strong>@huyzxr</strong> · RAM &amp; Storage Optimizer v2.3.1 · MIT License</div>
         <div class="foot-links">
           <a href="https://github.com/huyzxr/RAM-Storage-Optimizer" target="_blank" rel="noopener">GitHub</a>
-          <a href="https://github.com/huyzxr/RAM-Storage-Optimizer/releases/tag/v2.3.0" target="_blank" rel="noopener">Release v2.3.0</a>
+          <a href="https://github.com/huyzxr/RAM-Storage-Optimizer/releases/tag/v2.3.1" target="_blank" rel="noopener">Release v2.3.1</a>
           <a href="https://github.com/huyzxr/RAM-Storage-Optimizer/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
           <a href="https://raw.githubusercontent.com/huyzxr/RAM-Storage-Optimizer/main/update.json" target="_blank" rel="noopener">update.json</a>
         </div>
@@ -1043,11 +1043,11 @@
     const I18N = {
       vi: {
         navPreview: "WebUI iOS", navFeatures: "Tính năng", navProfiles: "Chế độ", navInstall: "Cài đặt",
-        eyebrow: "v2.3.0 · Giao diện iOS 18/26 Liquid Glass · Kernel 6.1+ GKI · @huyzxr",
+        eyebrow: "v2.3.1 · Giao diện iOS 18/26 Liquid Glass · Kernel 6.1+ GKI · @huyzxr",
         heroTitle1: "Tối ưu RAM & Bộ nhớ",
         heroTitle2: "chuẩn Liquid Glass iOS.",
         heroSub: "Module Magisk / KernelSU / APatch tinh gọn bậc nhất cho Android 14–16 (GKI 6.1+): MGLRU, ZRAM an toàn, UFS 4.0, F2FS GC/TRIM, TCP fq_codel, Gaming ổn định FPS và WebUI phong cách iOS 18/26 tự động Sáng/Tối.",
-        ctaDownload: "Tải xuống v2.3.0 (.zip · 55 KB)",
+        ctaDownload: "Tải xuống v2.3.1 (.zip · 56 KB)",
         ctaPreview: "Trải nghiệm WebUI iOS trực tiếp",
         st1: "Giao diện Liquid Glass tự động theo Sáng / Tối hệ thống",
         st2: "Zero Daemon — không chạy nền hao pin, chỉ bật tính năng thuần lợi ích",
@@ -1077,8 +1077,8 @@
         f3D: "Ưu tiên RAM vật lý (swappiness=40), giữ đệm ~110 MB chống khựng tải map, UFS none & giữ CPU/GPU mát để OriginOS không bóp GPU xuống 255 MHz.",
         f4T: "Chống nghẽn mạng TCP (fq_codel)",
         f4D: "Tắt tcp_slow_start_after_idle, bật TCP Fast Open (3), giới hạn notsent_lowat và dùng fq_codel giúp giảm bufferbloat & hạn chế vọt ping khi mạng bận.",
-        f5T: "Biên dịch ARM64 ART chạy nền",
-        f5D: "Hỗ trợ speed-profile (khuyên dùng, gọn nhẹ) và speed (tối đa) cho app người dùng, có thanh tiến độ trực tiếp và nút Dừng an toàn bất cứ lúc nào.",
+        f5T: "Biên dịch & Xóa biên dịch ART 1 chạm",
+        f5D: "Hỗ trợ speed-profile / speed kèm nút Xóa biên dịch ART (pm delete-dexopt + cleanup) giúp giải phóng ngay hàng GB bộ nhớ an toàn 100%, có thanh tiến độ trực tiếp.",
         f6T: "Zero Daemon & Khôi phục gốc 1 chạm",
         f6D: "Ghi thông số lúc khởi động rồi thoát hoàn toàn — 0 tiến trình chạy ngầm. Chụp sẵn toàn bộ thông số gốc ngay lần đầu chạy để hoàn nguyên 100% khi cần.",
         profKicker: "4 CHẾ ĐỘ LINH HOẠT",
@@ -1086,8 +1086,8 @@
         tabBal: "Cân bằng ★", tabMulti: "Đa nhiệm", tabGame: "Gaming FPS", tabStock: "Mặc định gốc",
         instKicker: "CÀI ĐẶT TRONG 30 GIÂY",
         instTitle: "Sẵn sàng cho KernelSU, APatch & Magisk",
-        s1T: "Tải file module v2.3.0",
-        s1D: "Tải gói RAM_Storage_Optimizer_v2.3.0_huyzxr.zip từ GitHub Releases và đối chiếu SHA-256 bên dưới.",
+        s1T: "Tải file module v2.3.1",
+        s1D: "Tải gói RAM_Storage_Optimizer_v2.3.1_huyzxr.zip từ GitHub Releases và đối chiếu SHA-256 bên dưới.",
         s2T: "Flash & Khởi động lại",
         s2D: "Cài trực tiếp trong KernelSU / APatch / Magisk Manager. Cấu hình cũ của bạn được giữ nguyên tự động.",
         s3T: "Mở WebUI iOS Liquid Glass",
@@ -1133,11 +1133,11 @@
       },
       en: {
         navPreview: "iOS WebUI", navFeatures: "Features", navProfiles: "Profiles", navInstall: "Install",
-        eyebrow: "v2.3.0 · iOS 18/26 Liquid Glass UI · Kernel 6.1+ GKI · @huyzxr",
+        eyebrow: "v2.3.1 · iOS 18/26 Liquid Glass UI · Kernel 6.1+ GKI · @huyzxr",
         heroTitle1: "RAM & Storage Tuning,",
         heroTitle2: "crafted in iOS Liquid Glass.",
         heroSub: "Precision kernel optimizer for Android 14–16 (GKI 6.1+) via Magisk / KernelSU / APatch: MGLRU, safe ZRAM, UFS 4.0, F2FS GC/TRIM, fq_codel TCP, Thermal-Aware Gaming, and an adaptive Light/Dark iOS 18/26 WebUI.",
-        ctaDownload: "Download v2.3.0 (.zip · 55 KB)",
+        ctaDownload: "Download v2.3.1 (.zip · 56 KB)",
         ctaPreview: "Try Interactive iOS WebUI",
         st1: "iOS 18/26 Liquid Glass UI with Auto, Light & Dark themes",
         st2: "Zero Daemon — 0% background drain, pure zero-tradeoff defaults",
@@ -1167,8 +1167,8 @@
         f3D: "Prioritizes physical RAM (swappiness=40), ~110 MB burst headroom, UFS none scheduler, and keeps thermals cool to prevent 255 MHz GPU throttling.",
         f4T: "Low-Bufferbloat TCP (fq_codel)",
         f4D: "Disables tcp_slow_start_after_idle, enables TCP Fast Open (3), caps notsent_lowat, and activates fq_codel to tame ping spikes under load.",
-        f5T: "Background ARM64 ART Compiler",
-        f5D: "Supports speed-profile (recommended) and full speed pre-compilation for user apps with live progress bar and instant Stop control.",
+        f5T: "1-Tap ART Compiler & Clear ART",
+        f5D: "Supports speed-profile / speed compilation plus 1-tap Clear ART (pm delete-dexopt + cleanup) to reclaim gigabytes of storage safely with live progress.",
         f6T: "Zero Daemon & 1-Tap Stock Restore",
         f6D: "Applies kernel settings on boot and exits cleanly — 0 background processes. Snapshots factory defaults on first run for instant 100% rollback.",
         profKicker: "4 INSTANT PROFILES",
@@ -1176,8 +1176,8 @@
         tabBal: "Balanced ★", tabMulti: "Multitask", tabGame: "Gaming FPS", tabStock: "Stock",
         instKicker: "30-SECOND SETUP",
         instTitle: "Ready for KernelSU, APatch & Magisk",
-        s1T: "Download v2.3.0 ZIP",
-        s1D: "Grab RAM_Storage_Optimizer_v2.3.0_huyzxr.zip from GitHub Releases and verify its SHA-256 below.",
+        s1T: "Download v2.3.1 ZIP",
+        s1D: "Grab RAM_Storage_Optimizer_v2.3.1_huyzxr.zip from GitHub Releases and verify its SHA-256 below.",
         s2T: "Flash & Reboot",
         s2D: "Install via KernelSU, APatch, or Magisk Manager. Your existing configuration is preserved automatically.",
         s3T: "Open iOS Liquid Glass WebUI",
@@ -1223,11 +1223,11 @@
       },
       zh: {
         navPreview: "iOS 界面", navFeatures: "特性", navProfiles: "模式", navInstall: "安装",
-        eyebrow: "v2.3.0 · iOS 18/26 液态玻璃 UI · Kernel 6.1+ GKI · @huyzxr",
+        eyebrow: "v2.3.1 · iOS 18/26 液态玻璃 UI · Kernel 6.1+ GKI · @huyzxr",
         heroTitle1: "内存与存储深度优化",
         heroTitle2: "焕新 iOS 液态玻璃体验。",
         heroSub: "专为 Android 14–16 (GKI 6.1+) 打造的 Magisk / KernelSU / APatch 精简内核模块：MGLRU、安全 ZRAM、UFS 4.0、F2FS GC/TRIM、fq_codel 低延迟 TCP、温控稳帧游戏模式与自动浅色/深色 iOS 18/26 WebUI。",
-        ctaDownload: "下载 v2.3.0 (.zip · 55 KB)",
+        ctaDownload: "下载 v2.3.1 (.zip · 56 KB)",
         ctaPreview: "在线体验 iOS WebUI",
         st1: "iOS 18/26 液态玻璃界面，支持跟随系统自动切换浅色/深色",
         st2: "Zero Daemon 零后台驻留，默认仅开启零副作用核心优化",
@@ -1257,8 +1257,8 @@
         f3D: "优先使用物理内存 (swappiness=40)，预留 ~110 MB 突发缓冲，切换 UFS none 并控温避免 GPU 锁频 255 MHz。",
         f4T: "低缓冲膨胀 TCP (fq_codel)",
         f4D: "关闭 tcp_slow_start_after_idle、启用 TCP Fast Open (3)、限制 notsent_lowat 并启用 fq_codel 缓解高负载跳 Ping。",
-        f5T: "后台 ARM64 ART 编译",
-        f5D: "支持 speed-profile（推荐省空间）与 speed（全量极速）预编译，实时显示进度并可随时停止。",
+        f5T: "ART 编译与一键清除编译",
+        f5D: "支持 speed-profile / speed 预编译及一键清除 ART 编译（pm delete-dexopt + cleanup）安全释放数 GB 空间，实时显示进度。",
         f6T: "零常驻后台 & 一键恢复出厂",
         f6D: "开机写入参数后即退出，0 常驻进程；首次运行自动快照原厂值，随时 100% 无损还原。",
         profKicker: "4 种场景模式",
@@ -1266,8 +1266,8 @@
         tabBal: "均衡模式 ★", tabMulti: "极限多任务", tabGame: "游戏稳帧", tabStock: "恢复默认",
         instKicker: "30 秒快速安装",
         instTitle: "完美支持 KernelSU、APatch 与 Magisk",
-        s1T: "下载 v2.3.0 安装包",
-        s1D: "从 GitHub Releases 下载 RAM_Storage_Optimizer_v2.3.0_huyzxr.zip 并核对下方 SHA-256。",
+        s1T: "下载 v2.3.1 安装包",
+        s1D: "从 GitHub Releases 下载 RAM_Storage_Optimizer_v2.3.1_huyzxr.zip 并核对下方 SHA-256。",
         s2T: "刷入并重启",
         s2D: "在 KernelSU / APatch / Magisk 管理器中直接刷入，原有自定义配置将自动保留。",
         s3T: "打开 iOS 液态玻璃 WebUI",
@@ -1313,11 +1313,11 @@
       },
       ru: {
         navPreview: "iOS WebUI", navFeatures: "Функции", navProfiles: "Профили", navInstall: "Установка",
-        eyebrow: "v2.3.0 · Интерфейс iOS 18/26 Liquid Glass · Kernel 6.1+ GKI · @huyzxr",
+        eyebrow: "v2.3.1 · Интерфейс iOS 18/26 Liquid Glass · Kernel 6.1+ GKI · @huyzxr",
         heroTitle1: "Оптимизация RAM и памяти",
         heroTitle2: "в стиле iOS Liquid Glass.",
         heroSub: "Модуль Magisk / KernelSU / APatch для Android 14–16 (GKI 6.1+): MGLRU, безопасный ZRAM, UFS 4.0, F2FS GC/TRIM, TCP fq_codel, игровой режим Perf-per-Watt и адаптивный Светлый/Тёмный WebUI в стиле iOS 18/26.",
-        ctaDownload: "Скачать v2.3.0 (.zip · 55 КБ)",
+        ctaDownload: "Скачать v2.3.1 (.zip · 56 КБ)",
         ctaPreview: "Интерактивное демо iOS WebUI",
         st1: "Стиль iOS 18/26 Liquid Glass с темами Авто / Светлая / Тёмная",
         st2: "Zero Daemon — 0% расхода батареи в фоне, только полезные опции",
@@ -1347,8 +1347,8 @@
         f3D: "Приоритет физической ОЗУ (swappiness=40), буфер ~110 МБ, UFS none и контроль нагрева без сброса GPU до 255 МГц.",
         f4T: "Снижение bufferbloat TCP (fq_codel)",
         f4D: "Отключает tcp_slow_start_after_idle, включает Fast Open (3), ограничивает notsent_lowat и активирует fq_codel против скачков пинга.",
-        f5T: "Фоновая компиляция ARM64 ART",
-        f5D: "Режимы speed-profile (рекомендуется) и speed с живым прогресс-баром и мгновенной кнопкой остановки.",
+        f5T: "Компиляция и удаление ART в 1 клик",
+        f5D: "Поддерживает speed-profile / speed и безопасную очистку компиляции ART (pm delete-dexopt + cleanup) с освобождением гигабайтов памяти и прогресс-баром.",
         f6T: "Zero Daemon и откат в 1 клик",
         f6D: "Применяет параметры при загрузке и завершается — 0 фоновых процессов. При первом запуске делает снимок заводских настроек.",
         profKicker: "4 МГНОВЕННЫХ ПРОФИЛЯ",
@@ -1356,8 +1356,8 @@
         tabBal: "Баланс ★", tabMulti: "Многозадачн.", tabGame: "Игры FPS", tabStock: "Сток",
         instKicker: "УСТАНОВКА ЗА 30 СЕКУНД",
         instTitle: "Готово для KernelSU, APatch и Magisk",
-        s1T: "Скачайте ZIP v2.3.0",
-        s1D: "Загрузите RAM_Storage_Optimizer_v2.3.0_huyzxr.zip из GitHub Releases и проверьте SHA-256 ниже.",
+        s1T: "Скачайте ZIP v2.3.1",
+        s1D: "Загрузите RAM_Storage_Optimizer_v2.3.1_huyzxr.zip из GitHub Releases и проверьте SHA-256 ниже.",
         s2T: "Установите и перезагрузите",
         s2D: "Прошейте модуль в KernelSU, APatch или Magisk Manager. Ваши прежние настройки сохранятся автоматически.",
         s3T: "Откройте WebUI iOS Liquid Glass",

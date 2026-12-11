@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.3.0 iOS Liquid Glass Banner" width="100%" />
+  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.3.1 iOS Liquid Glass Banner" width="100%" />
 
   <br/><br/>
 
@@ -15,8 +15,8 @@
 
   <br/>
 
-  **[🌐 Trang Giới Thiệu & Demo WebUI iOS v2.3.0](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
-  **[⬇️ Tải Module (.zip) v2.3.0](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.0/RAM_Storage_Optimizer_v2.3.0_huyzxr.zip)** ·
+  **[🌐 Trang Giới Thiệu & Demo WebUI iOS v2.3.1](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
+  **[⬇️ Tải Module (.zip) v2.3.1](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.1/RAM_Storage_Optimizer_v2.3.1_huyzxr.zip)** ·
   **[📜 Changelog](CHANGELOG.md)**
 
 </div>
@@ -25,7 +25,7 @@
 
 ## Giới thiệu
 
-**RAM & Storage Optimizer v2.3.0** là module root đa ngôn ngữ (**Tiếng Việt · English · 简体中文 · Русский**) dành cho **KernelSU / KernelSU Next / APatch / Magisk**, trang bị **WebUI phong cách iOS 18 / 26 Liquid Glass (hỗ trợ cả Sáng & Tối tự động)** và tối ưu sâu **RAM (MGLRU, ZRAM)**, **UFS 4.0 / F2FS**, **TCP (`fq_codel`)** cùng **Gaming ổn định FPS chống bóp nhiệt** ở cấp độ nhân Linux (`GKI 6.1+`).
+**RAM & Storage Optimizer v2.3.1** là module root đa ngôn ngữ (**Tiếng Việt · English · 简体中文 · Русский**) dành cho **KernelSU / KernelSU Next / APatch / Magisk**, trang bị **WebUI phong cách iOS 18 / 26 Liquid Glass (hỗ trợ cả Sáng & Tối tự động)** và tối ưu sâu **RAM (MGLRU, ZRAM)**, **UFS 4.0 / F2FS**, **TCP (`fq_codel`)** cùng **Gaming ổn định FPS chống bóp nhiệt** ở cấp độ nhân Linux (`GKI 6.1+`).
 
 - **Mặc định tinh gọn (Best-Only Defaults)**: Chỉ bật sẵn những tinh chỉnh thuần lợi ích, không tốn thêm pin, không sinh thêm nhiệt.
 - **Zero Daemon**: Ghi thông số lúc khởi động rồi thoát sạch, **0 tiến trình chạy nền**.
@@ -33,7 +33,9 @@
 
 ---
 
-## Mới trong v2.3.0 — Giao diện iOS 18/26 Liquid Glass
+## Mới trong v2.3.1 — Giao diện iOS 18/26 Liquid Glass & Xóa biên dịch ART 1 chạm
+
+- **Nút 1 chạm Xóa biên dịch ART (Giải phóng bộ nhớ)**: Dùng lệnh chính chủ `pm delete-dexopt` (tự dự phòng `cmd package compile --reset`) + `pm art cleanup` cho toàn bộ ứng dụng người dùng kèm thanh tiến độ trực tiếp, nút Dừng và báo dung lượng vừa giải phóng (`+MB / +GB`) — **an toàn dữ liệu 100%**.
 
 - **Tự động Sáng / Tối (`Auto / Light / Dark`)**: Tự theo chế độ giao diện của máy và có nút chuyển nhanh ngay trên thanh kính mờ nổi.
 - **3 Vòng tròn giám sát kiểu Apple Widget**: Theo dõi trực tiếp `%` và dung lượng **RAM vật lý**, **ZRAM nén**, **Bộ nhớ `/data` F2FS** mượt mà.
@@ -87,12 +89,12 @@
 
 ## Cài đặt & Xác thực (Checksum)
 
-1. Tải **[RAM_Storage_Optimizer_v2.3.0_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.0/RAM_Storage_Optimizer_v2.3.0_huyzxr.zip)**.
+1. Tải **[RAM_Storage_Optimizer_v2.3.1_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.1/RAM_Storage_Optimizer_v2.3.1_huyzxr.zip)**.
 2. Flash trực tiếp trong **KernelSU / APatch / Magisk** rồi khởi động lại máy.
 3. Mở **WebUI** để điều khiển bằng giao diện iOS Liquid Glass (trên Magisk dùng kèm **WebUI-X**).
 
 ```text
-SHA-256: c64fdff7c1a08445aaaf6fbce47322046e455a0f4fd8a6fd3fa5d3f439eecd2b
+SHA-256: 012e3791e5059e4c09595dac4c75092bdcd11ef35a3bcb8e450891c62f9da8af
 ```
 
 ---

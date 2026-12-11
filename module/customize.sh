@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# customize.sh — RAM & Storage Optimizer v2.3.0 (@huyzxr) · VI / EN / 中文 / RU
+# customize.sh — RAM & Storage Optimizer v2.3.1 (@huyzxr) · VI / EN / 中文 / RU
 
 _loc="$(getprop persist.sys.locale 2>/dev/null)"
 [ -z "$_loc" ] && _loc="$(getprop persist.sys.language 2>/dev/null)"
@@ -21,7 +21,7 @@ t() {
 }
 
 ui_print "================================================"
-ui_print "  RAM & Storage Optimizer v2.3.0 (VI/EN/中文/RU)"
+ui_print "  RAM & Storage Optimizer v2.3.1 (VI/EN/中文/RU)"
 ui_print "  iOS Liquid Glass UI · Thermal-Aware · @huyzxr "
 ui_print "================================================"
 
@@ -114,8 +114,8 @@ EOF
 fi
 
 ui_print ""
-ui_print "=== $(t 'MỚI TRONG v2.3.0' 'NEW IN v2.3.0' 'v2.3.0 更新亮点' 'НОВОЕ В v2.3.0') ==="
-ui_print "+ $(t 'Giao diện WebUI phong cách iOS 18/26 Liquid Glass hoàn toàn mới (Sáng / Tối / Tự động)' 'All-new iOS 18/26 Liquid Glass WebUI with Auto, Light & Dark themes' '全新 iOS 18/26 液态玻璃风格 WebUI（支持自动 / 浅色 / 深色模式）' 'Полностью новый WebUI в стиле iOS 18/26 Liquid Glass (Авто / Светлая / Тёмная тема)')"
-ui_print "+ $(t 'Vòng tròn giám sát trực quan RAM / ZRAM / F2FS, danh sách iOS Inset Grouped & công tắc mượt' 'Circular telemetry rings (RAM/ZRAM/F2FS), iOS Inset Grouped rows & spring switches' '环形实时监控仪表（RAM/ZRAM/F2FS）、iOS 分组玻璃列表与顺滑开关' 'Круговые индикаторы RAM/ZRAM/F2FS, списки iOS Inset Grouped и плавные тумблеры')"
+ui_print "=== $(t 'MỚI TRONG v2.3.1' 'NEW IN v2.3.1' 'v2.3.1 更新亮点' 'НОВОЕ В v2.3.1') ==="
+ui_print "+ $(t 'Thêm nút 1 chạm Xóa biên dịch ART (pm delete-dexopt + cleanup) ngay trong WebUI kèm thanh tiến độ & báo dung lượng giải phóng' 'Added 1-tap Clear ART Compilation (pm delete-dexopt + cleanup) in WebUI with live progress & freed storage report' 'WebUI 新增一键清除 ART 编译（pm delete-dexopt + cleanup），带实时进度条与释放空间统计' 'Добавлена кнопка 1-клик удаления компиляции ART (pm delete-dexopt + cleanup) с прогресс-баром и отчётом об освобождённом месте')"
+ui_print "+ $(t 'Giao diện WebUI phong cách iOS 18/26 Liquid Glass (Sáng / Tối / Tự động), 3 vòng tròn giám sát RAM/ZRAM/F2FS' 'iOS 18/26 Liquid Glass WebUI (Auto / Light / Dark) with 3 circular telemetry rings (RAM/ZRAM/F2FS)' 'iOS 18/26 液态玻璃风格 WebUI（自动 / 浅色 / 深色）与 RAM/ZRAM/F2FS 三环监控' 'WebUI в стиле iOS 18/26 Liquid Glass (Авто / Светлая / Тёмная) и 3 круговых виджета RAM/ZRAM/F2FS')"
 ui_print "+ $(t 'Giữ nguyên mặc định tinh gọn, chế độ Gaming Perf-per-Watt & 0% xung đột' 'Keeps best-only defaults, Perf-per-Watt Gaming mode & zero-daemon efficiency' '延续零副作用默认配置、能效优先游戏模式与零常驻后台设计' 'Сохранены оптимальные умолчания, игровой режим Perf-per-Watt и Zero Daemon')"
 ui_print "================================================"

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>RAM &amp; Storage Optimizer v2.3.0 — iOS Liquid Glass Live Preview · @huyzxr</title>
+  <title>RAM &amp; Storage Optimizer v2.3.1 — iOS Liquid Glass Live Preview · @huyzxr</title>
   <style>
     /* ============================================================
        iOS 18 / 26 Liquid Glass Design System — Auto / Light / Dark
@@ -791,6 +791,23 @@
     .tool-btn .t-main { font-size: 13.5px; font-weight: 650; letter-spacing: -0.015em; display: block; }
     .tool-btn .t-sub { font-size: 11.5px; color: var(--label-2); line-height: 1.32; display: block; }
 
+    .tool-btn-reset {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: 16px;
+      border: 0.5px solid rgba(255, 59, 48, 0.24);
+      background: var(--red-soft);
+      color: var(--label);
+      transition: transform 0.14s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.18s ease;
+    }
+    .tool-btn-reset:active { transform: scale(0.975); opacity: 0.85; }
+    .tool-btn-reset .t-main { font-size: 13.5px; font-weight: 650; color: var(--red); display: block; letter-spacing: -0.015em; }
+    .tool-btn-reset .t-sub { font-size: 11.5px; color: var(--label-2); line-height: 1.32; display: block; }
+
     .result-box {
       display: none;
       background: var(--glass-bg-sub);
@@ -1144,7 +1161,7 @@
     <!-- LARGE iOS TITLE & LIVE STATUS CAPSULES -->
     <header class="ios-hero">
       <div class="hero-title-row">
-        <h1 class="large-title">RAM &amp; Storage <span class="ver-pill">v2.3.0</span></h1>
+        <h1 class="large-title">RAM &amp; Storage <span class="ver-pill">v2.3.1</span></h1>
       </div>
       <p id="deviceSub" class="device-sub">… · @huyzxr</p>
       <div class="status-strip">
@@ -1531,6 +1548,15 @@
               <span class="t-sub" data-i18n="btnArtSpdSub">Biên dịch toàn bộ · Mở app cực nhanh</span>
             </button>
           </div>
+          <button id="btnArtReset" class="tool-btn-reset" type="button">
+            <span class="ic-badge sm ic-red" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            </span>
+            <span>
+              <span class="t-main" data-i18n="btnArtReset">Xóa biên dịch ART (Giải phóng bộ nhớ)</span>
+              <span class="t-sub" data-i18n="btnArtResetSub">Xóa mã biên dịch app người dùng · 100% an toàn dữ liệu</span>
+            </span>
+          </button>
           <div id="artProgressBox" class="art-progress">
             <div class="row-between">
               <strong id="artStatusTitle" style="font-size:13px;">…</strong>
@@ -1806,6 +1832,8 @@
         btnArtProfSub: "Khuyên dùng · Nhẹ bộ nhớ · ~1–3 phút",
         btnArtSpd: "Tối đa (speed)",
         btnArtSpdSub: "Biên dịch toàn bộ · Mở app cực nhanh",
+        btnArtReset: "Xóa biên dịch ART (Giải phóng bộ nhớ)",
+        btnArtResetSub: "Xóa mã biên dịch app người dùng · 100% an toàn dữ liệu",
         btnStop: "Dừng",
         advCardTitle: "Tinh chỉnh RAM & I/O nâng cao",
         swMglruTitle: "Bật MGLRU (Multi-Gen LRU)",
@@ -1842,6 +1870,9 @@
         artRunning: "Đang biên dịch ART",
         artDone: "Hoàn tất biên dịch ART",
         artStopped: "Đã dừng biên dịch ART",
+        artResetRunning: "Đang xóa biên dịch ART",
+        artResetDone: "Đã xóa xong biên dịch ART",
+        artResetStopped: "Đã dừng xóa biên dịch ART",
         artScan: "Đang quét…",
         busyApply: "Đang áp dụng chế độ",
         busyQuick: "Đang chạy tối ưu toàn diện (Kernel + RAM + Cache + FSTRIM & F2FS GC)…",
@@ -1917,6 +1948,8 @@
         btnArtProfSub: "Recommended · Compact · ~1–3 min",
         btnArtSpd: "Full (speed)",
         btnArtSpdSub: "Compile 100% code · Maximum launch speed",
+        btnArtReset: "Clear ART Compilation (Free Storage)",
+        btnArtResetSub: "Delete user-app AOT dexopt files · 100% safe for app data",
         btnStop: "Stop",
         advCardTitle: "Advanced RAM & I/O Tuning",
         swMglruTitle: "Enable MGLRU (Multi-Gen LRU)",
@@ -1953,6 +1986,9 @@
         artRunning: "Compiling ART",
         artDone: "ART Compile Done",
         artStopped: "ART Compile Stopped",
+        artResetRunning: "Clearing ART Compilation",
+        artResetDone: "ART Compilation Cleared",
+        artResetStopped: "ART Reset Stopped",
         artScan: "Scanning…",
         busyApply: "Applying profile",
         busyQuick: "Running all-in-one optimization (Kernel + RAM + Cache + TRIM/GC)…",
@@ -2028,6 +2064,8 @@
         btnArtProfSub: "推荐 · 省空间 · 约 1–3 分钟",
         btnArtSpd: "深度 (speed)",
         btnArtSpdSub: "100% 全量编译 · 极致启动速度",
+        btnArtReset: "清除 ART 编译（释放存储空间）",
+        btnArtResetSub: "删除用户应用 AOT 编译文件 · 绝不丢失应用数据",
         btnStop: "停止",
         advCardTitle: "高级内存与 I/O 调优",
         swMglruTitle: "启用 MGLRU（多代 LRU）",
@@ -2064,6 +2102,9 @@
         artRunning: "正在编译 ART",
         artDone: "ART 编译完成",
         artStopped: "已停止 ART 编译",
+        artResetRunning: "正在清除 ART 编译",
+        artResetDone: "ART 编译已清除",
+        artResetStopped: "已停止清除 ART 编译",
         artScan: "正在扫描…",
         busyApply: "正在应用模式",
         busyQuick: "正在执行一键全面优化（内核 + 内存 + 缓存 + TRIM/GC）…",
@@ -2139,6 +2180,8 @@
         btnArtProfSub: "Рекомендуется · Компактно · ~1–3 мин",
         btnArtSpd: "Полная (speed)",
         btnArtSpdSub: "Компиляция 100% кода · Макс. скорость",
+        btnArtReset: "Удалить компиляцию ART (Освободить память)",
+        btnArtResetSub: "Удаление AOT-файлов пользовательских приложений · 100% безопасно",
         btnStop: "Стоп",
         advCardTitle: "Расширенные настройки RAM и I/O",
         swMglruTitle: "Включить MGLRU (Multi-Gen LRU)",
@@ -2175,6 +2218,9 @@
         artRunning: "Компиляция ART",
         artDone: "Компиляция ART завершена",
         artStopped: "Компиляция ART остановлена",
+        artResetRunning: "Удаление компиляции ART",
+        artResetDone: "Компиляция ART удалена",
+        artResetStopped: "Удаление ART остановлено",
         artScan: "Сканирование…",
         busyApply: "Применение профиля",
         busyQuick: "Комплексная оптимизация (Ядро + ОЗУ + Кэш + TRIM/GC)…",
@@ -2279,7 +2325,7 @@
       if (state && label) showResult(label, "ok");
     }
 
-    // Interactive Browser Simulator (100% faithful to ramopt.sh v2.3.0 KV protocol)
+    // Interactive Browser Simulator (100% faithful to ramopt.sh v2.3.1 KV protocol)
     const SIM = {
       profile: "balanced",
       mglru: "1", vmaRa: "1", phantom: "0", sched: "auto",
@@ -2287,19 +2333,19 @@
       zramCustom: "0", zramSize: "12", zramAlgo: "lz4",
       memUsed: 5620000, cached: 4412000, swapUsed: 2384760,
       dataUsed: 142383140, dirtySegs: 44434, freeSegs: 14951,
-      artState: "idle", artMode: "speed-profile", artCur: 0, artTotal: 117, artTimer: null,
-      lastApply: "2026-12-11 00:20:00",
+      artState: "idle", artMode: "speed-profile", artCur: 0, artTotal: 115, artMsg: "", artTimer: null,
+      lastApply: "2026-12-11 09:26:00",
       logs: [
-        "[2026-12-11 00:18:02] Boot service started — RAM & Storage Optimizer v2.3.0",
-        "[2026-12-11 00:18:03] Snapshot verified (OriginOS 6 · SM8635 · GKI 6.1.145)",
-        "[2026-12-11 00:18:04] Applied profile=balanced (MGLRU=1, VMA_RA_OFF=1, NET=1, CPU=0, GPU=0, SCHED=vkyber)"
+        "[2026-12-11 09:20:02] Boot service started — RAM & Storage Optimizer v2.3.1",
+        "[2026-12-11 09:20:03] Snapshot verified (OriginOS 6 · SM8635 · GKI 6.1.145)",
+        "[2026-12-11 09:20:04] Applied profile=balanced (MGLRU=1, VMA_RA_OFF=1, NET=1, CPU=0, GPU=0, SCHED=vkyber)"
       ]
     };
 
     const SIM_PKGS = [
-      "com.android.chrome", "com.ss.android.ugc.trill", "com.facebook.katana",
+      "com.zhiliaoapp.musically", "com.lemon.lvoverseas", "com.facebook.katana",
       "com.google.android.youtube", "com.tencent.ig", "com.garena.game.kgvn",
-      "com.miHoYo.GenshinImpact", "org.telegram.messenger", "com.zing.zalo"
+      "com.miHoYo.GenshinImpact", "org.telegram.messenger", "com.shopee.vn"
     ];
 
     function simNow() {
@@ -2335,9 +2381,10 @@
       const origB = SIM.swapUsed * 1024;
       const ratio = SIM.zramAlgo === "zstd" ? 3.45 : (SIM.zramAlgo === "lzo-rle" ? 2.65 : 2.95);
       const comprB = Math.round(origB / ratio);
+      const artPkg = SIM.artState === "running" ? SIM_PKGS[SIM.artCur % SIM_PKGS.length] : SIM.artMsg;
 
       return [
-        "MOD_VER=2.3.0",
+        "MOD_VER=2.3.1",
         "DEVICE_BRAND=iQOO", "DEVICE_MODEL=PD2352", "SOC_NAME=CLIFFS", "KERNEL_VER=6.1.145-android14-11",
         `MEM_TOTAL_KB=${memTot}`, `MEM_USED_KB=${memUsed}`, `MEM_AVAIL_KB=${memTot - memUsed}`,
         `MEM_CACHED_KB=${SIM.cached}`, "MEM_SLAB_RECLAIM_KB=325000", "MEM_SLAB_UNRECLAIM_KB=498000", "MEM_VITAL_KB=767668",
@@ -2368,7 +2415,7 @@
         `NET_QDISC=${netOn ? "fq_codel" : "pfifo_fast"}`,
         `ANIM_WIN=${animVal}`, `ANIM_TRANS=${animVal}`, `ANIM_DUR=${animVal}`,
         `ART_STATE=${SIM.artState}`, `ART_MODE=${SIM.artMode}`, `ART_CUR=${SIM.artCur}`, `ART_TOTAL=${SIM.artTotal}`,
-        `ART_PKG=${SIM_PKGS[SIM.artCur % SIM_PKGS.length]}`,
+        `ART_PKG=${artPkg}`,
         `CFG_PROFILE=${SIM.profile}`, `CFG_LANG_UI=${curLang}`, `SYS_LANG=${curLang}`,
         `CFG_MGLRU=${SIM.mglru}`, `CFG_VMA_RA_OFF=${SIM.vmaRa}`, `CFG_PHANTOM_FIX=${SIM.phantom}`,
         `CFG_IO_SCHED=${SIM.sched}`, `CFG_CPU_OPT=${SIM.cpuOpt}`, `CFG_GPU_OPT=${SIM.gpuOpt}`, `CFG_NET_OPT=${SIM.netOpt}`,
@@ -2408,7 +2455,7 @@
             return resolve({ errno: 0, stdout: "OK=RAM +918 MB · ZRAM recompressed (2.95x → 3.24x)", stderr: "" });
           }
           if (cmd === "clean_cache") {
-            SIM.dataUsed = Math.max(120000000, SIM.dataUsed - 486000);
+            SIM.dataUsed = Math.max(105000000, SIM.dataUsed - 486000);
             simLog("Safe cache & crash logs cleaned: +474 MB");
             return resolve({ errno: 0, stdout: "OK=Cleaned app cache & tombstones/ANR (+474 MB)", stderr: "" });
           }
@@ -2424,7 +2471,7 @@
           }
           if (cmd === "quick_all") {
             SIM.memUsed = Math.max(4100000, SIM.memUsed - 880000);
-            SIM.dataUsed = Math.max(120000000, SIM.dataUsed - 420000);
+            SIM.dataUsed = Math.max(105000000, SIM.dataUsed - 420000);
             SIM.dirtySegs = Math.max(18000, SIM.dirtySegs - 4800);
             SIM.lastApply = simNow();
             simLog("Quick All-in-One optimize completed");
@@ -2434,31 +2481,36 @@
             simLog(`ZRAM applied: ${SIM.zramSize} GB (${SIM.zramAlgo})`);
             return resolve({ errno: 0, stdout: `OK=ZRAM ${SIM.zramSize} GB (${SIM.zramAlgo}) ✓`, stderr: "" });
           }
-          if (cmd === "art_compile_start") {
-            SIM.artMode = parts[1] || "speed-profile";
+          if (cmd === "art_compile_start" || cmd === "art_reset_start") {
+            const isReset = cmd === "art_reset_start";
+            SIM.artMode = isReset ? "reset" : (parts[1] || "speed-profile");
             SIM.artState = "running";
             SIM.artCur = 1;
             SIM.artTotal = 36;
+            SIM.artMsg = "";
             if (SIM.artTimer) clearInterval(SIM.artTimer);
             SIM.artTimer = setInterval(() => {
               if (SIM.artState !== "running") return;
-              SIM.artCur += 3;
+              SIM.artCur += 4;
+              if (isReset) SIM.dataUsed = Math.max(118000000, SIM.dataUsed - 1850000);
               if (SIM.artCur >= SIM.artTotal) {
                 SIM.artCur = SIM.artTotal;
                 SIM.artState = "done";
+                SIM.artMsg = isReset ? "36/36 · +16.9 GB" : "36/36 ✓";
                 clearInterval(SIM.artTimer);
                 SIM.artTimer = null;
-                simLog(`ART compile (${SIM.artMode}) done: ${SIM.artTotal}/${SIM.artTotal}`);
+                simLog(isReset ? "ART reset done: 36/36 (+16.9 GB freed)" : `ART compile (${SIM.artMode}) done: 36/36`);
               }
-            }, 650);
-            simLog(`Started ART compile (${SIM.artMode})`);
-            return resolve({ errno: 0, stdout: `OK=${d.artRunning} (${SIM.artMode})…`, stderr: "" });
+            }, 600);
+            simLog(isReset ? "Started ART reset (delete-dexopt)" : `Started ART compile (${SIM.artMode})`);
+            return resolve({ errno: 0, stdout: `OK=${isReset ? d.artResetRunning : d.artRunning}…`, stderr: "" });
           }
           if (cmd === "art_compile_stop") {
             if (SIM.artTimer) { clearInterval(SIM.artTimer); SIM.artTimer = null; }
             SIM.artState = "stopped";
-            simLog("ART compile stopped by user");
-            return resolve({ errno: 0, stdout: `OK=${d.artStopped}`, stderr: "" });
+            SIM.artMsg = "";
+            simLog("ART job stopped by user");
+            return resolve({ errno: 0, stdout: `OK=${SIM.artMode === "reset" ? d.artResetStopped : d.artStopped}`, stderr: "" });
           }
           resolve({ errno: 0, stdout: "OK=Done", stderr: "" });
         }, delay);
@@ -2524,22 +2576,29 @@
       const cur = Number(m.ART_CUR) || 0;
       const tot = Number(m.ART_TOTAL) || 0;
       const pct = tot > 0 ? Math.round((cur * 100) / tot) : (st === "running" ? 8 : 100);
+      const isReset = m.ART_MODE === "reset";
+      const bar = document.getElementById("artBar");
       document.getElementById("artCounter").textContent = tot > 0 ? `${cur} / ${tot} (${pct}%)` : d.artScan;
-      document.getElementById("artBar").style.width = pct + "%";
+      bar.style.width = pct + "%";
+      bar.className = "bar-fill " + (isReset && st === "running" ? "warn" : "ok");
       document.getElementById("artPkgText").textContent = m.ART_PKG || "";
 
       if (st === "running") {
-        document.getElementById("artStatusTitle").textContent = `${d.artRunning} (${m.ART_MODE || "speed-profile"})…`;
+        document.getElementById("artStatusTitle").textContent = isReset
+          ? `${d.artResetRunning}…`
+          : `${d.artRunning} (${m.ART_MODE || "speed-profile"})…`;
         stopBtn.style.display = "";
         if (!artPollTimer) {
           artPollTimer = setInterval(() => { if (!busy) refreshStatus(true); }, 1800);
         }
       } else if (st === "done") {
-        document.getElementById("artStatusTitle").textContent = `${d.artDone} (${m.ART_MODE || ""})`;
+        document.getElementById("artStatusTitle").textContent = isReset
+          ? d.artResetDone
+          : `${d.artDone} (${m.ART_MODE || ""})`;
         stopBtn.style.display = "none";
         if (artPollTimer) { clearInterval(artPollTimer); artPollTimer = null; }
       } else {
-        document.getElementById("artStatusTitle").textContent = d.artStopped;
+        document.getElementById("artStatusTitle").textContent = isReset ? d.artResetStopped : d.artStopped;
         stopBtn.style.display = "none";
         if (artPollTimer) { clearInterval(artPollTimer); artPollTimer = null; }
       }
@@ -2885,6 +2944,13 @@
     }
     document.getElementById("btnArtProfile").addEventListener("click", () => startArt("speed-profile"));
     document.getElementById("btnArtSpeed").addEventListener("click", () => startArt("speed"));
+    document.getElementById("btnArtReset").addEventListener("click", async () => {
+      try {
+        const res = await runEngine("art_reset_start");
+        showToast(parseActionReply(res.stdout).text);
+        await refreshStatus(true);
+      } catch (e) { showToast(L().noKsu); }
+    });
     document.getElementById("btnArtStop").addEventListener("click", async () => {
       try {
         const res = await runEngine("art_compile_stop");

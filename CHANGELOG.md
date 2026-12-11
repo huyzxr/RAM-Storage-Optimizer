@@ -1,5 +1,12 @@
 # Changelog — RAM & Storage Optimizer
 
+## v2.3.1 (2026-12-11) — 1-Tap Clear ART Compilation
+- **Thêm nút 1 chạm "Xóa biên dịch ART (Giải phóng bộ nhớ)" ngay trong WebUI iOS (`@huyzxr`)**:
+  - Sử dụng lệnh chính chủ Android 14–16 **`pm delete-dexopt`** (tự dự phòng `cmd package compile --reset` trên máy cũ hơn) cho toàn bộ ứng dụng người dùng (`pm list packages -3`), sau đó chạy **`pm art cleanup`** dọn sạch tệp `.odex`/`.vdex` mồ côi.
+  - Chạy nền mượt mà kèm **thanh tiến độ trực tiếp**, nút **Dừng** bất cứ lúc nào và **báo cáo dung lượng bộ nhớ vừa giải phóng** (`+MB / +GB`) bằng đủ 4 ngôn ngữ (`VI / EN / 中文 / RU`).
+  - **An toàn dữ liệu 100%**: Không xóa dữ liệu, tài khoản đăng nhập hay cài đặt app; giữ nguyên tệp biên dịch của app hệ thống để giao diện luôn mượt.
+- Cập nhật bản mô phỏng WebUI Demo tương tác trên GitHub Pages hỗ trợ thử nghiệm trực tiếp tính năng Xóa biên dịch ART.
+
 ## v2.3.0 (2026-12-11) — iOS 18/26 Liquid Glass WebUI Edition
 - **Thiết kế lại toàn bộ WebUI theo phong cách iOS 18 / 26 Liquid Glass (`@huyzxr`)**:
   - **Hỗ trợ cả Sáng & Tối tự động (`Auto / Light / Dark`)**: Tự đồng bộ theo chế độ hệ thống (`prefers-color-scheme`) kèm nút chuyển nhanh trên thanh kính mờ nổi.

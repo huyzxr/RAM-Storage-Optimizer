@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.3.0 iOS Liquid Glass Banner" width="100%" />
+  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.3.1 iOS Liquid Glass Banner" width="100%" />
 
   <br/><br/>
 
@@ -16,7 +16,7 @@
   <br/>
 
   **[🌐 展示页面与 iOS WebUI 交互演示](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
-  **[⬇️ 下载 v2.3.0 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.0/RAM_Storage_Optimizer_v2.3.0_huyzxr.zip)** ·
+  **[⬇️ 下载 v2.3.1 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.1/RAM_Storage_Optimizer_v2.3.1_huyzxr.zip)** ·
   **[📜 更新日志](CHANGELOG.md)**
 
 </div>
@@ -25,7 +25,7 @@
 
 ## 简介
 
-**RAM & Storage Optimizer v2.3.0** 是一款支持四语（**Tiếng Việt · English · 简体中文 · Русский**）的 **KernelSU / APatch / Magisk** 内核级优化模块，全新采用 **iOS 18 / 26 液态玻璃风格 WebUI（支持自动 / 浅色 / 深色模式）**，专注 **RAM (MGLRU、ZRAM)**、**UFS 4.0 / F2FS**、**TCP (`fq_codel`)** 与 **温控稳帧游戏模式**。
+**RAM & Storage Optimizer v2.3.1** 是一款支持四语（**Tiếng Việt · English · 简体中文 · Русский**）的 **KernelSU / APatch / Magisk** 内核级优化模块，全新采用 **iOS 18 / 26 液态玻璃风格 WebUI（支持自动 / 浅色 / 深色模式）**，专注 **RAM (MGLRU、ZRAM)**、**UFS 4.0 / F2FS**、**TCP (`fq_codel`)** 与 **温控稳帧游戏模式**。
 
 - **零副作用精简默认**：仅默认开启真正有效的内核优化项，不增加发热或耗电。
 - **Zero Daemon 零后台**：开机应用后立即退出，0 常驻进程。
@@ -33,7 +33,9 @@
 
 ---
 
-## v2.3.0 更新亮点 — iOS 18/26 液态玻璃 UI
+## v2.3.1 更新亮点 — iOS 18/26 液态玻璃 UI 与一键清除 ART 编译
+
+- **一键清除 ART 编译（释放存储空间）**：调用系统原生 `pm delete-dexopt`（旧系统自动回退 `--reset`）+ `pm art cleanup`，后台安全清除用户应用 AOT 编译文件并实时显示进度与释放容量，**100% 不丢失应用数据**。
 
 - **自动 / 浅色 / 深色三态主题**：跟随系统自动切换，亦可在悬浮毛玻璃顶栏一键切换。
 - **Apple 小组件风格三环监控**：直观显示 **物理内存 RAM**、**ZRAM 交换** 与 **`/data` F2FS 存储** 的实时占用。
@@ -52,12 +54,12 @@
 
 ## 安装与校验
 
-1. 下载 **[RAM_Storage_Optimizer_v2.3.0_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.0/RAM_Storage_Optimizer_v2.3.0_huyzxr.zip)**。
+1. 下载 **[RAM_Storage_Optimizer_v2.3.1_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.1/RAM_Storage_Optimizer_v2.3.1_huyzxr.zip)**。
 2. 在 **KernelSU / APatch / Magisk** 中刷入并重启。
 3. 打开 **WebUI**（Magisk 可配合 **WebUI-X**）体验全新 iOS 液态玻璃面板。
 
 ```text
-SHA-256: c64fdff7c1a08445aaaf6fbce47322046e455a0f4fd8a6fd3fa5d3f439eecd2b
+SHA-256: 012e3791e5059e4c09595dac4c75092bdcd11ef35a3bcb8e450891c62f9da8af
 ```
 
 ---

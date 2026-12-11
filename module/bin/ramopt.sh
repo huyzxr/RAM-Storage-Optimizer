@@ -2,7 +2,7 @@
 # ramopt.sh — Core engine cho RAM & Storage Optimizer v2.0.0 (@huyzxr)
 # Tương thích POSIX /system/bin/sh (mksh 32-bit, toybox, busybox, Magisk, KernelSU, APatch)
 
-MOD_VER="2.3.0"
+MOD_VER="2.3.1"
 DATA_DIR="/data/adb/ram_storage_opt"
 CFG_FILE="$DATA_DIR/config.conf"
 SNAP_FILE="$DATA_DIR/stock_snapshot.conf"
@@ -1287,67 +1287,110 @@ cmd_art_compile_start() {
   load_config
   _mode="$1"
   case "$_mode" in
-    speed-profile|speed) ;;
-    *) echo "ERROR=ART mode must be speed-profile or speed"; return 1 ;;
+    speed-profile|speed|reset) ;;
+    *) echo "ERROR=ART mode must be speed-profile, speed or reset"; return 1 ;;
   esac
   if ! command -v cmd >/dev/null 2>&1 || ! command -v pm >/dev/null 2>&1; then
     echo "ERROR=$(t 'Không tìm thấy lệnh cmd/pm trên hệ thống.' 'cmd/pm binary not found.' '未找到系统 cmd/pm 命令。' 'Команды cmd/pm не найдены в системе.')"
     return 1
   fi
   if art_is_running; then
-    echo "WARN=$(t 'Tiến trình biên dịch ART đang chạy rồi.' 'ART compilation is already running.' 'ART 编译任务正在运行中。' 'Компиляция ART уже выполняется.')"
+    echo "WARN=$(t 'Tiến trình ART đang chạy rồi.' 'An ART job is already running.' 'ART 任务正在运行中。' 'Задача ART уже выполняется.')"
     return 0
   fi
   ensure_dirs
   write_art_state running "$_mode" 0 0 0 "..."
   nohup sh "$0" _art_worker "$_mode" </dev/null >/dev/null 2>&1 &
-  echo "OK=$(t "Đã khởi chạy biên dịch ART (${_mode}) cho các ứng dụng đã cài!" "Started ART compilation (${_mode}) for installed user apps!" "已启动用户应用 ART 编译（${_mode}）！" "Запущена компиляция ART (${_mode}) для пользовательских приложений!")"
+  if [ "$_mode" = "reset" ]; then
+    echo "OK=$(t 'Đã khởi chạy xóa biên dịch ART cho các ứng dụng người dùng!' 'Started clearing ART compilation for installed user apps!' '已启动清除用户应用 ART 编译任务！' 'Запущено удаление компиляции ART для пользовательских приложений!')"
+  else
+    echo "OK=$(t "Đã khởi chạy biên dịch ART (${_mode}) cho các ứng dụng đã cài!" "Started ART compilation (${_mode}) for installed user apps!" "已启动用户应用 ART 编译（${_mode}）！" "Запущена компиляция ART (${_mode}) для пользовательских приложений!")"
+  fi
 }
 
 cmd_art_worker() {
+  load_config
   _mode="$1"
   ensure_dirs
   echo "$$" > "$ART_PID_FILE"
-  trap 'write_art_state stopped "'"$_mode"'" "${_cur:-0}" "${_tot:-0}" "${_ok:-0}" "Đã dừng bởi người dùng"; rm -f "'"$ART_PID_FILE"'"; exit 0' INT TERM
+  trap 'write_art_state stopped "'"$_mode"'" "${_cur:-0}" "${_tot:-0}" "${_ok:-0}" "$(t "Đã dừng bởi người dùng" "Stopped by user" "用户已停止" "Остановлено пользователем")"; rm -f "'"$ART_PID_FILE"'"; exit 0' INT TERM
 
   _pkgs="$(pm list packages -3 2>/dev/null | sed 's/^package://g' | tr -d '\r')"
   _tot=0
   for _p in $_pkgs; do [ -n "$_p" ] && _tot=$((_tot + 1)); done
 
   if [ "$_tot" -eq 0 ]; then
-    write_art_state done "$_mode" 0 0 0 "Không tìm thấy ứng dụng người dùng"
+    write_art_state done "$_mode" 0 0 0 "$(t 'Không tìm thấy ứng dụng người dùng' 'No user apps found' '未找到用户应用' 'Пользовательские приложения не найдены')"
     rm -f "$ART_PID_FILE"
     return 0
   fi
 
-  log_msg "Bắt đầu biên dịch ART ($_mode) cho $_tot ứng dụng người dùng..."
+  _before_kb=0
+  if [ "$_mode" = "reset" ]; then
+    _before_kb="$(df -k /data 2>/dev/null | awk 'NR==2 {print $4}')"
+    case "$_before_kb" in ''|*[!0-9]*) _before_kb=0 ;; esac
+    log_msg "Bắt đầu xóa biên dịch ART (delete-dexopt/--reset) cho $_tot ứng dụng người dùng..."
+  else
+    log_msg "Bắt đầu biên dịch ART ($_mode) cho $_tot ứng dụng người dùng..."
+  fi
+
   _cur=0; _ok=0
   for _p in $_pkgs; do
     [ -n "$_p" ] || continue
     _cur=$((_cur + 1))
     write_art_state running "$_mode" "$_cur" "$_tot" "$_ok" "$_p"
-    if cmd package compile -m "$_mode" "$_p" >/dev/null 2>&1; then
-      _ok=$((_ok + 1))
+    if [ "$_mode" = "reset" ]; then
+      if pm delete-dexopt "$_p" >/dev/null 2>&1 || cmd package compile --reset "$_p" >/dev/null 2>&1; then
+        _ok=$((_ok + 1))
+      fi
+    else
+      if cmd package compile -m "$_mode" "$_p" >/dev/null 2>&1; then
+        _ok=$((_ok + 1))
+      fi
     fi
   done
 
-  write_art_state done "$_mode" "$_tot" "$_tot" "$_ok" "Hoàn tất ${_ok}/${_tot} ứng dụng"
-  rm -f "$ART_PID_FILE"
-  log_msg "Hoàn tất biên dịch ART ($_mode): thành công $_ok/$_tot ứng dụng."
+  if [ "$_mode" = "reset" ]; then
+    pm art cleanup >/dev/null 2>&1 || true
+    _after_kb="$(df -k /data 2>/dev/null | awk 'NR==2 {print $4}')"
+    case "$_after_kb" in ''|*[!0-9]*) _after_kb=0 ;; esac
+    _freed_txt=""
+    if [ "$_before_kb" -gt 0 ] && [ "$_after_kb" -gt "$_before_kb" ]; then
+      _freed_mb=$(( (_after_kb - _before_kb) / 1024 ))
+      if [ "$_freed_mb" -ge 1024 ]; then
+        _fgb=$((_freed_mb / 1024))
+        _fdec=$(( (_freed_mb % 1024) * 10 / 1024 ))
+        _freed_txt=" · +${_fgb}.${_fdec} GB"
+      elif [ "$_freed_mb" -gt 0 ]; then
+        _freed_txt=" · +${_freed_mb} MB"
+      fi
+    fi
+    _done_msg="$(t "Đã xóa ${_ok}/${_tot} app${_freed_txt}" "Cleared ${_ok}/${_tot} apps${_freed_txt}" "已清除 ${_ok}/${_tot} 个应用${_freed_txt}" "Очищено ${_ok}/${_tot} прилож.${_freed_txt}")"
+    write_art_state done "$_mode" "$_tot" "$_tot" "$_ok" "$_done_msg"
+    rm -f "$ART_PID_FILE"
+    log_msg "Hoàn tất xóa biên dịch ART: ${_ok}/${_tot} ứng dụng${_freed_txt}."
+  else
+    _done_msg="$(t "Hoàn tất ${_ok}/${_tot} ứng dụng" "Completed ${_ok}/${_tot} apps" "已完成 ${_ok}/${_tot} 个应用" "Завершено ${_ok}/${_tot} прилож.")"
+    write_art_state done "$_mode" "$_tot" "$_tot" "$_ok" "$_done_msg"
+    rm -f "$ART_PID_FILE"
+    log_msg "Hoàn tất biên dịch ART ($_mode): thành công $_ok/$_tot ứng dụng."
+  fi
 }
 
 cmd_art_compile_stop() {
   load_config
   if art_is_running; then
     _pid="$(cat "$ART_PID_FILE" 2>/dev/null | tr -d ' \n\r')"
+    _cur_mode=""
+    [ -f "$ART_STATE_FILE" ] && _cur_mode="$(grep '^ART_MODE=' "$ART_STATE_FILE" 2>/dev/null | head -n 1 | cut -d= -f2)"
     kill "$_pid" 2>/dev/null || true
     rm -f "$ART_PID_FILE"
-    write_art_state stopped "" 0 0 0 ""
-    log_msg "Stopped ART compilation job."
-    echo "OK=$(t 'Đã dừng biên dịch ART.' 'Stopped ART compilation.' '已停止 ART 编译。' 'Компиляция ART остановлена.')"
+    write_art_state stopped "${_cur_mode}" 0 0 0 ""
+    log_msg "Stopped ART job (${_cur_mode:-compile})."
+    echo "OK=$(t 'Đã dừng tiến trình ART.' 'Stopped ART job.' '已停止 ART 任务。' 'Задача ART остановлена.')"
   else
     rm -f "$ART_PID_FILE"
-    echo "OK=$(t 'Không có tiến trình biên dịch ART nào đang chạy.' 'No ART compilation job is currently running.' '当前没有运行中的 ART 编译任务。' 'Нет активной задачи компиляции ART.')"
+    echo "OK=$(t 'Không có tiến trình ART nào đang chạy.' 'No ART job is currently running.' '当前没有运行中的 ART 任务。' 'Нет активной задачи ART.')"
   fi
 }
 
@@ -1707,6 +1750,7 @@ case "$1" in
   trim_f2fs)         cmd_trim_f2fs ;;
   art_cleanup)       cmd_art_cleanup ;;
   art_compile_start) shift; cmd_art_compile_start "$1" ;;
+  art_reset_start)   cmd_art_compile_start reset ;;
   art_compile_stop)  cmd_art_compile_stop ;;
   _art_worker)       shift; cmd_art_worker "$1" ;;
   quick_all)         cmd_quick_all ;;
