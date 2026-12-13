@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# customize.sh — RAM & Storage Optimizer v2.3.1 (@huyzxr) · VI / EN / 中文 / RU
+# customize.sh — RAM & Storage Optimizer v2.3.2 (@huyzxr) · VI / EN / 中文 / RU
 
 _loc="$(getprop persist.sys.locale 2>/dev/null)"
 [ -z "$_loc" ] && _loc="$(getprop persist.sys.language 2>/dev/null)"
@@ -21,7 +21,7 @@ t() {
 }
 
 ui_print "================================================"
-ui_print "  RAM & Storage Optimizer v2.3.1 (VI/EN/中文/RU)"
+ui_print "  RAM & Storage Optimizer v2.3.2 (VI/EN/中文/RU)"
 ui_print "  iOS Liquid Glass UI · Thermal-Aware · @huyzxr "
 ui_print "================================================"
 
@@ -114,8 +114,8 @@ EOF
 fi
 
 ui_print ""
-ui_print "=== $(t 'MỚI TRONG v2.3.1' 'NEW IN v2.3.1' 'v2.3.1 更新亮点' 'НОВОЕ В v2.3.1') ==="
-ui_print "+ $(t 'Thêm nút 1 chạm Xóa biên dịch ART (pm delete-dexopt + cleanup) ngay trong WebUI kèm thanh tiến độ & báo dung lượng giải phóng' 'Added 1-tap Clear ART Compilation (pm delete-dexopt + cleanup) in WebUI with live progress & freed storage report' 'WebUI 新增一键清除 ART 编译（pm delete-dexopt + cleanup），带实时进度条与释放空间统计' 'Добавлена кнопка 1-клик удаления компиляции ART (pm delete-dexopt + cleanup) с прогресс-баром и отчётом об освобождённом месте')"
-ui_print "+ $(t 'Giao diện WebUI phong cách iOS 18/26 Liquid Glass (Sáng / Tối / Tự động), 3 vòng tròn giám sát RAM/ZRAM/F2FS' 'iOS 18/26 Liquid Glass WebUI (Auto / Light / Dark) with 3 circular telemetry rings (RAM/ZRAM/F2FS)' 'iOS 18/26 液态玻璃风格 WebUI（自动 / 浅色 / 深色）与 RAM/ZRAM/F2FS 三环监控' 'WebUI в стиле iOS 18/26 Liquid Glass (Авто / Светлая / Тёмная) и 3 круговых виджета RAM/ZRAM/F2FS')"
-ui_print "+ $(t 'Giữ nguyên mặc định tinh gọn, chế độ Gaming Perf-per-Watt & 0% xung đột' 'Keeps best-only defaults, Perf-per-Watt Gaming mode & zero-daemon efficiency' '延续零副作用默认配置、能效优先游戏模式与零常驻后台设计' 'Сохранены оптимальные умолчания, игровой режим Perf-per-Watt и Zero Daemon')"
+ui_print "=== $(t 'MỚI TRONG v2.3.2' 'NEW IN v2.3.2' 'v2.3.2 更新亮点' 'НОВОЕ В v2.3.2') ==="
+ui_print "+ $(t 'Giám sát trực tiếp RAM mở rộng (UFS Writeback MB, ZHP, Nén nền zram_mcomp) ngay trên thẻ ZRAM của WebUI' 'Live Extended RAM monitor (UFS Writeback MB, ZHP, App Memory Compression) right on WebUI ZRAM card' 'WebUI ZRAM 卡片新增内存融合实时监控（UFS 写回容量、ZHP、后台内存压缩状态）' 'Мониторинг Расширения ОЗУ (UFS Writeback МБ, ZHP, сжатие фона) на карточке ZRAM в WebUI')"
+ui_print "+ $(t 'Cảnh báo & hướng dẫn tương thích RAM mở rộng (OriginOS / Memory Fusion) bằng 4 ngôn ngữ + ưu tiên tái nén lz4m trước zstd khi Ghi đè ZRAM' '4-language Extended RAM / Memory Fusion compatibility guide + prioritize faster lz4m recompression over zstd on custom ZRAM' '新增 4 语言内存融合/扩展运存兼容提示与 12GB+ 运存建议，自定义 ZRAM 优先使用低负载 lz4m 重压缩' 'Рекомендации по Расширению ОЗУ (4 языка) + приоритет быстрого lz4m вместо zstd при ручном ZRAM')"
+ui_print "+ $(t 'Giữ trọn 1 chạm Xóa biên dịch ART, giao diện iOS 18/26 Liquid Glass & mặc định thuần lợi ích' 'Keeps 1-tap Clear ART Compilation, iOS 18/26 Liquid Glass UI & best-only zero-daemon defaults' '保留一键清除 ART 编译、iOS 18/26 液态玻璃界面与零副作用默认配置' 'Сохранены 1-клик очистка ART, iOS 18/26 Liquid Glass UI и оптимальные умолчания')"
 ui_print "================================================"

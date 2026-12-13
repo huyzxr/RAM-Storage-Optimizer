@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.3.1 iOS Liquid Glass Banner" width="100%" />
+  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.3.2 iOS Liquid Glass Banner" width="100%" />
 
   <br/><br/>
 
@@ -16,7 +16,7 @@
   <br/>
 
   **[🌐 Страница проекта и демо iOS WebUI](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
-  **[⬇️ Скачать v2.3.1 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.1/RAM_Storage_Optimizer_v2.3.1_huyzxr.zip)** ·
+  **[⬇️ Скачать v2.3.2 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.2/RAM_Storage_Optimizer_v2.3.2_huyzxr.zip)** ·
   **[📜 История изменений](CHANGELOG.md)**
 
 </div>
@@ -25,7 +25,7 @@
 
 ## Описание
 
-**RAM & Storage Optimizer v2.3.1** — мультиязычный (**VI · EN · 中文 · RU**) root-модуль для **KernelSU / APatch / Magisk** с полностью новым **WebUI в стиле iOS 18 / 26 Liquid Glass (Авто / Светлая / Тёмная тема)** и тонкой оптимизацией ядра Linux `GKI 6.1+`: **RAM (MGLRU, ZRAM)**, **UFS 4.0 / F2FS**, **TCP (`fq_codel`)** и **игрового режима Perf-per-Watt**.
+**RAM & Storage Optimizer v2.3.2** — мультиязычный (**VI · EN · 中文 · RU**) root-модуль для **KernelSU / APatch / Magisk** с **WebUI в стиле iOS 18 / 26 Liquid Glass (Авто / Светлая / Тёмная тема)** и тонкой оптимизацией ядра Linux `GKI 6.1+`: **RAM (MGLRU, ZRAM, мониторинг UFS WB/ZHP)**, **UFS 4.0 / F2FS**, **TCP (`fq_codel`)** и **игрового режима Perf-per-Watt**.
 
 - **Умные настройки по умолчанию**: Включены только оптимизации без компромиссов по нагреву и батарее.
 - **Zero Daemon**: Применяет параметры при старте и завершается — **0 фоновых процессов**.
@@ -33,8 +33,10 @@
 
 ---
 
-## Новое в v2.3.1 — Стиль iOS 18/26 Liquid Glass и удаление компиляции ART в 1 клик
+## Новое в v2.3.2 — Мониторинг Расширения ОЗУ (UFS WB / ZHP) и совместимость
 
+- **Живые показатели Расширения ОЗУ на карточке ZRAM**: Автоматически читает `backing_dev`, `bd_stat`/`zram_wb/stat`, `ZHP` и `zram_mcomp`, отображая **`UFS WB`** (объём записи на UFS или `ВЫКЛ (ОЗУ)`), **`ZHP`** и **`Сжат. фона`**.
+- **Подсказки совместимости (4 языка) и приоритет `lz4m`**: Добавлены рекомендации для 12 ГБ+ ОЗУ и совместимости с *Расширением ОЗУ (Memory Fusion)*; при ручном ZRAM сначала используется быстрый `lz4m` вместо `zstd`.
 - **Удаление компиляции ART (`pm delete-dexopt + cleanup`)**: Безопасно освобождает гигабайты памяти от AOT-файлов пользовательских приложений в фоне с прогресс-баром, кнопкой Стоп и отчётом об освобождённом месте — **100% безопасно для данных**.
 
 - **Адаптивные темы (Авто / Светлая / Тёмная)**: Подстраивается под систему и мгновенно переключается кнопкой на парящей стеклянной панели.
@@ -54,12 +56,12 @@
 
 ## Установка и контрольная сумма
 
-1. Скачайте **[RAM_Storage_Optimizer_v2.3.1_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.1/RAM_Storage_Optimizer_v2.3.1_huyzxr.zip)**.
+1. Скачайте **[RAM_Storage_Optimizer_v2.3.2_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.2/RAM_Storage_Optimizer_v2.3.2_huyzxr.zip)**.
 2. Установите через **KernelSU / APatch / Magisk** и перезагрузите смартфон.
 3. Откройте **WebUI** (в Magisk используйте **WebUI-X**) и оцените интерфейс iOS Liquid Glass.
 
 ```text
-SHA-256: 012e3791e5059e4c09595dac4c75092bdcd11ef35a3bcb8e450891c62f9da8af
+SHA-256: 3047ccf3869f25a6b77154a52e88251eae023f43c7fc5ee091aa8792e863100c
 ```
 
 ---

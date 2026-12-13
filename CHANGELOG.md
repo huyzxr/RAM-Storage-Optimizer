@@ -1,5 +1,16 @@
 # Changelog — RAM & Storage Optimizer
 
+## v2.3.2 (2026-12-13) — Extended RAM (UFS Writeback / ZHP) Monitor & Compatibility Guard
+- **Giám sát trực tiếp RAM mở rộng (OriginOS / Memory Fusion) ngay trên thẻ ZRAM của WebUI**:
+  - Tự động đọc `/sys/block/zram0/backing_dev`, `bd_stat` / `zram_wb/stat`, `zhp/enable` và `zram_mcomp/enable` để hiển thị 3 chip trạng thái: **`UFS WB`** (Bật kèm dung lượng đã ghi xuống UFS thực tế hoặc `Tắt (Thuần RAM)`), **`ZHP`** và **`Nén nền` (`zram_mcomp`)** — tự ẩn trên các máy không có node tương ứng.
+  - Bổ sung 2 dòng **`ZRAM backing_dev / WB`** và **`ZRAM ZHP / MComp`** trong **Kernel Inspector**.
+- **Thêm hộp lưu ý & khuyến nghị tương thích RAM mở rộng ngay trong mục ZRAM (4 ngôn ngữ `VI / EN / 中文 / RU`) + README**:
+  - Cảnh báo rõ: nếu đang bật *RAM mở rộng* trong Cài đặt máy thì nên giữ **`Ghi đè ZRAM = TẮT`** (vì `reset` ZRAM sẽ ngắt file đệm UFS `backing_dev`).
+  - Gợi ý tối ưu rõ ràng cho máy **≥ 12 GB RAM**: tắt *Nén bộ nhớ ứng dụng* (`zram_mcomp`), chọn tắt *RAM mở rộng* (rồi khởi động lại) để thuần RAM & Gaming đều FPS hoặc giữ bật nếu đa nhiệm 15–20 app / Linux chroot.
+- **Tinh chỉnh `cmd_apply_zram()` trong `ramopt.sh`**:
+  - Đảo ưu tiên tái nén sang **`lz4m` trước `zstd`** khi dùng `lz4` (khớp OriginOS 6, nhẹ CPU hơn `zstd`).
+  - Ghi rõ vào log & thông báo kết quả (4 ngôn ngữ) nếu vừa ngắt `backing_dev` của RAM mở rộng để chuyển sang ZRAM thuần RAM.
+
 ## v2.3.1 (2026-12-11) — 1-Tap Clear ART Compilation
 - **Thêm nút 1 chạm "Xóa biên dịch ART (Giải phóng bộ nhớ)" ngay trong WebUI iOS (`@huyzxr`)**:
   - Sử dụng lệnh chính chủ Android 14–16 **`pm delete-dexopt`** (tự dự phòng `cmd package compile --reset` trên máy cũ hơn) cho toàn bộ ứng dụng người dùng (`pm list packages -3`), sau đó chạy **`pm art cleanup`** dọn sạch tệp `.odex`/`.vdex` mồ côi.

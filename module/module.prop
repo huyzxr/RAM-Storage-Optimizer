@@ -1,7 +1,7 @@
 id=ram_storage_opt_huyzxr
 name=RAM & Storage Optimizer (GKI 6.1+)
-version=2.3.1
-versionCode=20301
+version=2.3.2
+versionCode=20302
 author=@huyzxr
-description=iOS 18/26 Liquid Glass WebUI (Auto Light/Dark) · Smart kernel-level RAM (MGLRU, ZRAM), Storage (UFS 4.0, F2FS GC/TRIM), TCP (fq_codel) & Thermal-Aware Gaming optimizer with live CPU/GPU throttling monitor. Best-only defaults, 4 languages (VI/EN/中文/RU) & Zero Daemon.
+description=iOS 18/26 Liquid Glass WebUI (Auto Light/Dark) · Smart kernel-level RAM (MGLRU, ZRAM, UFS WB/ZHP monitor), Storage (UFS 4.0, F2FS GC/TRIM), TCP (fq_codel) & Thermal-Aware Gaming optimizer with live CPU/GPU throttling monitor. Best-only defaults, 4 languages (VI/EN/中文/RU) & Zero Daemon.
 updateJson=https://raw.githubusercontent.com/huyzxr/RAM-Storage-Optimizer/main/update.json

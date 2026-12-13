@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.3.1 iOS Liquid Glass Banner" width="100%" />
+  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.3.2 iOS Liquid Glass Banner" width="100%" />
 
   <br/><br/>
 
@@ -15,8 +15,8 @@
 
   <br/>
 
-  **[🌐 Trang Giới Thiệu & Demo WebUI iOS v2.3.1](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
-  **[⬇️ Tải Module (.zip) v2.3.1](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.1/RAM_Storage_Optimizer_v2.3.1_huyzxr.zip)** ·
+  **[🌐 Trang Giới Thiệu & Demo WebUI iOS v2.3.2](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
+  **[⬇️ Tải Module (.zip) v2.3.2](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.2/RAM_Storage_Optimizer_v2.3.2_huyzxr.zip)** ·
   **[📜 Changelog](CHANGELOG.md)**
 
 </div>
@@ -25,7 +25,7 @@
 
 ## Giới thiệu
 
-**RAM & Storage Optimizer v2.3.1** là module root đa ngôn ngữ (**Tiếng Việt · English · 简体中文 · Русский**) dành cho **KernelSU / KernelSU Next / APatch / Magisk**, trang bị **WebUI phong cách iOS 18 / 26 Liquid Glass (hỗ trợ cả Sáng & Tối tự động)** và tối ưu sâu **RAM (MGLRU, ZRAM)**, **UFS 4.0 / F2FS**, **TCP (`fq_codel`)** cùng **Gaming ổn định FPS chống bóp nhiệt** ở cấp độ nhân Linux (`GKI 6.1+`).
+**RAM & Storage Optimizer v2.3.2** là module root đa ngôn ngữ (**Tiếng Việt · English · 简体中文 · Русский**) dành cho **KernelSU / KernelSU Next / APatch / Magisk**, trang bị **WebUI phong cách iOS 18 / 26 Liquid Glass (hỗ trợ cả Sáng & Tối tự động)** và tối ưu sâu **RAM (MGLRU, ZRAM, giám sát RAM mở rộng UFS WB/ZHP)**, **UFS 4.0 / F2FS**, **TCP (`fq_codel`)** cùng **Gaming ổn định FPS chống bóp nhiệt** ở cấp độ nhân Linux (`GKI 6.1+`).
 
 - **Mặc định tinh gọn (Best-Only Defaults)**: Chỉ bật sẵn những tinh chỉnh thuần lợi ích, không tốn thêm pin, không sinh thêm nhiệt.
 - **Zero Daemon**: Ghi thông số lúc khởi động rồi thoát sạch, **0 tiến trình chạy nền**.
@@ -33,8 +33,10 @@
 
 ---
 
-## Mới trong v2.3.1 — Giao diện iOS 18/26 Liquid Glass & Xóa biên dịch ART 1 chạm
+## Mới trong v2.3.2 — Giám sát RAM mở rộng (UFS WB / ZHP) & Hướng dẫn tối ưu OriginOS
 
+- **Giám sát trực tiếp RAM mở rộng trên thẻ ZRAM**: Hiển thị chip **`UFS WB`** (trạng thái ghi xuống UFS + dung lượng thực tế đã ghi hoặc `Tắt (Thuần RAM)`), **`ZHP`** và **`Nén nền` (`zram_mcomp`)** cùng chi tiết `backing_dev` trong Kernel Inspector.
+- **Cảnh báo tương thích & tối ưu tái nén `lz4m`**: Bổ sung hộp lưu ý 4 ngôn ngữ trong WebUI giúp tránh xung đột với *RAM mở rộng (Memory Fusion)*; ưu tiên tái nén **`lz4m` trước `zstd`** (nhẹ CPU hơn) khi người dùng chủ động bật Ghi đè ZRAM.
 - **Nút 1 chạm Xóa biên dịch ART (Giải phóng bộ nhớ)**: Dùng lệnh chính chủ `pm delete-dexopt` (tự dự phòng `cmd package compile --reset`) + `pm art cleanup` cho toàn bộ ứng dụng người dùng kèm thanh tiến độ trực tiếp, nút Dừng và báo dung lượng vừa giải phóng (`+MB / +GB`) — **an toàn dữ liệu 100%**.
 
 - **Tự động Sáng / Tối (`Auto / Light / Dark`)**: Tự theo chế độ giao diện của máy và có nút chuyển nhanh ngay trên thanh kính mờ nổi.
@@ -50,7 +52,8 @@
 - **MGLRU (`lru_gen=0x0007`) + `min_ttl_ms`**: Thu hồi trang RAM thông minh trên Kernel 6.1, giảm khựng Direct Reclaim.
 - **Tắt Swap VMA Readahead (`vma_ra_enabled=false`)**: Tránh giải nén thừa các trang lân cận khi đọc từ ZRAM.
 - **Giải phóng & nén RAM 1 chạm (Zero-Downtime)**: `drop_caches=3` → `compact_memory=1` → `zram0/recompress` → `zram0/compact=1`.
-- **Tùy chỉnh ZRAM an toàn (Tùy chọn)**: Mặc định giữ ZRAM gốc & ZHP/Memory Fusion của hãng; nếu bật tùy chỉnh (`4–16 GB`, `lz4` / `zstd` / `lzo-rle`), tự kiểm tra RAM trống an toàn trước khi thao tác.
+- **Tùy chỉnh ZRAM an toàn (Tùy chọn)**: Mặc định giữ ZRAM gốc & ZHP/Memory Fusion của hãng; nếu bật tùy chỉnh (`4–16 GB`, `lz4` / `zstd` / `lzo-rle`), tự kiểm tra RAM trống an toàn trước khi thao tác và ưu tiên tái nén `lz4m` nhẹ CPU.
+  > **Lưu ý cho máy RAM ≥ 12 GB (OriginOS / Memory Fusion):** Nên giữ **TẮT** *Nén bộ nhớ ứng dụng* (`zram_mcomp`). Nếu ưu tiên **Gaming đều FPS & thuần RAM**, có thể **TẮT** *RAM mở rộng* trong Cài đặt máy (rồi khởi động lại); nếu giữ **BẬT** *RAM mở rộng* để đa nhiệm 15–20 app / Linux chroot, hãy giữ **`Ghi đè ZRAM = TẮT`** trong module để không ngắt file đệm UFS `backing_dev`.
 
 ### 2. Bộ nhớ lưu trữ UFS 4.0 & F2FS + Dọn rác an toàn 100%
 - Tinh chỉnh `read_ahead_kb` thông minh (`256 / 128 KB`), tắt `iostats` giảm tải CPU, giữ nguyên **UFS WriteBooster**.
@@ -89,12 +92,12 @@
 
 ## Cài đặt & Xác thực (Checksum)
 
-1. Tải **[RAM_Storage_Optimizer_v2.3.1_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.1/RAM_Storage_Optimizer_v2.3.1_huyzxr.zip)**.
+1. Tải **[RAM_Storage_Optimizer_v2.3.2_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.2/RAM_Storage_Optimizer_v2.3.2_huyzxr.zip)**.
 2. Flash trực tiếp trong **KernelSU / APatch / Magisk** rồi khởi động lại máy.
 3. Mở **WebUI** để điều khiển bằng giao diện iOS Liquid Glass (trên Magisk dùng kèm **WebUI-X**).
 
 ```text
-SHA-256: 012e3791e5059e4c09595dac4c75092bdcd11ef35a3bcb8e450891c62f9da8af
+SHA-256: 3047ccf3869f25a6b77154a52e88251eae023f43c7fc5ee091aa8792e863100c
 ```
 
 ---

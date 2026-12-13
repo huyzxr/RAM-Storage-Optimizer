@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>RAM &amp; Storage Optimizer v2.3.1 · @huyzxr</title>
+  <title>RAM &amp; Storage Optimizer v2.3.2 · @huyzxr</title>
   <style>
     /* ============================================================
        iOS 18 / 26 Liquid Glass Design System — Auto / Light / Dark
@@ -1010,6 +1010,40 @@
     .ios-btn-sm.danger-btn { background: var(--red-soft); color: var(--red); }
 
     /* ZRAM Collapsible & iOS Disclosure */
+    .zram-callout {
+      margin: 0 16px 14px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: var(--orange-soft);
+      border: 0.5px solid rgba(255, 149, 0, 0.28);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--label);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .zram-callout-title {
+      font-weight: 700;
+      font-size: 12.5px;
+      color: var(--orange);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .zram-callout p {
+      margin: 0;
+      color: var(--label-2);
+    }
+    .zram-callout strong { color: var(--label); }
+    .zram-callout code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--glass-bg-sub);
+      color: var(--label);
+    }
     .zram-panel {
       display: none;
       flex-direction: column;
@@ -1161,7 +1195,7 @@
     <!-- LARGE iOS TITLE & LIVE STATUS CAPSULES -->
     <header class="ios-hero">
       <div class="hero-title-row">
-        <h1 class="large-title">RAM &amp; Storage <span class="ver-pill">v2.3.1</span></h1>
+        <h1 class="large-title">RAM &amp; Storage <span class="ver-pill">v2.3.2</span></h1>
       </div>
       <p id="deviceSub" class="device-sub">… · @huyzxr</p>
       <div class="status-strip">
@@ -1268,6 +1302,9 @@
             <span class="chip"><span data-i18n="ratio">Tỉ lệ nén</span>: <strong id="zramRatioText">--</strong></span>
             <span class="chip"><span data-i18n="zramRam">RAM chiếm</span>: <strong id="zramMemText">--</strong></span>
             <span class="chip">Recomp: <strong id="zramRecompText">--</strong></span>
+            <span id="zramWbChip" class="chip" style="display:none;"><span data-i18n="zramWbLbl">UFS WB</span>: <strong id="zramWbText">--</strong></span>
+            <span id="zramZhpChip" class="chip" style="display:none;">ZHP: <strong id="zramZhpText">--</strong></span>
+            <span id="zramMcompChip" class="chip" style="display:none;"><span data-i18n="zramMcompLbl">Nén nền</span>: <strong id="zramMcompText">--</strong></span>
           </div>
         </div>
 
@@ -1673,6 +1710,14 @@
                 <span class="slider"></span>
               </label>
             </div>
+            <div class="zram-callout">
+              <div class="zram-callout-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <span data-i18n="zramExtTitle">Lưu ý RAM mở rộng (OriginOS / Memory Fusion)</span>
+              </div>
+              <p data-i18n-html="zramExtCompat">Nếu đang bật <strong>RAM mở rộng</strong> trong Cài đặt máy, hãy giữ <strong>Ghi đè ZRAM = TẮT</strong>. Bật ghi đè sẽ <code>reset</code> ZRAM và ngắt file đệm UFS (<code>backing_dev</code>).</p>
+              <p data-i18n-html="zramExtTip"><strong>Gợi ý cho máy ≥ 12 GB RAM:</strong> Giữ <strong>TẮT</strong> <em>Nén bộ nhớ ứng dụng</em> (<code>zram_mcomp</code>). Nên <strong>TẮT</strong> <em>RAM mở rộng</em> (rồi khởi động lại) nếu ưu tiên Gaming đều FPS &amp; thuần RAM, hoặc <strong>BẬT</strong> nếu hay đa nhiệm cực nặng (15–20 app / Linux chroot).</p>
+            </div>
             <div id="zramPanel" class="zram-panel">
               <div>
                 <div style="font-size:12.5px;font-weight:600;color:var(--label-2);margin-bottom:7px;" data-i18n="zramSizeLbl">Dung lượng ZRAM</div>
@@ -1729,6 +1774,8 @@
               <div class="kv-item"><span class="kv-k">TCP slow / TFO / lowlat</span><span class="kv-v" id="kvTcp">--</span></div>
               <div class="kv-item"><span class="kv-k" data-i18n="kswapdEff">kswapd hiệu suất</span><span class="kv-v" id="kvKswapd">--</span></div>
               <div class="kv-item"><span class="kv-k">Direct Reclaim / Stall</span><span class="kv-v" id="kvDirect">--</span></div>
+              <div class="kv-item"><span class="kv-k">ZRAM backing_dev / WB</span><span class="kv-v" id="kvZramBd">--</span></div>
+              <div class="kv-item"><span class="kv-k">ZRAM ZHP / MComp</span><span class="kv-v" id="kvZramZhp">--</span></div>
             </div>
           </div>
         </details>
@@ -1848,6 +1895,12 @@
         zramAdvTitle: "Cấu hình ZRAM tùy chỉnh (Nâng cao)",
         zramOverride: "Ghi đè cấu hình ZRAM gốc",
         zramOverrideHint: "Tắt = Giữ nguyên ZRAM gốc của OriginOS & ZHP (khuyên dùng nếu bật Mở rộng RAM).",
+        zramWbLbl: "UFS WB",
+        zramMcompLbl: "Nén nền",
+        zramInRam: "Tắt (Thuần RAM)",
+        zramExtTitle: "Lưu ý RAM mở rộng (OriginOS / Memory Fusion)",
+        zramExtCompat: "Nếu đang bật <strong>RAM mở rộng</strong> trong Cài đặt máy, hãy giữ <strong>Ghi đè ZRAM = TẮT</strong>. Bật ghi đè sẽ <code>reset</code> ZRAM và ngắt file đệm UFS (<code>backing_dev</code>).",
+        zramExtTip: "<strong>Gợi ý cho máy ≥ 12 GB RAM:</strong> Giữ <strong>TẮT</strong> <em>Nén bộ nhớ ứng dụng</em> (<code>zram_mcomp</code>). Nên <strong>TẮT</strong> <em>RAM mở rộng</em> (rồi khởi động lại) nếu ưu tiên Gaming đều FPS &amp; thuần RAM, hoặc <strong>BẬT</strong> nếu hay đa nhiệm cực nặng (15–20 app / Linux chroot).",
         zramSizeLbl: "Dung lượng ZRAM",
         zramAlgoLbl: "Thuật toán nén",
         algoLz4: "lz4 (Nhanh nhất)",
@@ -1964,6 +2017,12 @@
         zramAdvTitle: "Custom ZRAM Configuration (Advanced)",
         zramOverride: "Override Stock ZRAM Config",
         zramOverrideHint: "OFF = Keep stock OriginOS ZRAM & ZHP untouched (recommended with Memory Fusion).",
+        zramWbLbl: "UFS WB",
+        zramMcompLbl: "App Comp",
+        zramInRam: "OFF (In-RAM)",
+        zramExtTitle: "Extended RAM / Memory Fusion Note",
+        zramExtCompat: "Keep <strong>Override Stock ZRAM = OFF</strong> if system <strong>Extended RAM</strong> is enabled — overriding resets <code>zram0</code> and detaches its UFS <code>backing_dev</code> writeback.",
+        zramExtTip: "<strong>Best setup for 12 GB+ RAM:</strong> Keep <em>App Memory Compression</em> (<code>zram_mcomp</code>) <strong>OFF</strong>. Turn <em>Extended RAM</em> <strong>OFF</strong> (and reboot) for pure in-RAM ZRAM &amp; steady gaming FPS, or keep it <strong>ON</strong> for heavy 15–20 app / Linux chroot multitasking.",
         zramSizeLbl: "ZRAM Size",
         zramAlgoLbl: "Compression Algorithm",
         algoLz4: "lz4 (Fastest)",
@@ -2080,6 +2139,12 @@
         zramAdvTitle: "自定义 ZRAM 配置（高级）",
         zramOverride: "覆盖系统默认 ZRAM",
         zramOverrideHint: "关闭 = 保留 OriginOS 原厂 ZRAM 与 ZHP（开启内存融合时建议保持关闭）。",
+        zramWbLbl: "UFS 写回",
+        zramMcompLbl: "后台压缩",
+        zramInRam: "关（纯内存）",
+        zramExtTitle: "内存融合 / 扩展运存说明",
+        zramExtCompat: "若系统已开启<strong>内存融合 / 扩展运存</strong>，请保持<strong>覆盖默认 ZRAM = 关闭</strong>；强行覆盖会重置 <code>zram0</code> 并断开 UFS <code>backing_dev</code> 写回。",
+        zramExtTip: "<strong>12 GB+ 运存最佳建议：</strong>建议保持<em>应用内存压缩</em>（<code>zram_mcomp</code>）为<strong>关闭</strong>。追求游戏稳帧与零闪存写入可<strong>关闭</strong>内存融合并重启；重度多任务（15–20 个应用 / Linux chroot）可保持<strong>开启</strong>。",
         zramSizeLbl: "ZRAM 容量",
         zramAlgoLbl: "压缩算法",
         algoLz4: "lz4（最快）",
@@ -2196,6 +2261,12 @@
         zramAdvTitle: "Настройка ZRAM вручную (Расширенно)",
         zramOverride: "Переопределить системный ZRAM",
         zramOverrideHint: "ВЫКЛ = Сохранить штатный ZRAM OriginOS и ZHP (рекомендуется при Расширении ОЗУ).",
+        zramWbLbl: "UFS WB",
+        zramMcompLbl: "Сжат. фона",
+        zramInRam: "ВЫКЛ (ОЗУ)",
+        zramExtTitle: "Примечание о Расширении ОЗУ (Memory Fusion)",
+        zramExtCompat: "Если в системе включено <strong>Расширение ОЗУ</strong>, оставьте <strong>Переопределить ZRAM = ВЫКЛ</strong> — сброс <code>zram0</code> отключает UFS <code>backing_dev</code>.",
+        zramExtTip: "<strong>Оптимально для 12 ГБ+ ОЗУ:</strong> держите <em>Сжатие памяти приложений</em> (<code>zram_mcomp</code>) <strong>ВЫКЛ</strong>. Выключите <em>Расширение ОЗУ</em> (+ перезагрузка) ради стабильного FPS и чистой ОЗУ, или оставьте <strong>ВКЛ</strong> для тяжёлой многозадачности (15–20 приложений / Linux chroot).",
         zramSizeLbl: "Размер ZRAM",
         zramAlgoLbl: "Алгоритм сжатия",
         algoLz4: "lz4 (Быстрый)",
@@ -2522,6 +2593,42 @@
       document.getElementById("zramMemText").textContent = fmtBytes(m.ZRAM_MEM_USED_BYTES);
       document.getElementById("zramRecompText").textContent = m.ZRAM_RECOMP_ALGO || d.noneWord;
 
+      // Extended RAM / UFS Writeback / ZHP / App Memory Compression telemetry
+      const zBd = (m.ZRAM_BACKING_DEV || "").trim();
+      const wbChip = document.getElementById("zramWbChip");
+      if (zBd) {
+        wbChip.style.display = "";
+        if (zBd !== "none") {
+          const wbKB = Number(m.ZRAM_WB_WRITTEN_KB) || 0;
+          document.getElementById("zramWbText").textContent = wbKB > 0
+            ? `${d.onWord} · ${fmtMBOrGBFromKB(wbKB)}`
+            : d.onWord;
+        } else {
+          document.getElementById("zramWbText").textContent = d.zramInRam;
+        }
+      } else {
+        wbChip.style.display = "none";
+      }
+
+      const zhpVal = (m.ZRAM_ZHP_ENABLED || "").trim();
+      const zhpChip = document.getElementById("zramZhpChip");
+      if (zhpVal === "1" || zhpVal === "0") {
+        zhpChip.style.display = "";
+        document.getElementById("zramZhpText").textContent = zhpVal === "1" ? d.onWord : d.offWord;
+      } else {
+        zhpChip.style.display = "none";
+      }
+
+      const mcompVal = (m.ZRAM_MCOMP || "").trim().toUpperCase();
+      const mcompChip = document.getElementById("zramMcompChip");
+      if (mcompVal === "Y" || mcompVal === "N" || mcompVal === "1" || mcompVal === "0") {
+        mcompChip.style.display = "";
+        const mOn = mcompVal === "Y" || mcompVal === "1";
+        document.getElementById("zramMcompText").textContent = mOn ? d.onWord : d.offWord;
+      } else {
+        mcompChip.style.display = "none";
+      }
+
       // Storage / F2FS / UFS
       const dTot = Number(m.DATA_TOTAL_KB) || 1;
       const dUsed = Number(m.DATA_USED_KB) || 0;
@@ -2630,6 +2737,12 @@
       document.getElementById("kvKswapd").textContent = scanK > 0 ? ((stealK * 100) / scanK).toFixed(1) + "%" : "--";
       document.getElementById("kvDirect").textContent =
         `${Number(m.VM_PGSCAN_DIRECT || 0).toLocaleString(d.localeFmt)} / ${m.VM_COMPACT_STALL || 0}`;
+      const bdLabel = zBd && zBd !== "none"
+        ? `${zBd.split("/").pop()} · W:${fmtMBOrGBFromKB(m.ZRAM_WB_WRITTEN_KB)} / R:${fmtMBOrGBFromKB(m.ZRAM_WB_READ_KB)}`
+        : (zBd === "none" ? "none (in-RAM)" : "N/A");
+      document.getElementById("kvZramBd").textContent = bdLabel;
+      document.getElementById("kvZramZhp").textContent =
+        `ZHP=${zhpVal || "N/A"} · MComp=${mcompVal || "N/A"}`;
     }
 
     async function refreshStatus(silent) {
@@ -2644,8 +2757,10 @@
             MEM_TOTAL_KB: 11555136, MEM_USED_KB: 5620000, MEM_AVAIL_KB: 5935136,
             MEM_CACHED_KB: 4412000, MEM_SLAB_RECLAIM_KB: 325000, MEM_SLAB_UNRECLAIM_KB: 498000,
             MEM_VITAL_KB: 767668, SWAP_TOTAL_KB: 12582908, SWAP_USED_KB: 2384760,
-            ZRAM_ALGO: "lz4", ZRAM_RECOMP_ALGO: "lz4m", ZRAM_ORIG_BYTES: 2439389184,
-            ZRAM_COMPR_BYTES: 827588778, ZRAM_MEM_USED_BYTES: 867446784,
+            ZRAM_ALGO: "lz4", ZRAM_RECOMP_ALGO: "lz4m", ZRAM_ORIG_BYTES: 3177627648,
+            ZRAM_COMPR_BYTES: 933768079, ZRAM_MEM_USED_BYTES: 1012805632,
+            ZRAM_BACKING_DEV: "/data/vendor/swap/zram", ZRAM_WB_WRITTEN_KB: 1077632,
+            ZRAM_WB_READ_KB: 550016, ZRAM_WB_CUR_KB: 229696, ZRAM_ZHP_ENABLED: "1", ZRAM_MCOMP: "N",
             DATA_TOTAL_KB: 233905740, DATA_USED_KB: 142383140, DATA_AVAIL_KB: 91391528, DATA_USE_PCT: 61,
             F2FS_DIRTY_SEGS: 44434, F2FS_FREE_SEGS: 14951, UFS_SCHED: "vkyber", UFS_RA_KB: 256,
             UFS_WB_ON: "1", UFS_WB_AVAIL_HEX: "0x0A", MGLRU_AVAIL: "1", MGLRU_ENABLED: "0x0007",

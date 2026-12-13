@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.3.1 iOS Liquid Glass Banner" width="100%" />
+  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.3.2 iOS Liquid Glass Banner" width="100%" />
 
   <br/><br/>
 
@@ -16,7 +16,7 @@
   <br/>
 
   **[🌐 Landing Page & Interactive iOS WebUI Demo](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
-  **[⬇️ Download v2.3.1 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.1/RAM_Storage_Optimizer_v2.3.1_huyzxr.zip)** ·
+  **[⬇️ Download v2.3.2 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.2/RAM_Storage_Optimizer_v2.3.2_huyzxr.zip)** ·
   **[📜 Changelog](CHANGELOG.md)**
 
 </div>
@@ -25,7 +25,7 @@
 
 ## Overview
 
-**RAM & Storage Optimizer v2.3.1** is a 4-language (**VI · EN · 中文 · RU**) root module for **KernelSU / KernelSU Next / APatch / Magisk**, featuring an all-new **iOS 18 / 26 Liquid Glass WebUI (Auto Light / Dark)** and precision Linux `GKI 6.1+` kernel tuning for **RAM (MGLRU, ZRAM)**, **UFS 4.0 / F2FS**, **TCP (`fq_codel`)**, and **Thermal-Aware Gaming**.
+**RAM & Storage Optimizer v2.3.2** is a 4-language (**VI · EN · 中文 · RU**) root module for **KernelSU / KernelSU Next / APatch / Magisk**, featuring an **iOS 18 / 26 Liquid Glass WebUI (Auto Light / Dark)** and precision Linux `GKI 6.1+` kernel tuning for **RAM (MGLRU, ZRAM, live UFS WB/ZHP monitor)**, **UFS 4.0 / F2FS**, **TCP (`fq_codel`)**, and **Thermal-Aware Gaming**.
 
 - **Best-Only Defaults**: Only zero-tradeoff kernel optimizations are enabled out of the box — cool thermals and zero battery penalty.
 - **Zero Daemon**: Applies parameters on boot and exits cleanly — **0 background processes**.
@@ -33,8 +33,10 @@
 
 ---
 
-## What's New in v2.3.1 — iOS 18/26 Liquid Glass UI & 1-Tap Clear ART
+## What's New in v2.3.2 — Live Extended RAM (UFS WB / ZHP) Monitor & Compatibility Guard
 
+- **Live Extended RAM Telemetry on ZRAM Card**: Automatically detects `backing_dev`, `bd_stat`/`zram_wb/stat`, `ZHP`, and `zram_mcomp` to display live **`UFS WB`** (written MB or `OFF (In-RAM)`), **`ZHP`**, and **`App Comp`** chips plus Kernel Inspector details.
+- **Extended RAM / Memory Fusion Guide & `lz4m` Recompression Priority**: Adds a 4-language in-UI compatibility callout (keep `Override Stock ZRAM = OFF` when system Extended RAM is ON; best 12 GB+ RAM guidance) and prioritizes lower-CPU `lz4m` over `zstd` when customizing ZRAM.
 - **1-Tap Clear ART Compilation (`pm delete-dexopt + cleanup`)**: Reclaims gigabytes of user-app AOT `.odex`/`.art` storage safely in background with live progress, Stop button, and freed-space summary — **100% safe for app data**.
 
 - **Adaptive Auto / Light / Dark Mode**: Automatically follows system appearance with an instant pill switcher in the floating glass navbar.
@@ -68,12 +70,12 @@
 
 ## Installation & Checksum
 
-1. Download **[RAM_Storage_Optimizer_v2.3.1_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.1/RAM_Storage_Optimizer_v2.3.1_huyzxr.zip)**.
+1. Download **[RAM_Storage_Optimizer_v2.3.2_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.2/RAM_Storage_Optimizer_v2.3.2_huyzxr.zip)**.
 2. Flash in **KernelSU / APatch / Magisk** and reboot.
 3. Open **WebUI** (use **WebUI-X** on Magisk) to enjoy the iOS Liquid Glass interface and OTA `update.json` notifications.
 
 ```text
-SHA-256: 012e3791e5059e4c09595dac4c75092bdcd11ef35a3bcb8e450891c62f9da8af
+SHA-256: 3047ccf3869f25a6b77154a52e88251eae023f43c7fc5ee091aa8792e863100c
 ```
 
 ---

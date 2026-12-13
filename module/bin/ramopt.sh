@@ -2,7 +2,7 @@
 # ramopt.sh — Core engine cho RAM & Storage Optimizer v2.0.0 (@huyzxr)
 # Tương thích POSIX /system/bin/sh (mksh 32-bit, toybox, busybox, Magisk, KernelSU, APatch)
 
-MOD_VER="2.3.1"
+MOD_VER="2.3.2"
 DATA_DIR="/data/adb/ram_storage_opt"
 CFG_FILE="$DATA_DIR/config.conf"
 SNAP_FILE="$DATA_DIR/stock_snapshot.conf"
@@ -1056,6 +1056,12 @@ cmd_apply_zram() {
     fi
   fi
 
+  _had_bd=0
+  _bd_cur="$(read_node /sys/block/zram0/backing_dev || echo '')"
+  if [ -n "$_bd_cur" ] && [ "$_bd_cur" != "none" ]; then
+    _had_bd=1
+  fi
+
   _had_zhp=0
   if [ -w /sys/block/zram0/zhp/zhpd_pause ]; then
     write_node /sys/block/zram0/zhp/zhpd_pause 1 && _had_zhp=1
@@ -1077,9 +1083,10 @@ cmd_apply_zram() {
   [ "$_cpus" -lt 1 ] && _cpus=4
   write_node /sys/block/zram0/max_comp_streams "$_cpus"
 
+  # Ưu tiên lz4m (nhẹ CPU, đồng bộ OriginOS 6) trước zstd khi tái nén trang nguội
   if [ -e /sys/block/zram0/recomp_algorithm ] && [ "$ZRAM_ALGO" = "lz4" ]; then
-    write_node /sys/block/zram0/recomp_algorithm "algo=zstd priority=1" || \
-    write_node /sys/block/zram0/recomp_algorithm "algo=lz4m priority=1" || true
+    write_node /sys/block/zram0/recomp_algorithm "algo=lz4m priority=1" || \
+    write_node /sys/block/zram0/recomp_algorithm "algo=zstd priority=1" || true
   fi
 
   write_node /sys/block/zram0/disksize "$_target_bytes"
@@ -1088,8 +1095,13 @@ cmd_apply_zram() {
 
   [ "$_had_zhp" = "1" ] && write_node /sys/block/zram0/zhp/zhpd_pause 0
 
-  log_msg "Applied custom ZRAM: ${ZRAM_SIZE_GB} GB (${ZRAM_ALGO}, ${_cpus} streams)."
-  echo "OK=$(t "Đã đổi ZRAM sang ${ZRAM_SIZE_GB} GB (${ZRAM_ALGO}) thành công!" "Switched ZRAM to ${ZRAM_SIZE_GB} GB (${ZRAM_ALGO}) successfully!" "已成功切换 ZRAM 为 ${ZRAM_SIZE_GB} GB（${ZRAM_ALGO}）！" "ZRAM успешно переключён на ${ZRAM_SIZE_GB} ГБ (${ZRAM_ALGO})!")"
+  if [ "$_had_bd" = "1" ]; then
+    log_msg "Applied custom ZRAM: ${ZRAM_SIZE_GB} GB (${ZRAM_ALGO}, ${_cpus} streams, pure in-RAM; detached backing_dev=${_bd_cur})."
+    echo "OK=$(t "Đã đổi ZRAM sang ${ZRAM_SIZE_GB} GB (${ZRAM_ALGO}, thuần RAM — đã ngắt UFS backing_dev của RAM mở rộng)!" "Switched ZRAM to ${ZRAM_SIZE_GB} GB (${ZRAM_ALGO}, pure in-RAM — detached Extended RAM UFS backing_dev)!" "已切换 ZRAM 为 ${ZRAM_SIZE_GB} GB（${ZRAM_ALGO}，纯内存模式 — 已断开内存融合 UFS backing_dev）！" "ZRAM переключён на ${ZRAM_SIZE_GB} ГБ (${ZRAM_ALGO}, чистая ОЗУ — отключён UFS backing_dev Расширения ОЗУ)!")"
+  else
+    log_msg "Applied custom ZRAM: ${ZRAM_SIZE_GB} GB (${ZRAM_ALGO}, ${_cpus} streams)."
+    echo "OK=$(t "Đã đổi ZRAM sang ${ZRAM_SIZE_GB} GB (${ZRAM_ALGO}) thành công!" "Switched ZRAM to ${ZRAM_SIZE_GB} GB (${ZRAM_ALGO}) successfully!" "已成功切换 ZRAM 为 ${ZRAM_SIZE_GB} GB（${ZRAM_ALGO}）！" "ZRAM успешно переключён на ${ZRAM_SIZE_GB} ГБ (${ZRAM_ALGO})!")"
+  fi
   return 0
 }
 
@@ -1440,7 +1452,28 @@ cmd_status() {
   _zram_algos="$(read_node /sys/block/zram0/comp_algorithm || echo '')"
   _zram_algo="$(extract_bracketed "$_zram_algos")"
   _zram_recomp="$(extract_bracketed "$(read_node /sys/block/zram0/recomp_algorithm || echo '')")"
-  _zram_zhp="$(read_node /sys/block/zram0/zhp/enable || echo 0)"
+  _zram_bd="$(read_node /sys/block/zram0/backing_dev || echo '')"
+  _zram_zhp=""
+  [ -r /sys/block/zram0/zhp/enable ] && _zram_zhp="$(read_node /sys/block/zram0/zhp/enable || echo '')"
+  _zram_mcomp=""
+  [ -r /sys/block/zram0/zram_mcomp/enable ] && _zram_mcomp="$(read_node /sys/block/zram0/zram_mcomp/enable || echo '')"
+  _zram_wb_read_kb=0; _zram_wb_written_kb=0; _zram_wb_cur_kb=0
+  if [ -r /sys/block/zram0/bd_stat ]; then
+    set -- $(cat /sys/block/zram0/bd_stat 2>/dev/null)
+    if [ "$#" -ge 3 ]; then
+      _zram_wb_cur_kb=$((${1:-0} * 4))
+      _zram_wb_read_kb=$((${2:-0} * 4))
+      _zram_wb_written_kb=$((${3:-0} * 4))
+    fi
+  elif [ -r /sys/block/zram0/zram_wb/stat ]; then
+    set -- $(cat /sys/block/zram0/zram_wb/stat 2>/dev/null)
+    if [ "$#" -ge 27 ]; then
+      shift 23
+      _zram_wb_read_kb="${1:-0}"
+      _zram_wb_written_kb="${2:-0}"
+      _zram_wb_cur_kb="${4:-0}"
+    fi
+  fi
 
   _mglru_avail=0; _mglru_en="N/A"; _mglru_ttl="0"
   if [ -r /sys/kernel/mm/lru_gen/enabled ]; then
@@ -1622,6 +1655,11 @@ ZRAM_HUGE_PAGES=$ZRAM_HUGE_PAGES
 ZRAM_SAME_PAGES=$ZRAM_SAME_PAGES
 ZRAM_RATIO_X100=$ZRAM_RATIO_X100
 ZRAM_ZHP_ENABLED=$_zram_zhp
+ZRAM_BACKING_DEV=$_zram_bd
+ZRAM_WB_WRITTEN_KB=$_zram_wb_written_kb
+ZRAM_WB_READ_KB=$_zram_wb_read_kb
+ZRAM_WB_CUR_KB=$_zram_wb_cur_kb
+ZRAM_MCOMP=$_zram_mcomp
 MGLRU_AVAIL=$_mglru_avail
 MGLRU_ENABLED=$_mglru_en
 MGLRU_MIN_TTL_MS=$_mglru_ttl
