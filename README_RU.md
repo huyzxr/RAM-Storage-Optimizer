@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.3.3 iOS Liquid Glass Banner" width="100%" />
+  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.4.0 iOS Liquid Glass Banner" width="100%" />
 
   <br/><br/>
 
@@ -16,7 +16,7 @@
   <br/>
 
   **[🌐 Страница проекта и демо iOS WebUI](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
-  **[⬇️ Скачать v2.3.3 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.3/RAM_Storage_Optimizer_v2.3.3_huyzxr.zip)** ·
+  **[⬇️ Скачать v2.4.0 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.4.0/RAM_Storage_Optimizer_v2.4.0_huyzxr.zip)** ·
   **[📜 История изменений](CHANGELOG.md)**
 
 </div>
@@ -25,7 +25,7 @@
 
 ## Описание
 
-**RAM & Storage Optimizer v2.3.3** — мультиязычный (**VI · EN · 中文 · RU**) root-модуль для **KernelSU / APatch / Magisk** с **WebUI в стиле iOS 18 / 26 Liquid Glass (Авто / Светлая / Тёмная тема)** и тонкой оптимизацией ядра Linux `GKI 6.1+`: **RAM (MGLRU, ZRAM, мониторинг UFS WB/ZHP)**, **UFS 4.0 / F2FS**, **TCP (`fq_codel`)** и **игрового режима Perf-per-Watt**.
+**RAM & Storage Optimizer v2.4.0** — мультиязычный (**VI · EN · 中文 · RU**) root-модуль для **KernelSU / APatch / Magisk** с **WebUI в стиле iOS 18 / 26 Liquid Glass (Авто / Светлая / Тёмная тема)** и тонкой оптимизацией ядра Linux `GKI 6.1+`: **RAM (MGLRU, ZRAM, мониторинг UFS WB/ZHP)**, **менеджер компиляции ART по приложениям**, **UFS 4.0 / F2FS**, **TCP (`fq_codel`)** и **игрового режима Perf-per-Watt**.
 
 - **Умные настройки по умолчанию**: Включены только оптимизации без компромиссов по нагреву и батарее.
 - **Zero Daemon**: Применяет параметры при старте и завершается — **0 фоновых процессов**.
@@ -33,9 +33,11 @@
 
 ---
 
-## Новое в v2.3.3 — Подробное объяснение ART (`speed-profile` vs `speed`) и мониторинг ОЗУ
+## Новое в v2.4.0 — Список скомпилированных ART-приложений и выборочная очистка
 
-- **Встроенный гид по режимам ART в WebUI (4 языка)**: Чётко объясняет разницу между **`speed-profile`** (стандарт Google AOSP, ~0,3–1 ГБ, рекомендуется большинству) и **`speed`** (100% кода, занимает 10–20 ГБ, только при > 40 ГБ свободно) — с возможностью отката в 1 клик.
+- **Список скомпилированных ART-приложений в WebUI**: Сканирует все пользовательские приложения с AOT-компиляцией (`speed` / `speed-profile`), сортирует по размеру `oat/` и поддерживает **поиск и фильтр по режиму**.
+- **Очистка ART для каждого приложения отдельно + кнопка «Удалить все»**: Удаляйте тяжёлые `oat`-файлы точечно (с отчётом об освобождённых МБ/ГБ) или очищайте все приложения сразу.
+- **Встроенный гид по режимам ART (`speed-profile` vs `speed`, 4 языка)**: Чётко объясняет разницу и расход памяти (`~0,3–1 ГБ` vs `10–20 ГБ`).
 - **Живые показатели Расширения ОЗУ на карточке ZRAM**: Автоматически читает `backing_dev`, `bd_stat`/`zram_wb/stat`, `ZHP` и `zram_mcomp`, отображая **`UFS WB`** (объём записи на UFS или `ВЫКЛ (ОЗУ)`), **`ZHP`** и **`Сжат. фона`**.
 - **Подсказки совместимости (4 языка) и приоритет `lz4m`**: Добавлены рекомендации для 12 ГБ+ ОЗУ и совместимости с *Расширением ОЗУ (Memory Fusion)*; при ручном ZRAM сначала используется быстрый `lz4m` вместо `zstd`.
 - **Удаление компиляции ART (`pm delete-dexopt + cleanup`)**: Безопасно освобождает гигабайты памяти от AOT-файлов пользовательских приложений в фоне с прогресс-баром, кнопкой Стоп и отчётом об освобождённом месте — **100% безопасно для данных**.
@@ -59,12 +61,12 @@
 
 ## Установка и контрольная сумма
 
-1. Скачайте **[RAM_Storage_Optimizer_v2.3.3_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.3/RAM_Storage_Optimizer_v2.3.3_huyzxr.zip)**.
+1. Скачайте **[RAM_Storage_Optimizer_v2.4.0_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.4.0/RAM_Storage_Optimizer_v2.4.0_huyzxr.zip)**.
 2. Установите через **KernelSU / APatch / Magisk** и перезагрузите смартфон.
 3. Откройте **WebUI** (в Magisk используйте **WebUI-X**) и оцените интерфейс iOS Liquid Glass.
 
 ```text
-SHA-256: 0e87673ad2d35e95e6858f19e54ce4b2c495eeee44f8f74a6edf6647fff395fb
+SHA-256: 079cfc3842860566dcac6d5cdae89e45af77409eb3b13b933534c954a4fb546f
 ```
 
 ---

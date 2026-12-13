@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.3.3 iOS Liquid Glass Banner" width="100%" />
+  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.4.0 iOS Liquid Glass Banner" width="100%" />
 
   <br/><br/>
 
@@ -15,8 +15,8 @@
 
   <br/>
 
-  **[🌐 Trang Giới Thiệu & Demo WebUI iOS v2.3.3](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
-  **[⬇️ Tải Module (.zip) v2.3.3](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.3/RAM_Storage_Optimizer_v2.3.3_huyzxr.zip)** ·
+  **[🌐 Trang Giới Thiệu & Demo WebUI iOS v2.4.0](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
+  **[⬇️ Tải Module (.zip) v2.4.0](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.4.0/RAM_Storage_Optimizer_v2.4.0_huyzxr.zip)** ·
   **[📜 Changelog](CHANGELOG.md)**
 
 </div>
@@ -25,7 +25,7 @@
 
 ## Giới thiệu
 
-**RAM & Storage Optimizer v2.3.3** là module root đa ngôn ngữ (**Tiếng Việt · English · 简体中文 · Русский**) dành cho **KernelSU / KernelSU Next / APatch / Magisk**, trang bị **WebUI phong cách iOS 18 / 26 Liquid Glass (hỗ trợ cả Sáng & Tối tự động)** và tối ưu sâu **RAM (MGLRU, ZRAM, giám sát RAM mở rộng UFS WB/ZHP)**, **UFS 4.0 / F2FS**, **TCP (`fq_codel`)** cùng **Gaming ổn định FPS chống bóp nhiệt** ở cấp độ nhân Linux (`GKI 6.1+`).
+**RAM & Storage Optimizer v2.4.0** là module root đa ngôn ngữ (**Tiếng Việt · English · 简体中文 · Русский**) dành cho **KernelSU / KernelSU Next / APatch / Magisk**, trang bị **WebUI phong cách iOS 18 / 26 Liquid Glass (hỗ trợ cả Sáng & Tối tự động)** và tối ưu sâu **RAM (MGLRU, ZRAM, giám sát RAM mở rộng UFS WB/ZHP)**, **Quản lý & Xóa biên dịch ART theo từng ứng dụng**, **UFS 4.0 / F2FS**, **TCP (`fq_codel`)** cùng **Gaming ổn định FPS chống bóp nhiệt** ở cấp độ nhân Linux (`GKI 6.1+`).
 
 - **Mặc định tinh gọn (Best-Only Defaults)**: Chỉ bật sẵn những tinh chỉnh thuần lợi ích, không tốn thêm pin, không sinh thêm nhiệt.
 - **Zero Daemon**: Ghi thông số lúc khởi động rồi thoát sạch, **0 tiến trình chạy nền**.
@@ -33,9 +33,11 @@
 
 ---
 
-## Mới trong v2.3.3 — Giải thích trực quan ART (`speed-profile` vs `speed`) & Giám sát RAM mở rộng
+## Mới trong v2.4.0 — Danh sách ứng dụng đã biên dịch ART & Xóa biên dịch riêng từng app
 
-- **Hướng dẫn chọn chế độ ART ngay trong WebUI (4 ngôn ngữ)**: Giải thích chi tiết sự khác nhau giữa **`speed-profile`** (chuẩn Google AOSP, nhẹ ~0,3–1 GB, khuyên dùng cho đa số) và **`speed`** (biên dịch 100%, tốn 10–20 GB, chỉ nên dùng khi ổ trống > 40 GB) để người dùng dễ quyết định có nên chạy hay không.
+- **Quản lý ứng dụng đã biên dịch ART ngay trong WebUI**: Tự động quét mọi ứng dụng người dùng đã biên dịch AOT (`speed` / `speed-profile`), hiển thị **tên gói, chế độ, dung lượng `oat/` chính xác** (sắp xếp nặng nhất lên đầu) kèm **ô tìm kiếm & bộ lọc theo chế độ**.
+- **Xóa biên dịch riêng từng ứng dụng + giữ nguyên nút Xóa tất cả**: Cho phép bấm **Xóa** ngay trên từng app tốn nhiều bộ nhớ (báo ngay số MB/GB giải phóng, 100% an toàn dữ liệu & không chạm app hệ thống) bên cạnh nút **Xóa hết biên dịch ART (Tất cả ứng dụng)**.
+- **Hướng dẫn chọn chế độ ART (`speed-profile` vs `speed`)**: Giải thích chi tiết ngay trong WebUI (4 ngôn ngữ) ưu/nhược điểm và mức tốn dung lượng để dễ chọn.
 - **Giám sát trực tiếp RAM mở rộng trên thẻ ZRAM**: Hiển thị chip **`UFS WB`** (trạng thái ghi xuống UFS + dung lượng thực tế đã ghi hoặc `Tắt (Thuần RAM)`), **`ZHP`** và **`Nén nền` (`zram_mcomp`)** cùng chi tiết `backing_dev` trong Kernel Inspector.
 - **Cảnh báo tương thích & tối ưu tái nén `lz4m`**: Bổ sung hộp lưu ý 4 ngôn ngữ trong WebUI giúp tránh xung đột với *RAM mở rộng (Memory Fusion)*; ưu tiên tái nén **`lz4m` trước `zstd`** (nhẹ CPU hơn) khi người dùng chủ động bật Ghi đè ZRAM.
 - **Nút 1 chạm Xóa biên dịch ART (Giải phóng bộ nhớ)**: Dùng lệnh chính chủ `pm delete-dexopt` (tự dự phòng `cmd package compile --reset`) + `pm art cleanup` cho toàn bộ ứng dụng người dùng kèm thanh tiến độ trực tiếp, nút Dừng và báo dung lượng vừa giải phóng (`+MB / +GB`) — **an toàn dữ liệu 100%**.
@@ -101,12 +103,12 @@
 
 ## Cài đặt & Xác thực (Checksum)
 
-1. Tải **[RAM_Storage_Optimizer_v2.3.3_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.3/RAM_Storage_Optimizer_v2.3.3_huyzxr.zip)**.
+1. Tải **[RAM_Storage_Optimizer_v2.4.0_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.4.0/RAM_Storage_Optimizer_v2.4.0_huyzxr.zip)**.
 2. Flash trực tiếp trong **KernelSU / APatch / Magisk** rồi khởi động lại máy.
 3. Mở **WebUI** để điều khiển bằng giao diện iOS Liquid Glass (trên Magisk dùng kèm **WebUI-X**).
 
 ```text
-SHA-256: 0e87673ad2d35e95e6858f19e54ce4b2c495eeee44f8f74a6edf6647fff395fb
+SHA-256: 079cfc3842860566dcac6d5cdae89e45af77409eb3b13b933534c954a4fb546f
 ```
 
 ---

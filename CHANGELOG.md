@@ -1,5 +1,13 @@
 # Changelog — RAM & Storage Optimizer
 
+## v2.4.0 (2026-12-13) — Per-App Compiled ART Manager & Individual Cleaner
+- **Thêm mục "Ứng dụng đã biên dịch ART" ngay trong WebUI iOS (đủ 4 ngôn ngữ `VI / EN / 中文 / RU`)**:
+  - Quét nhanh toàn bộ ứng dụng người dùng đã biên dịch AOT (`speed`, `speed-profile`, `everything`, `space-profile`…) qua `dumpsys package dexopt` + đo chính xác dung lượng thư mục `oat/` từng app, sắp xếp từ nặng nhất đến nhẹ nhất.
+  - Hỗ trợ **ô tìm kiếm nhanh theo tên gói (package)**, **bộ lọc theo chế độ** (`Tất cả` / `speed` / `speed-profile` kèm số lượng) và nút **Quét lại**.
+  - **Nút "Xóa" biên dịch ART riêng cho từng ứng dụng** (`pm delete-dexopt <pkg>` / dự phòng `--reset`) — giải phóng đúng phần dung lượng `.odex`/`.art` của app đó, báo ngay số MB/GB vừa giải phóng, **100% an toàn dữ liệu & không chạm app hệ thống**.
+  - **Giữ nguyên nút "Xóa hết biên dịch ART (Tất cả ứng dụng)"** phía trên và tự đồng bộ lại danh sách khi quá trình biên dịch/xóa hàng loạt hoàn tất.
+- Nâng cấp bản mô phỏng WebUI Demo tương tác trên GitHub Pages cho phép thử quét, lọc và xóa biên dịch từng ứng dụng trực tiếp trên trình duyệt.
+
 ## v2.3.3 (2026-12-13) — ART Compiler Guide (`speed-profile` vs `speed`)
 - **Bổ sung hộp giải thích & so sánh trực quan `speed-profile` vs `speed` ngay trong mục Biên dịch ART của WebUI (đủ 4 ngôn ngữ `VI / EN / 中文 / RU`)**:
   - Giải thích rõ bản chất nguồn gốc Google AOSP, thời gian chạy, mức chiếm dụng bộ nhớ (`~0,3–1 GB` vs `10–20 GB`) và **ai nên dùng chế độ nào** (kèm cảnh báo chỉ nên dùng `speed` khi bộ nhớ trống > 40 GB).

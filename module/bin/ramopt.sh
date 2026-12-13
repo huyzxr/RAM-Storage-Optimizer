@@ -2,7 +2,7 @@
 # ramopt.sh — Core engine cho RAM & Storage Optimizer v2.0.0 (@huyzxr)
 # Tương thích POSIX /system/bin/sh (mksh 32-bit, toybox, busybox, Magisk, KernelSU, APatch)
 
-MOD_VER="2.3.3"
+MOD_VER="2.4.0"
 DATA_DIR="/data/adb/ram_storage_opt"
 CFG_FILE="$DATA_DIR/config.conf"
 SNAP_FILE="$DATA_DIR/stock_snapshot.conf"
@@ -1406,6 +1406,214 @@ cmd_art_compile_stop() {
   fi
 }
 
+cmd_art_list() {
+  if ! command -v pm >/dev/null 2>&1; then
+    echo "TOTAL_APPS=0"
+    echo "TOTAL_KB=0"
+    return 0
+  fi
+
+  ensure_dirs
+  _tmp_dir="$DATA_DIR"
+  [ -w "$_tmp_dir" ] || _tmp_dir="/tmp"
+  _f_pkgs="${_tmp_dir}/.art_pkgs.$$"
+  _f_dump="${_tmp_dir}/.art_dump.$$"
+  _f_out="${_tmp_dir}/.art_out.$$"
+  rm -f "$_f_pkgs" "$_f_dump" "$_f_out" 2>/dev/null || true
+
+  # Thu thập toàn bộ app người dùng (-3) kèm thư mục APK (xử lý an toàn dấu == trong /data/app/~~...==/)
+  pm list packages -3 -f 2>/dev/null | tr -d '\r' | while IFS= read -r _line; do
+    case "$_line" in
+      package:*=*)
+        _raw="${_line#package:}"
+        _pkg="${_raw##*=}"
+        _apk="${_raw%=*}"
+        _dir="${_apk%/*}"
+        [ -n "$_pkg" ] && [ -n "$_dir" ] && printf '%s|%s\n' "$_pkg" "$_dir"
+        ;;
+    esac
+  done > "$_f_pkgs"
+
+  if [ ! -s "$_f_pkgs" ]; then
+    rm -f "$_f_pkgs" "$_f_dump" "$_f_out" 2>/dev/null || true
+    echo "TOTAL_APPS=0"
+    echo "TOTAL_KB=0"
+    return 0
+  fi
+
+  # Đọc trạng thái dexopt 1 lần duy nhất (~0.1–0.3s cho toàn bộ app)
+  dumpsys package dexopt 2>/dev/null > "$_f_dump"
+  if [ ! -s "$_f_dump" ]; then
+    pm art dump 2>/dev/null > "$_f_dump" || true
+  fi
+
+  _used_dump=0
+  if [ -s "$_f_dump" ]; then
+    _used_dump=1
+    awk -F'|' '
+      function trim(s) { gsub(/\r/, "", s); sub(/^[ \t]+/, "", s); sub(/[ \t]+$/, "", s); return s }
+      function rank_of(st) {
+        if (st == "everything") return 6
+        if (st == "everything-profile") return 5
+        if (st == "speed") return 4
+        if (st == "speed-profile") return 3
+        if (st == "space") return 2
+        if (st == "space-profile") return 2
+        if (st == "quicken") return 1
+        return 0
+      }
+      function extract_tag(line, key,   p, rest, q) {
+        p = index(line, "[" key "=")
+        if (p == 0) return ""
+        rest = substr(line, p + length(key) + 2)
+        q = index(rest, "]")
+        if (q == 0) return ""
+        return substr(rest, 1, q - 1)
+      }
+      NR == FNR {
+        if ($1 != "" && $2 != "") dirs[$1] = $2
+        next
+      }
+      {
+        s = trim($0)
+        if (substr(s, 1, 1) == "[" && substr(s, length(s), 1) == "]" && index(s, " ") == 0) {
+          cand = substr(s, 2, length(s) - 2)
+          if (cand in dirs) {
+            cur = cand
+          } else {
+            cur = ""
+          }
+          next
+        }
+        if (cur != "" && index(s, "[status=") > 0) {
+          st = extract_tag(s, "status")
+          rk = rank_of(st)
+          if (rk > 0) {
+            rs = extract_tag(s, "reason")
+            if (!(cur in best_rk) || rk > best_rk[cur]) {
+              best_rk[cur] = rk
+              best_st[cur] = st
+              best_rs[cur] = rs
+            }
+          }
+        }
+      }
+      END {
+        for (p in best_st) {
+          printf "%s|%s|%s|%s\n", p, best_st[p], best_rs[p], dirs[p]
+        }
+      }
+    ' "$_f_pkgs" "$_f_dump" > "$_f_out"
+  fi
+
+  _tot_apps=0
+  _tot_kb=0
+  _f_res="${_tmp_dir}/.art_res.$$"
+  rm -f "$_f_res" 2>/dev/null || true
+
+  if [ "$_used_dump" = "1" ] && [ -s "$_f_out" ]; then
+    while IFS='|' read -r _p _st _rs _d; do
+      [ -n "$_p" ] || continue
+      _kb=0
+      if [ -d "$_d/oat" ]; then
+        _kb="$(du -sk "$_d/oat" 2>/dev/null | awk 'NR==1 {print $1}')"
+        case "$_kb" in ''|*[!0-9]*) _kb=0 ;; esac
+      fi
+      _tot_apps=$((_tot_apps + 1))
+      _tot_kb=$((_tot_kb + _kb))
+      printf '%s|%s|%s|%s\n' "$_p" "$_st" "$_rs" "$_kb" >> "$_f_res"
+    done < "$_f_out"
+  elif [ "$_used_dump" = "0" ]; then
+    # Dự phòng nếu ROM không cho đọc dumpsys package dexopt: kiểm tra thư mục oat >= 512 KB
+    while IFS='|' read -r _p _d; do
+      [ -n "$_p" ] && [ -d "$_d/oat" ] || continue
+      _kb="$(du -sk "$_d/oat" 2>/dev/null | awk 'NR==1 {print $1}')"
+      case "$_kb" in ''|*[!0-9]*) _kb=0 ;; esac
+      if [ "$_kb" -ge 512 ]; then
+        _tot_apps=$((_tot_apps + 1))
+        _tot_kb=$((_tot_kb + _kb))
+        printf '%s|compiled|oat|%s\n' "$_p" "$_kb" >> "$_f_res"
+      fi
+    done < "$_f_pkgs"
+  fi
+
+  echo "TOTAL_APPS=$_tot_apps"
+  echo "TOTAL_KB=$_tot_kb"
+  if [ -s "$_f_res" ]; then
+    sort -t'|' -k4,4nr "$_f_res" 2>/dev/null | while IFS= read -r _row; do
+      printf 'APP=%s\n' "$_row"
+    done
+  fi
+
+  rm -f "$_f_pkgs" "$_f_dump" "$_f_out" "$_f_res" 2>/dev/null || true
+}
+
+cmd_art_reset_pkg() {
+  load_config
+  _pkg="$1"
+  case "$_pkg" in
+    ''|*[!A-Za-z0-9_.]*)
+      echo "ERROR=Invalid package name"
+      return 1
+      ;;
+  esac
+
+  if ! command -v pm >/dev/null 2>&1; then
+    echo "ERROR=$(t 'Không tìm thấy lệnh pm trên hệ thống.' 'pm binary not found.' '未找到系统 pm 命令。' 'Команда pm не найдена.')"
+    return 1
+  fi
+  if art_is_running; then
+    echo "WARN=$(t 'Tiến trình ART hàng loạt đang chạy, hãy chờ xong hoặc bấm Dừng trước.' 'A bulk ART job is currently running; please wait or stop it first.' '批量 ART 任务正在运行，请先等待或停止。' 'Выполняется пакетная задача ART; подождите или остановите её.')"
+    return 0
+  fi
+
+  _line="$(pm list packages -3 -f "$_pkg" 2>/dev/null | awk -v p="$_pkg" '{
+    s=$0; gsub(/\r/,"",s);
+    idx=length(s)-length(p);
+    if (idx > 0 && substr(s, idx) == "=" p) { print s; exit }
+  }')"
+  if [ -z "$_line" ]; then
+    echo "ERROR=$(t "Không tìm thấy ứng dụng người dùng: ${_pkg}" "User app not found: ${_pkg}" "未找到用户应用：${_pkg}" "Пользовательское приложение не найдено: ${_pkg}")"
+    return 1
+  fi
+
+  _raw="${_line#package:}"
+  _apk="${_raw%=*}"
+  _dir="${_apk%/*}"
+
+  _before_kb=0
+  if [ -d "$_dir/oat" ]; then
+    _before_kb="$(du -sk "$_dir/oat" 2>/dev/null | awk 'NR==1 {print $1}')"
+    case "$_before_kb" in ''|*[!0-9]*) _before_kb=0 ;; esac
+  fi
+
+  if pm delete-dexopt "$_pkg" >/dev/null 2>&1 || cmd package compile --reset "$_pkg" >/dev/null 2>&1; then
+    _after_kb=0
+    if [ -d "$_dir/oat" ]; then
+      _after_kb="$(du -sk "$_dir/oat" 2>/dev/null | awk 'NR==1 {print $1}')"
+      case "$_after_kb" in ''|*[!0-9]*) _after_kb=0 ;; esac
+    fi
+    _freed_kb=$((_before_kb - _after_kb))
+    [ "$_freed_kb" -lt 0 ] && _freed_kb=0
+    _freed_txt=""
+    if [ "$_freed_kb" -ge 1048576 ]; then
+      _fgb=$((_freed_kb / 1048576))
+      _fdec=$(( (_freed_kb % 1048576) * 10 / 1048576 ))
+      _freed_txt=" (+${_fgb}.${_fdec} GB)"
+    elif [ "$_freed_kb" -ge 1024 ]; then
+      _freed_txt=" (+$((_freed_kb / 1024)) MB)"
+    elif [ "$_freed_kb" -gt 0 ]; then
+      _freed_txt=" (+${_freed_kb} KB)"
+    fi
+    log_msg "Cleared ART compilation for ${_pkg}${_freed_txt}."
+    echo "OK=$(t "Đã xóa biên dịch ART cho ${_pkg}${_freed_txt}." "Cleared ART compilation for ${_pkg}${_freed_txt}." "已清除 ${_pkg} 的 ART 编译${_freed_txt}。" "Компиляция ART очищена для ${_pkg}${_freed_txt}.")"
+    return 0
+  fi
+
+  echo "ERROR=$(t "Không thể xóa biên dịch ART cho ${_pkg}." "Failed to clear ART compilation for ${_pkg}." "无法清除 ${_pkg} 的 ART 编译。" "Не удалось очистить компиляцию ART для ${_pkg}.")"
+  return 1
+}
+
 # =========================================================
 # 9. TỐI ƯU NHANH TOÀN DIỆN (ACTION.SH & WEBUI)
 # =========================================================
@@ -1790,6 +1998,8 @@ case "$1" in
   art_compile_start) shift; cmd_art_compile_start "$1" ;;
   art_reset_start)   cmd_art_compile_start reset ;;
   art_compile_stop)  cmd_art_compile_stop ;;
+  art_list)          cmd_art_list ;;
+  art_reset_pkg)     shift; cmd_art_reset_pkg "$1" ;;
   _art_worker)       shift; cmd_art_worker "$1" ;;
   quick_all)         cmd_quick_all ;;
   get_log)           cmd_get_log ;;

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>RAM &amp; Storage Optimizer v2.3.3 · @huyzxr</title>
+  <title>RAM &amp; Storage Optimizer v2.4.0 · @huyzxr</title>
   <style>
     /* ============================================================
        iOS 18 / 26 Liquid Glass Design System — Auto / Light / Dark
@@ -1031,6 +1031,170 @@
       color: var(--label-2);
       font-style: italic;
     }
+
+    /* Compiled ART Apps Manager */
+    .art-apps-details {
+      border-radius: 15px;
+      background: var(--glass-bg-sub);
+      border: 0.5px solid var(--sep);
+      overflow: hidden;
+    }
+    .art-apps-details summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      user-select: none;
+    }
+    .art-apps-details summary::-webkit-details-marker { display: none; }
+    .art-apps-sum-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--label);
+    }
+    .art-apps-sum-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .art-apps-badge {
+      font-size: 11px;
+      font-weight: 650;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .art-apps-details[open] .disc-chev { transform: rotate(90deg); }
+    .art-apps-body {
+      border-top: 0.5px solid var(--sep);
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .art-apps-bar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .art-search {
+      flex: 1;
+      min-width: 0;
+      border: 0.5px solid var(--sep);
+      background: var(--glass-bg);
+      color: var(--label);
+      border-radius: 11px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-family: var(--font-sans);
+      outline: none;
+    }
+    .art-search:focus { border-color: var(--blue); }
+    .art-search::placeholder { color: var(--label-3); }
+    .art-filter-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .art-fbtn {
+      border: none;
+      background: var(--glass-bg);
+      color: var(--label-2);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .art-fbtn.active {
+      background: var(--blue);
+      color: #ffffff;
+    }
+    .art-apps-list {
+      max-height: 310px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      border-radius: 12px;
+      background: var(--glass-bg);
+      border: 0.5px solid var(--sep);
+    }
+    .art-app-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+    }
+    .art-app-row + .art-app-row {
+      border-top: 0.5px solid var(--sep);
+    }
+    .art-app-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .art-app-pkg {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--label);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .art-app-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--label-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .art-mode-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1.5px 6px;
+      border-radius: 6px;
+    }
+    .art-mode-pill.speed { background: var(--orange-soft); color: var(--orange); }
+    .art-mode-pill.profile { background: var(--green-soft); color: var(--green); }
+    .art-mode-pill.other { background: var(--blue-soft); color: var(--blue); }
+    .art-del-btn {
+      flex-shrink: 0;
+      border: none;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 650;
+      background: var(--red-soft);
+      color: var(--red);
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.16s ease;
+    }
+    .art-del-btn:active { transform: scale(0.94); }
+    .art-del-btn:disabled { opacity: 0.5; cursor: default; }
+    .art-apps-empty {
+      padding: 18px 14px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--label-2);
+    }
     .art-progress {
       display: none;
       flex-direction: column;
@@ -1254,7 +1418,7 @@
     <!-- LARGE iOS TITLE & LIVE STATUS CAPSULES -->
     <header class="ios-hero">
       <div class="hero-title-row">
-        <h1 class="large-title">RAM &amp; Storage <span class="ver-pill">v2.3.3</span></h1>
+        <h1 class="large-title">RAM &amp; Storage <span class="ver-pill">v2.4.0</span></h1>
       </div>
       <p id="deviceSub" class="device-sub">… · @huyzxr</p>
       <div class="status-strip">
@@ -1666,8 +1830,8 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
             </span>
             <span>
-              <span class="t-main" data-i18n="btnArtReset">Xóa biên dịch ART (Giải phóng bộ nhớ)</span>
-              <span class="t-sub" data-i18n="btnArtResetSub">Xóa mã biên dịch app người dùng · 100% an toàn dữ liệu</span>
+              <span class="t-main" data-i18n="btnArtReset">Xóa hết biên dịch ART (Tất cả ứng dụng)</span>
+              <span class="t-sub" data-i18n="btnArtResetSub">Xóa mã biên dịch toàn bộ app người dùng · 100% an toàn dữ liệu</span>
             </span>
           </button>
           <div id="artProgressBox" class="art-progress">
@@ -1681,6 +1845,32 @@
               <button id="btnArtStop" class="ios-btn-sm danger-btn" type="button" style="display:none;" data-i18n="btnStop">Dừng</button>
             </div>
           </div>
+          <details id="artAppsDetails" class="art-apps-details">
+            <summary>
+              <span class="art-apps-sum-left">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                <span data-i18n="artListTitle">Ứng dụng đã biên dịch ART</span>
+              </span>
+              <span class="art-apps-sum-right">
+                <span id="artAppsBadge" class="art-apps-badge" data-i18n="artListTap">Bấm để quét</span>
+                <svg class="disc-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </span>
+            </summary>
+            <div class="art-apps-body">
+              <div class="art-apps-bar">
+                <input id="artSearch" class="art-search" type="search" placeholder="Tìm theo tên gói (package)…" />
+                <button id="btnArtRescan" class="ios-btn-sm" type="button" data-i18n="artRescan">Quét lại</button>
+              </div>
+              <div class="art-filter-row" id="artFilterGroup">
+                <button class="art-fbtn active" data-af="all" type="button" data-i18n="artFilterAll">Tất cả</button>
+                <button class="art-fbtn" data-af="speed" type="button">speed</button>
+                <button class="art-fbtn" data-af="speed-profile" type="button">speed-profile</button>
+              </div>
+              <div id="artAppsList" class="art-apps-list">
+                <div class="art-apps-empty" data-i18n="artListTap">Bấm để quét</div>
+              </div>
+            </div>
+          </details>
         </div>
       </div>
     </section>
@@ -1894,6 +2084,11 @@
     let artPollTimer = null;
     let lastMetrics = null;
     let lastIsDemo = false;
+    let prevArtState = "idle";
+    let artAppsData = [];
+    let artAppsLoaded = false;
+    let artAppsLoading = false;
+    let artFilterMode = "all";
 
     const I18N = {
       vi: {
@@ -1960,8 +2155,18 @@
         artGuideSpdTag: "Tốn nhiều bộ nhớ",
         artGuideSpdDesc: "<strong>Biên dịch 100% toàn bộ code</strong> mọi app người dùng sang mã máy ARM64 → mở app &amp; tải màn hình lần đầu nhanh nhất, hết khựng JIT. <strong>Đánh đổi:</strong> chạy lâu (5–15 phút, máy hơi ấm) và <strong>tốn 10–20 GB bộ nhớ trong</strong>. Chỉ nên dùng khi ổ cứng còn trống <strong>&gt; 40 GB</strong>; có thể bấm <em>Xóa biên dịch ART</em> bên dưới bất cứ lúc nào.",
         artGuideNote: "Không bắt buộc phải bấm — Android vẫn tự chạy <code>speed-profile</code> khi sạc qua đêm. Nút này giúp bạn chủ động tối ưu ngay sau khi cài mới hoặc cập nhật nhiều ứng dụng.",
-        btnArtReset: "Xóa biên dịch ART (Giải phóng bộ nhớ)",
-        btnArtResetSub: "Xóa mã biên dịch app người dùng · 100% an toàn dữ liệu",
+        btnArtReset: "Xóa hết biên dịch ART (Tất cả ứng dụng)",
+        btnArtResetSub: "Xóa mã biên dịch toàn bộ app người dùng · 100% an toàn dữ liệu",
+        artListTitle: "Ứng dụng đã biên dịch ART",
+        artListTap: "Bấm để quét",
+        artListScanning: "Đang quét danh sách ứng dụng đã biên dịch…",
+        artListEmpty: "Hiện không có ứng dụng người dùng nào đang được biên dịch AOT (speed / speed-profile).",
+        artListNoMatch: "Không tìm thấy ứng dụng phù hợp bộ lọc.",
+        artRescan: "Quét lại",
+        artFilterAll: "Tất cả",
+        artSearchPh: "Tìm theo tên gói (package)…",
+        artDelOne: "Xóa",
+        artAppsWord: "app",
         btnStop: "Dừng",
         advCardTitle: "Tinh chỉnh RAM & I/O nâng cao",
         swMglruTitle: "Bật MGLRU (Multi-Gen LRU)",
@@ -2087,8 +2292,18 @@
         artGuideSpdTag: "Heavy storage",
         artGuideSpdDesc: "<strong>Compiles 100% of all user-app code</strong> to native ARM64 → fastest cold launch &amp; zero JIT stutter. <strong>Trade-off:</strong> takes 5–15 min (phone warms up) and <strong>uses 10–20 GB of storage</strong>. Only recommended with <strong>&gt; 40 GB free</strong>; reversible anytime via <em>Clear ART Compilation</em> below.",
         artGuideNote: "Optional — Android already runs <code>speed-profile</code> automatically while charging overnight. Use these buttons to trigger optimization on demand after installing or updating apps.",
-        btnArtReset: "Clear ART Compilation (Free Storage)",
-        btnArtResetSub: "Delete user-app AOT dexopt files · 100% safe for app data",
+        btnArtReset: "Clear All ART Compilation (All User Apps)",
+        btnArtResetSub: "Delete AOT dexopt files for all user apps · 100% safe for app data",
+        artListTitle: "Compiled ART Apps",
+        artListTap: "Tap to scan",
+        artListScanning: "Scanning compiled user apps…",
+        artListEmpty: "No user apps are currently AOT-compiled (speed / speed-profile).",
+        artListNoMatch: "No apps match the current filter.",
+        artRescan: "Rescan",
+        artFilterAll: "All",
+        artSearchPh: "Search package name…",
+        artDelOne: "Clear",
+        artAppsWord: "apps",
         btnStop: "Stop",
         advCardTitle: "Advanced RAM & I/O Tuning",
         swMglruTitle: "Enable MGLRU (Multi-Gen LRU)",
@@ -2214,8 +2429,18 @@
         artGuideSpdTag: "占用空间大",
         artGuideSpdDesc: "<strong>100% 全量编译</strong>所有用户应用为原生 ARM64 机器码 → 冷启动最快、彻底消除 JIT 卡顿。<strong>代价：</strong>耗时 5–15 分钟（机身微热）且<strong>占用 10–20 GB 存储空间</strong>。仅建议<strong>剩余空间 &gt; 40 GB</strong> 时使用；随时可点下方<em>清除 ART 编译</em>一键释放。",
         artGuideNote: "非必需操作 — Android 夜间充电时会自动运行 <code>speed-profile</code>。此按钮便于在安装或批量更新应用后主动立即优化。",
-        btnArtReset: "清除 ART 编译（释放存储空间）",
-        btnArtResetSub: "删除用户应用 AOT 编译文件 · 绝不丢失应用数据",
+        btnArtReset: "清除全部 ART 编译（所有用户应用）",
+        btnArtResetSub: "删除全部用户应用 AOT 编译文件 · 绝不丢失应用数据",
+        artListTitle: "已编译的 ART 应用",
+        artListTap: "点击扫描",
+        artListScanning: "正在扫描已编译的用户应用…",
+        artListEmpty: "当前没有已进行 AOT 编译（speed / speed-profile）的用户应用。",
+        artListNoMatch: "没有符合筛选条件的应用。",
+        artRescan: "重新扫描",
+        artFilterAll: "全部",
+        artSearchPh: "搜索应用包名…",
+        artDelOne: "清除",
+        artAppsWord: "个应用",
         btnStop: "停止",
         advCardTitle: "高级内存与 I/O 调优",
         swMglruTitle: "启用 MGLRU（多代 LRU）",
@@ -2341,8 +2566,18 @@
         artGuideSpdTag: "Много памяти",
         artGuideSpdDesc: "<strong>Компилирует 100% кода</strong> всех пользовательских приложений в ARM64 → самый быстрый запуск и ноль лагов JIT. <strong>Минус:</strong> занимает 5–15 мин (нагрев) и <strong>10–20 ГБ памяти</strong>. Рекомендуется только при <strong>&gt; 40 ГБ свободно</strong>; откатывается кнопкой <em>Удалить компиляцию ART</em> ниже.",
         artGuideNote: "Необязательно — Android сам запускает <code>speed-profile</code> ночью на зарядке. Кнопки нужны для ручного запуска сразу после установки или обновления приложений.",
-        btnArtReset: "Удалить компиляцию ART (Освободить память)",
-        btnArtResetSub: "Удаление AOT-файлов пользовательских приложений · 100% безопасно",
+        btnArtReset: "Удалить всю компиляцию ART (Все приложения)",
+        btnArtResetSub: "Удаление AOT-файлов всех пользовательских приложений · 100% безопасно",
+        artListTitle: "Скомпилированные ART-приложения",
+        artListTap: "Нажмите для скана",
+        artListScanning: "Сканирование скомпилированных приложений…",
+        artListEmpty: "Сейчас нет пользовательских приложений с AOT-компиляцией (speed / speed-profile).",
+        artListNoMatch: "Нет приложений по текущему фильтру.",
+        artRescan: "Обновить",
+        artFilterAll: "Все",
+        artSearchPh: "Поиск по имени пакета…",
+        artDelOne: "Удалить",
+        artAppsWord: "прил.",
         btnStop: "Стоп",
         advCardTitle: "Расширенные настройки RAM и I/O",
         swMglruTitle: "Включить MGLRU (Multi-Gen LRU)",
@@ -2458,6 +2693,9 @@
       document.getElementById("autoRefreshLabel").textContent = autoRefresh ? d.autoOn : d.autoOff;
       document.getElementById("btnAutoRefresh").classList.toggle("off", !autoRefresh);
       document.getElementById("btnTheme").title = d.themeNames[curTheme] || curTheme;
+      const artSearchEl = document.getElementById("artSearch");
+      if (artSearchEl && d.artSearchPh) artSearchEl.placeholder = d.artSearchPh;
+      if (artAppsLoaded) renderArtApps();
       if (lastMetrics) updateUI(lastMetrics, lastIsDemo);
     }
 
@@ -2598,6 +2836,175 @@
         document.getElementById("artStatusTitle").textContent = isReset ? d.artResetStopped : d.artStopped;
         stopBtn.style.display = "none";
         if (artPollTimer) { clearInterval(artPollTimer); artPollTimer = null; }
+      }
+      if (st === "done" && prevArtState === "running") {
+        if (artAppsLoaded || document.getElementById("artAppsDetails").open) {
+          loadArtApps(true);
+        }
+      }
+      prevArtState = st;
+    }
+
+    function parseArtList(stdout) {
+      const items = [];
+      stdout.split(/\r?\n/).forEach(line => {
+        if (!line.startsWith("APP=")) return;
+        const parts = line.slice(4).split("|");
+        if (parts.length >= 4 && parts[0]) {
+          items.push({
+            pkg: parts[0].trim(),
+            status: (parts[1] || "").trim(),
+            reason: (parts[2] || "").trim(),
+            sizeKb: Number(parts[3]) || 0
+          });
+        }
+      });
+      items.sort((a, b) => b.sizeKb - a.sizeKb);
+      return items;
+    }
+
+    function renderArtApps() {
+      const d = L();
+      const badge = document.getElementById("artAppsBadge");
+      const listEl = document.getElementById("artAppsList");
+      const q = (document.getElementById("artSearch").value || "").trim().toLowerCase();
+
+      const totalKb = artAppsData.reduce((s, it) => s + (it.sizeKb || 0), 0);
+      const cntSpd = artAppsData.filter(it => it.status === "speed" || it.status === "everything").length;
+      const cntProf = artAppsData.filter(it => it.status === "speed-profile" || it.status === "everything-profile").length;
+
+      badge.textContent = artAppsData.length > 0
+        ? `${artAppsData.length} ${d.artAppsWord} · ${fmtMBOrGBFromKB(totalKb)}`
+        : `0 ${d.artAppsWord}`;
+
+      document.querySelectorAll("#artFilterGroup .art-fbtn").forEach(btn => {
+        const af = btn.dataset.af;
+        btn.classList.toggle("active", af === artFilterMode);
+        if (af === "all") btn.textContent = `${d.artFilterAll} (${artAppsData.length})`;
+        else if (af === "speed") btn.textContent = `speed (${cntSpd})`;
+        else if (af === "speed-profile") btn.textContent = `speed-profile (${cntProf})`;
+      });
+
+      const filtered = artAppsData.filter(it => {
+        if (artFilterMode === "speed" && it.status !== "speed" && it.status !== "everything") return false;
+        if (artFilterMode === "speed-profile" && it.status !== "speed-profile" && it.status !== "everything-profile") return false;
+        if (q && !it.pkg.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      listEl.textContent = "";
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "art-apps-empty";
+        empty.textContent = artAppsData.length === 0 ? d.artListEmpty : d.artListNoMatch;
+        listEl.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach(it => {
+        const row = document.createElement("div");
+        row.className = "art-app-row";
+
+        const info = document.createElement("div");
+        info.className = "art-app-info";
+
+        const pkgEl = document.createElement("span");
+        pkgEl.className = "art-app-pkg";
+        pkgEl.textContent = it.pkg;
+        pkgEl.title = it.pkg;
+
+        const meta = document.createElement("div");
+        meta.className = "art-app-meta";
+
+        const pill = document.createElement("span");
+        const modeCls = (it.status === "speed" || it.status === "everything")
+          ? "speed"
+          : (it.status === "speed-profile" || it.status === "everything-profile") ? "profile" : "other";
+        pill.className = "art-mode-pill " + modeCls;
+        pill.textContent = it.status || "compiled";
+        meta.appendChild(pill);
+
+        const sizeSpan = document.createElement("span");
+        sizeSpan.textContent = it.sizeKb > 0 ? fmtMBOrGBFromKB(it.sizeKb) : "<1 MB";
+        meta.appendChild(sizeSpan);
+
+        if (it.reason && it.reason !== "unknown") {
+          const rSpan = document.createElement("span");
+          rSpan.textContent = "· " + it.reason;
+          meta.appendChild(rSpan);
+        }
+
+        info.appendChild(pkgEl);
+        info.appendChild(meta);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "art-del-btn";
+        delBtn.textContent = d.artDelOne;
+        delBtn.addEventListener("click", () => resetSingleArtApp(it.pkg, delBtn));
+
+        row.appendChild(info);
+        row.appendChild(delBtn);
+        listEl.appendChild(row);
+      });
+    }
+
+    async function loadArtApps(silent) {
+      if (artAppsLoading) return;
+      artAppsLoading = true;
+      const d = L();
+      const listEl = document.getElementById("artAppsList");
+      const rescanBtn = document.getElementById("btnArtRescan");
+      if (rescanBtn) rescanBtn.disabled = true;
+      if (!silent) {
+        listEl.textContent = "";
+        const ld = document.createElement("div");
+        ld.className = "art-apps-empty";
+        ld.textContent = d.artListScanning;
+        listEl.appendChild(ld);
+      }
+      try {
+        const res = await runEngine("art_list");
+        artAppsData = parseArtList(res.stdout);
+        artAppsLoaded = true;
+        renderArtApps();
+      } catch (e) {
+        artAppsData = [
+          { pkg: "com.miHoYo.GenshinImpact", status: "speed", reason: "cmdline", sizeKb: 1482000 },
+          { pkg: "com.tencent.ig", status: "speed", reason: "cmdline", sizeKb: 964000 },
+          { pkg: "com.zhiliaoapp.musically", status: "speed-profile", reason: "bg-dexopt", sizeKb: 286000 },
+          { pkg: "com.facebook.katana", status: "speed-profile", reason: "bg-dexopt", sizeKb: 214000 },
+          { pkg: "com.google.android.youtube", status: "speed-profile", reason: "cmdline", sizeKb: 142000 },
+          { pkg: "org.telegram.messenger", status: "speed-profile", reason: "bg-dexopt", sizeKb: 98000 }
+        ];
+        artAppsLoaded = true;
+        renderArtApps();
+      } finally {
+        artAppsLoading = false;
+        if (rescanBtn) rescanBtn.disabled = false;
+      }
+    }
+
+    async function resetSingleArtApp(pkg, btnEl) {
+      if (!pkg) return;
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = "…"; }
+      try {
+        const res = await runEngine(`art_reset_pkg ${pkg}`);
+        const r = parseActionReply(res.stdout);
+        showResult(r.text, r.kind);
+        showToast(r.text);
+        if (r.kind === "ok") {
+          artAppsData = artAppsData.filter(it => it.pkg !== pkg);
+          renderArtApps();
+          await refreshStatus(true);
+          if (document.getElementById("logDetails").open) loadLog();
+        } else if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.textContent = L().artDelOne;
+        }
+      } catch (e) {
+        showToast(L().noKsu);
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = L().artDelOne; }
       }
     }
 
@@ -2998,6 +3405,17 @@
         showToast(parseActionReply(res.stdout).text);
         await refreshStatus(true);
       } catch (e) { showToast(L().noKsu); }
+    });
+    document.getElementById("artAppsDetails").addEventListener("toggle", e => {
+      if (e.target.open && !artAppsLoaded) loadArtApps(false);
+    });
+    document.getElementById("btnArtRescan").addEventListener("click", () => loadArtApps(false));
+    document.getElementById("artSearch").addEventListener("input", () => { if (artAppsLoaded) renderArtApps(); });
+    document.querySelectorAll("#artFilterGroup .art-fbtn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        artFilterMode = btn.dataset.af || "all";
+        if (artAppsLoaded) renderArtApps();
+      });
     });
 
     async function updateCfg(key, val) {

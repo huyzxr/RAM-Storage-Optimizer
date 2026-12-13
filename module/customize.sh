@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# customize.sh — RAM & Storage Optimizer v2.3.3 (@huyzxr) · VI / EN / 中文 / RU
+# customize.sh — RAM & Storage Optimizer v2.4.0 (@huyzxr) · VI / EN / 中文 / RU
 
 _loc="$(getprop persist.sys.locale 2>/dev/null)"
 [ -z "$_loc" ] && _loc="$(getprop persist.sys.language 2>/dev/null)"
@@ -21,7 +21,7 @@ t() {
 }
 
 ui_print "================================================"
-ui_print "  RAM & Storage Optimizer v2.3.3 (VI/EN/中文/RU)"
+ui_print "  RAM & Storage Optimizer v2.4.0 (VI/EN/中文/RU)"
 ui_print "  iOS Liquid Glass UI · Thermal-Aware · @huyzxr "
 ui_print "================================================"
 
@@ -114,8 +114,8 @@ EOF
 fi
 
 ui_print ""
-ui_print "=== $(t 'MỚI TRONG v2.3.3' 'NEW IN v2.3.3' 'v2.3.3 更新亮点' 'НОВОЕ В v2.3.3') ==="
-ui_print "+ $(t 'Bổ sung bảng giải thích rõ ràng speed-profile vs speed (ưu/nhược, dung lượng & ai nên dùng) ngay trong mục Biên dịch ART (4 ngôn ngữ)' 'Added clear speed-profile vs speed comparison guide (pros/cons, storage impact & who should use it) in WebUI ART section (4 languages)' 'WebUI ART 编译区新增 speed-profile 与 speed 详细对比说明（优缺点、空间占用与适用人群，支持 4 语言）' 'Добавлено подробное сравнение speed-profile и speed (плюсы/минусы, объём памяти и кому подходит) в разделе ART (4 языка)')"
-ui_print "+ $(t 'Giữ trọn giám sát RAM mở rộng (UFS WB / ZHP / zram_mcomp), 1 chạm Xóa biên dịch ART & tái nén lz4m' 'Keeps live Extended RAM monitor (UFS WB / ZHP / zram_mcomp), 1-tap Clear ART & lz4m recompression' '延续内存融合实时监控（UFS 写回 / ZHP / 后台压缩）、一键清除 ART 与 lz4m 重压缩' 'Сохранены мониторинг Расширения ОЗУ (UFS WB / ZHP / MComp), 1-клик очистка ART и приоритет lz4m')"
-ui_print "+ $(t 'Giao diện iOS 18/26 Liquid Glass (Sáng / Tối / Tự động) · Mặc định thuần lợi ích · Zero Daemon' 'iOS 18/26 Liquid Glass UI (Auto / Light / Dark) · Best-only defaults · Zero Daemon' 'iOS 18/26 液态玻璃界面（自动 / 浅色 / 深色）· 零副作用默认 · 零后台' 'Интерфейс iOS 18/26 Liquid Glass (Авто / Светлая / Тёмная) · Zero Daemon')"
+ui_print "=== $(t 'MỚI TRONG v2.4.0' 'NEW IN v2.4.0' 'v2.4.0 更新亮点' 'НОВОЕ В v2.4.0') ==="
+ui_print "+ $(t 'Danh sách ứng dụng đã biên dịch ART (kèm chế độ speed/speed-profile & dung lượng oat) + nút Xóa biên dịch riêng từng app' 'Compiled ART Apps manager (mode badge & exact oat size) + 1-tap Clear ART for each individual app' '新增已编译 ART 应用列表（显示 speed/speed-profile 与 oat 占用）并支持单个应用一键清除编译' 'Добавлен список скомпилированных ART-приложений (режим и размер oat) с очисткой для каждого приложения отдельно')"
+ui_print "+ $(t 'Tìm kiếm & lọc nhanh theo chế độ (Tất cả / speed / speed-profile), vẫn giữ nguyên nút Xóa tất cả biên dịch ART' 'Instant search & mode filter (All / speed / speed-profile) while keeping 1-tap Clear All ART Compilation' '支持搜索与按模式筛选（全部 / speed / speed-profile），同时保留一键清除全部 ART 编译' 'Поиск и фильтр по режиму (Все / speed / speed-profile) с сохранением кнопки очистки всех приложений')"
+ui_print "+ $(t 'Giữ trọn giải thích speed-profile vs speed, giám sát RAM mở rộng (UFS WB/ZHP) & giao diện iOS 18/26 Liquid Glass' 'Keeps speed-profile vs speed guide, live Extended RAM (UFS WB/ZHP) monitor & iOS 18/26 Liquid Glass UI' '保留 speed-profile/speed 说明、内存融合实时监控与 iOS 18/26 液态玻璃界面' 'Сохранены гид по ART, мониторинг Расширения ОЗУ (UFS WB/ZHP) и iOS 18/26 Liquid Glass UI')"
 ui_print "================================================"
