@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.4.0 iOS Liquid Glass Banner" width="100%" />
+  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.4.1 iOS Liquid Glass Banner" width="100%" />
 
   <br/><br/>
 
@@ -15,8 +15,8 @@
 
   <br/>
 
-  **[🌐 Trang Giới Thiệu & Demo WebUI iOS v2.4.0](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
-  **[⬇️ Tải Module (.zip) v2.4.0](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.4.0/RAM_Storage_Optimizer_v2.4.0_huyzxr.zip)** ·
+  **[🌐 Trang Giới Thiệu & Demo WebUI iOS v2.4.1](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
+  **[⬇️ Tải Module (.zip) v2.4.1](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.4.1/RAM_Storage_Optimizer_v2.4.1_huyzxr.zip)** ·
   **[📜 Changelog](CHANGELOG.md)**
 
 </div>
@@ -25,7 +25,7 @@
 
 ## Giới thiệu
 
-**RAM & Storage Optimizer v2.4.0** là module root đa ngôn ngữ (**Tiếng Việt · English · 简体中文 · Русский**) dành cho **KernelSU / KernelSU Next / APatch / Magisk**, trang bị **WebUI phong cách iOS 18 / 26 Liquid Glass (hỗ trợ cả Sáng & Tối tự động)** và tối ưu sâu **RAM (MGLRU, ZRAM, giám sát RAM mở rộng UFS WB/ZHP)**, **Quản lý & Xóa biên dịch ART theo từng ứng dụng**, **UFS 4.0 / F2FS**, **TCP (`fq_codel`)** cùng **Gaming ổn định FPS chống bóp nhiệt** ở cấp độ nhân Linux (`GKI 6.1+`).
+**RAM & Storage Optimizer v2.4.1** là module root đa ngôn ngữ (**Tiếng Việt · English · 简体中文 · Русский**) dành cho **KernelSU / KernelSU Next / APatch / Magisk**, trang bị **WebUI phong cách iOS 18 / 26 Liquid Glass (hỗ trợ cả Sáng & Tối tự động)** và tối ưu sâu **RAM (MGLRU, ZRAM, giám sát RAM mở rộng UFS WB/ZHP)**, **Quản lý & Xóa biên dịch ART theo từng ứng dụng**, **UFS 4.0 / F2FS**, **TCP (`fq_codel`)** cùng **Gaming ổn định FPS chống bóp nhiệt** ở cấp độ nhân Linux (`GKI 6.1+`).
 
 - **Mặc định tinh gọn (Best-Only Defaults)**: Chỉ bật sẵn những tinh chỉnh thuần lợi ích, không tốn thêm pin, không sinh thêm nhiệt.
 - **Zero Daemon**: Ghi thông số lúc khởi động rồi thoát sạch, **0 tiến trình chạy nền**.
@@ -33,7 +33,7 @@
 
 ---
 
-## Mới trong v2.4.0 — Danh sách ứng dụng đã biên dịch ART & Xóa biên dịch riêng từng app
+## Mới trong v2.4.1 — Danh sách ứng dụng đã biên dịch ART & Xóa biên dịch riêng từng app
 
 - **Quản lý ứng dụng đã biên dịch ART ngay trong WebUI**: Tự động quét mọi ứng dụng người dùng đã biên dịch AOT (`speed` / `speed-profile`), hiển thị **tên gói, chế độ, dung lượng `oat/` chính xác** (sắp xếp nặng nhất lên đầu) kèm **ô tìm kiếm & bộ lọc theo chế độ**.
 - **Xóa biên dịch riêng từng ứng dụng + giữ nguyên nút Xóa tất cả**: Cho phép bấm **Xóa** ngay trên từng app tốn nhiều bộ nhớ (báo ngay số MB/GB giải phóng, 100% an toàn dữ liệu & không chạm app hệ thống) bên cạnh nút **Xóa hết biên dịch ART (Tất cả ứng dụng)**.
@@ -73,7 +73,7 @@
 | **`speed`** *(Nâng cao)* | Biên dịch **100% toàn bộ code** mọi app người dùng sang mã máy ARM64. | ~5–15 phút · **10–20 GB** | Chỉ khi ổ cứng **còn trống > 40 GB** và muốn tốc độ mở app tối đa. |
 | **Xóa biên dịch ART** | Xóa tệp AOT (`.odex`/`.art`) của app người dùng, **100% an toàn dữ liệu**. | ~10–30 giây · **Giải phóng vài–20 GB** | Khi muốn lấy lại dung lượng sau khi chạy `speed`. |
 
-> *Lưu ý:* Không bắt buộc phải bấm — Android vẫn tự chạy `speed-profile` khi bạn cắm sạc qua đêm. Nút trong module giúp bạn chủ động chạy ngay sau khi cài mới/cập nhật nhiều ứng dụng.
+> *Lưu ý:* Không bắt buộc phải bấm — Android vẫn tự chạy `speed-profile` khi bạn cắm sạc qua đêm. Khi chạy `speed-profile`, một số app chưa từng mở (chưa có hồ sơ `.prof`) hoặc app không có mã DEX sẽ giữ ở mức `verify` (chưa biên dịch), nên số app hiện trong danh sách *Ứng dụng đã biên dịch ART* (ví dụ `95/122`) ít hơn tổng số app là hoàn toàn bình thường.
 - **CPU WALT Touch Boost / GPU KGSL / Animation Scale**: Tắt mặc định để tối đa hóa sự mát máy & ổn định FPS; có thể bật tùy chọn ngay trong WebUI.
 
 ---
@@ -103,12 +103,12 @@
 
 ## Cài đặt & Xác thực (Checksum)
 
-1. Tải **[RAM_Storage_Optimizer_v2.4.0_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.4.0/RAM_Storage_Optimizer_v2.4.0_huyzxr.zip)**.
+1. Tải **[RAM_Storage_Optimizer_v2.4.1_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.4.1/RAM_Storage_Optimizer_v2.4.1_huyzxr.zip)**.
 2. Flash trực tiếp trong **KernelSU / APatch / Magisk** rồi khởi động lại máy.
 3. Mở **WebUI** để điều khiển bằng giao diện iOS Liquid Glass (trên Magisk dùng kèm **WebUI-X**).
 
 ```text
-SHA-256: 079cfc3842860566dcac6d5cdae89e45af77409eb3b13b933534c954a4fb546f
+SHA-256: f0183f8b0ea9bee8a7730028a7cf34423debbf4ad86836793c46afb16824bb5c
 ```
 
 ---

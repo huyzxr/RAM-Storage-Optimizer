@@ -1,5 +1,11 @@
 # Changelog — RAM & Storage Optimizer
 
+## v2.4.1 (2026-12-13) — Compiled/Total ART Ratio Explanation & Exact KB Display
+- **Giải thích trực quan lý do số app đã biên dịch nhỏ hơn tổng số app (đủ 4 ngôn ngữ `VI / EN / 中文 / RU`)**:
+  - `cmd_art_list` xuất thêm `TOTAL_USER_APPS` và `TOTAL_UNCOMPILED`, hiển thị ngay tỷ lệ **`đã biên dịch / tổng app`** (ví dụ `95/122 · 4.31 GB`) kèm khung thông tin xanh giải thích rõ các app còn lại ở trạng thái `verify` vì chưa mở dùng để tạo hồ sơ `.prof` cho `speed-profile` hoặc không có mã DEX — hoàn toàn bình thường.
+- **Hiển thị chính xác đơn vị `KB` cho các app nhẹ dưới 1 MB** (thay vì làm tròn thành `0 MB`).
+- Đồng bộ cập nhật trên WebUI Demo tương tác, trang GitHub Pages và 4 bản README.
+
 ## v2.4.0 (2026-12-13) — Per-App Compiled ART Manager & Individual Cleaner
 - **Thêm mục "Ứng dụng đã biên dịch ART" ngay trong WebUI iOS (đủ 4 ngôn ngữ `VI / EN / 中文 / RU`)**:
   - Quét nhanh toàn bộ ứng dụng người dùng đã biên dịch AOT (`speed`, `speed-profile`, `everything`, `space-profile`…) qua `dumpsys package dexopt` + đo chính xác dung lượng thư mục `oat/` từng app, sắp xếp từ nặng nhất đến nhẹ nhất.

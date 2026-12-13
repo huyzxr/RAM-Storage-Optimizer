@@ -2,7 +2,7 @@
 # ramopt.sh — Core engine cho RAM & Storage Optimizer v2.0.0 (@huyzxr)
 # Tương thích POSIX /system/bin/sh (mksh 32-bit, toybox, busybox, Magisk, KernelSU, APatch)
 
-MOD_VER="2.4.0"
+MOD_VER="2.4.1"
 DATA_DIR="/data/adb/ram_storage_opt"
 CFG_FILE="$DATA_DIR/config.conf"
 SNAP_FILE="$DATA_DIR/stock_snapshot.conf"
@@ -1436,10 +1436,15 @@ cmd_art_list() {
 
   if [ ! -s "$_f_pkgs" ]; then
     rm -f "$_f_pkgs" "$_f_dump" "$_f_out" 2>/dev/null || true
+    echo "TOTAL_USER_APPS=0"
     echo "TOTAL_APPS=0"
+    echo "TOTAL_UNCOMPILED=0"
     echo "TOTAL_KB=0"
     return 0
   fi
+
+  _tot_user_apps="$(wc -l < "$_f_pkgs" 2>/dev/null | tr -d ' \r\n')"
+  case "$_tot_user_apps" in ''|*[!0-9]*) _tot_user_apps=0 ;; esac
 
   # Đọc trạng thái dexopt 1 lần duy nhất (~0.1–0.3s cho toàn bộ app)
   dumpsys package dexopt 2>/dev/null > "$_f_dump"
@@ -1537,7 +1542,12 @@ cmd_art_list() {
     done < "$_f_pkgs"
   fi
 
+  _tot_uncompiled=$((_tot_user_apps - _tot_apps))
+  [ "$_tot_uncompiled" -lt 0 ] && _tot_uncompiled=0
+
+  echo "TOTAL_USER_APPS=$_tot_user_apps"
   echo "TOTAL_APPS=$_tot_apps"
+  echo "TOTAL_UNCOMPILED=$_tot_uncompiled"
   echo "TOTAL_KB=$_tot_kb"
   if [ -s "$_f_res" ]; then
     sort -t'|' -k4,4nr "$_f_res" 2>/dev/null | while IFS= read -r _row; do

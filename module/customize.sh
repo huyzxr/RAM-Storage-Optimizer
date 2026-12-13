@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# customize.sh — RAM & Storage Optimizer v2.4.0 (@huyzxr) · VI / EN / 中文 / RU
+# customize.sh — RAM & Storage Optimizer v2.4.1 (@huyzxr) · VI / EN / 中文 / RU
 
 _loc="$(getprop persist.sys.locale 2>/dev/null)"
 [ -z "$_loc" ] && _loc="$(getprop persist.sys.language 2>/dev/null)"
@@ -21,7 +21,7 @@ t() {
 }
 
 ui_print "================================================"
-ui_print "  RAM & Storage Optimizer v2.4.0 (VI/EN/中文/RU)"
+ui_print "  RAM & Storage Optimizer v2.4.1 (VI/EN/中文/RU)"
 ui_print "  iOS Liquid Glass UI · Thermal-Aware · @huyzxr "
 ui_print "================================================"
 
@@ -114,8 +114,8 @@ EOF
 fi
 
 ui_print ""
-ui_print "=== $(t 'MỚI TRONG v2.4.0' 'NEW IN v2.4.0' 'v2.4.0 更新亮点' 'НОВОЕ В v2.4.0') ==="
-ui_print "+ $(t 'Danh sách ứng dụng đã biên dịch ART (kèm chế độ speed/speed-profile & dung lượng oat) + nút Xóa biên dịch riêng từng app' 'Compiled ART Apps manager (mode badge & exact oat size) + 1-tap Clear ART for each individual app' '新增已编译 ART 应用列表（显示 speed/speed-profile 与 oat 占用）并支持单个应用一键清除编译' 'Добавлен список скомпилированных ART-приложений (режим и размер oat) с очисткой для каждого приложения отдельно')"
-ui_print "+ $(t 'Tìm kiếm & lọc nhanh theo chế độ (Tất cả / speed / speed-profile), vẫn giữ nguyên nút Xóa tất cả biên dịch ART' 'Instant search & mode filter (All / speed / speed-profile) while keeping 1-tap Clear All ART Compilation' '支持搜索与按模式筛选（全部 / speed / speed-profile），同时保留一键清除全部 ART 编译' 'Поиск и фильтр по режиму (Все / speed / speed-profile) с сохранением кнопки очистки всех приложений')"
-ui_print "+ $(t 'Giữ trọn giải thích speed-profile vs speed, giám sát RAM mở rộng (UFS WB/ZHP) & giao diện iOS 18/26 Liquid Glass' 'Keeps speed-profile vs speed guide, live Extended RAM (UFS WB/ZHP) monitor & iOS 18/26 Liquid Glass UI' '保留 speed-profile/speed 说明、内存融合实时监控与 iOS 18/26 液态玻璃界面' 'Сохранены гид по ART, мониторинг Расширения ОЗУ (UFS WB/ZHP) и iOS 18/26 Liquid Glass UI')"
+ui_print "=== $(t 'MỚI TRONG v2.4.1' 'NEW IN v2.4.1' 'v2.4.1 更新亮点' 'НОВОЕ В v2.4.1') ==="
+ui_print "+ $(t 'Hiển thị rõ tỷ lệ app đã biên dịch / tổng app (vd 95/122) kèm giải thích lý do các app còn lại ở mức verify (chưa có .prof cho speed-profile)' 'Shows compiled/total user-app ratio (e.g. 95/122) with clear explanation why remaining apps stay at verify (missing .prof for speed-profile)' '清晰显示已编译/总应用数（如 95/122），并说明其余应用保持 verify 的原因（缺少 .prof 或无 DEX）' 'Показывает соотношение скомпилированных/всех приложений (напр. 95/122) и объясняет, почему остальные в статусе verify')"
+ui_print "+ $(t 'Sửa hiển thị dung lượng app nhỏ dưới 1 MB sang đơn vị KB chính xác thay vì 0 MB' 'Improved small oat size display (<1 MB now shows exact KB instead of 0 MB)' '优化小于 1 MB 的 oat 体积显示为精确 KB，不再显示 0 MB' 'Уточнено отображение малых размеров oat (<1 МБ теперь в КБ вместо 0 МБ)')"
+ui_print "+ $(t 'Giữ trọn quản lý & xóa biên dịch ART từng app, Xóa hết ART, giám sát UFS WB/ZHP & giao diện iOS 18/26 Liquid Glass' 'Keeps per-app ART cleaner, Clear All ART, live UFS WB/ZHP monitor & iOS 18/26 Liquid Glass UI' '保留分应用 ART 清除、全部清除、UFS WB/ZHP 实时监控与 iOS 18/26 液态玻璃界面' 'Сохранены очистка ART по приложениям, полная очистка, мониторинг UFS WB/ZHP и iOS Liquid Glass UI')"
 ui_print "================================================"

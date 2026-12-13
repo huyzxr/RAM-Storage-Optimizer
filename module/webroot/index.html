@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>RAM &amp; Storage Optimizer v2.4.0 · @huyzxr</title>
+  <title>RAM &amp; Storage Optimizer v2.4.1 · @huyzxr</title>
   <style>
     /* ============================================================
        iOS 18 / 26 Liquid Glass Design System — Auto / Light / Dark
@@ -1195,6 +1195,24 @@
       font-size: 12px;
       color: var(--label-2);
     }
+    .art-apps-note {
+      padding: 8px 11px;
+      border-radius: 11px;
+      background: var(--blue-soft);
+      border: 0.5px solid rgba(0, 122, 255, 0.22);
+      font-size: 11.5px;
+      line-height: 1.48;
+      color: var(--label-2);
+    }
+    .art-apps-note strong { color: var(--label); }
+    .art-apps-note code {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: var(--glass-bg);
+      color: var(--label);
+    }
     .art-progress {
       display: none;
       flex-direction: column;
@@ -1418,7 +1436,7 @@
     <!-- LARGE iOS TITLE & LIVE STATUS CAPSULES -->
     <header class="ios-hero">
       <div class="hero-title-row">
-        <h1 class="large-title">RAM &amp; Storage <span class="ver-pill">v2.4.0</span></h1>
+        <h1 class="large-title">RAM &amp; Storage <span class="ver-pill">v2.4.1</span></h1>
       </div>
       <p id="deviceSub" class="device-sub">… · @huyzxr</p>
       <div class="status-strip">
@@ -1866,6 +1884,7 @@
                 <button class="art-fbtn" data-af="speed" type="button">speed</button>
                 <button class="art-fbtn" data-af="speed-profile" type="button">speed-profile</button>
               </div>
+              <div id="artAppsNote" class="art-apps-note" style="display:none;"></div>
               <div id="artAppsList" class="art-apps-list">
                 <div class="art-apps-empty" data-i18n="artListTap">Bấm để quét</div>
               </div>
@@ -2086,6 +2105,7 @@
     let lastIsDemo = false;
     let prevArtState = "idle";
     let artAppsData = [];
+    let artTotalUserApps = 0;
     let artAppsLoaded = false;
     let artAppsLoading = false;
     let artFilterMode = "all";
@@ -2167,6 +2187,8 @@
         artSearchPh: "Tìm theo tên gói (package)…",
         artDelOne: "Xóa",
         artAppsWord: "app",
+        artNoteSome: "Đang hiện <strong>{c}/{t} app</strong> thực sự có mã biên dịch AOT. <strong>{u} app</strong> còn lại ở mức <code>verify</code> (chưa biên dịch) do bạn chưa mở dùng để tạo hồ sơ <code>.prof</code> cho <code>speed-profile</code>, hoặc app không có mã DEX — hoàn toàn bình thường.",
+        artNoteAll: "Toàn bộ <strong>{c}/{t}</strong> ứng dụng người dùng đều đang có mã biên dịch AOT.",
         btnStop: "Dừng",
         advCardTitle: "Tinh chỉnh RAM & I/O nâng cao",
         swMglruTitle: "Bật MGLRU (Multi-Gen LRU)",
@@ -2304,6 +2326,8 @@
         artSearchPh: "Search package name…",
         artDelOne: "Clear",
         artAppsWord: "apps",
+        artNoteSome: "Showing <strong>{c}/{t}</strong> AOT-compiled apps. The remaining <strong>{u}</strong> apps stay at <code>verify</code> (uncompiled) because they have no <code>.prof</code> usage profile yet for <code>speed-profile</code>, or contain no DEX code — completely normal.",
+        artNoteAll: "All <strong>{c}/{t}</strong> user apps are currently AOT-compiled.",
         btnStop: "Stop",
         advCardTitle: "Advanced RAM & I/O Tuning",
         swMglruTitle: "Enable MGLRU (Multi-Gen LRU)",
@@ -2441,6 +2465,8 @@
         artSearchPh: "搜索应用包名…",
         artDelOne: "清除",
         artAppsWord: "个应用",
+        artNoteSome: "当前显示 <strong>{c}/{t}</strong> 个已实际完成 AOT 编译的应用。其余 <strong>{u}</strong> 个保持 <code>verify</code>（未编译），是因为尚未打开使用、缺少 <code>speed-profile</code> 所需的 <code>.prof</code> 记录，或不含需编译的 DEX 代码 — 属正常现象。",
+        artNoteAll: "全部 <strong>{c}/{t}</strong> 个用户应用均已完成 AOT 编译。",
         btnStop: "停止",
         advCardTitle: "高级内存与 I/O 调优",
         swMglruTitle: "启用 MGLRU（多代 LRU）",
@@ -2578,6 +2604,8 @@
         artSearchPh: "Поиск по имени пакета…",
         artDelOne: "Удалить",
         artAppsWord: "прил.",
+        artNoteSome: "Показано <strong>{c}/{t}</strong> скомпилированных приложений. Остальные <strong>{u}</strong> остаются в <code>verify</code> (без AOT), так как ещё не запускались и не имеют профиля <code>.prof</code> для <code>speed-profile</code>, либо не содержат DEX-кода — это нормально.",
+        artNoteAll: "Все <strong>{c}/{t}</strong> пользовательских приложений скомпилированы (AOT).",
         btnStop: "Стоп",
         advCardTitle: "Расширенные настройки RAM и I/O",
         swMglruTitle: "Включить MGLRU (Multi-Gen LRU)",
@@ -2847,7 +2875,12 @@
 
     function parseArtList(stdout) {
       const items = [];
+      let totalUser = 0;
       stdout.split(/\r?\n/).forEach(line => {
+        if (line.startsWith("TOTAL_USER_APPS=")) {
+          totalUser = Number(line.slice(16).trim()) || 0;
+          return;
+        }
         if (!line.startsWith("APP=")) return;
         const parts = line.slice(4).split("|");
         if (parts.length >= 4 && parts[0]) {
@@ -2860,22 +2893,45 @@
         }
       });
       items.sort((a, b) => b.sizeKb - a.sizeKb);
-      return items;
+      return { items, totalUser };
+    }
+
+    function fmtOatSize(kb) {
+      const n = Number(kb) || 0;
+      if (n >= 1024) return fmtMBOrGBFromKB(n);
+      if (n > 0) return `${n} KB`;
+      return "<1 MB";
     }
 
     function renderArtApps() {
       const d = L();
       const badge = document.getElementById("artAppsBadge");
       const listEl = document.getElementById("artAppsList");
+      const noteEl = document.getElementById("artAppsNote");
       const q = (document.getElementById("artSearch").value || "").trim().toLowerCase();
 
       const totalKb = artAppsData.reduce((s, it) => s + (it.sizeKb || 0), 0);
       const cntSpd = artAppsData.filter(it => it.status === "speed" || it.status === "everything").length;
       const cntProf = artAppsData.filter(it => it.status === "speed-profile" || it.status === "everything-profile").length;
 
+      const countLbl = artTotalUserApps > 0
+        ? `${artAppsData.length}/${artTotalUserApps}`
+        : `${artAppsData.length} ${d.artAppsWord}`;
       badge.textContent = artAppsData.length > 0
-        ? `${artAppsData.length} ${d.artAppsWord} · ${fmtMBOrGBFromKB(totalKb)}`
-        : `0 ${d.artAppsWord}`;
+        ? `${countLbl} · ${fmtMBOrGBFromKB(totalKb)}`
+        : (artTotalUserApps > 0 ? `0/${artTotalUserApps}` : `0 ${d.artAppsWord}`);
+
+      if (artTotalUserApps > 0) {
+        const uncomp = Math.max(0, artTotalUserApps - artAppsData.length);
+        const tmpl = uncomp > 0 ? d.artNoteSome : d.artNoteAll;
+        noteEl.innerHTML = tmpl
+          .replace("{c}", String(artAppsData.length))
+          .replace("{t}", String(artTotalUserApps))
+          .replace("{u}", String(uncomp));
+        noteEl.style.display = "";
+      } else {
+        noteEl.style.display = "none";
+      }
 
       document.querySelectorAll("#artFilterGroup .art-fbtn").forEach(btn => {
         const af = btn.dataset.af;
@@ -2925,7 +2981,7 @@
         meta.appendChild(pill);
 
         const sizeSpan = document.createElement("span");
-        sizeSpan.textContent = it.sizeKb > 0 ? fmtMBOrGBFromKB(it.sizeKb) : "<1 MB";
+        sizeSpan.textContent = fmtOatSize(it.sizeKb);
         meta.appendChild(sizeSpan);
 
         if (it.reason && it.reason !== "unknown") {
@@ -2965,7 +3021,9 @@
       }
       try {
         const res = await runEngine("art_list");
-        artAppsData = parseArtList(res.stdout);
+        const parsed = parseArtList(res.stdout);
+        artAppsData = parsed.items;
+        artTotalUserApps = parsed.totalUser;
         artAppsLoaded = true;
         renderArtApps();
       } catch (e) {
@@ -2977,6 +3035,7 @@
           { pkg: "com.google.android.youtube", status: "speed-profile", reason: "cmdline", sizeKb: 142000 },
           { pkg: "org.telegram.messenger", status: "speed-profile", reason: "bg-dexopt", sizeKb: 98000 }
         ];
+        artTotalUserApps = 9;
         artAppsLoaded = true;
         renderArtApps();
       } finally {
