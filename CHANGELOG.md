@@ -1,5 +1,11 @@
 # Changelog — RAM & Storage Optimizer
 
+## v2.3.3 (2026-12-13) — ART Compiler Guide (`speed-profile` vs `speed`)
+- **Bổ sung hộp giải thích & so sánh trực quan `speed-profile` vs `speed` ngay trong mục Biên dịch ART của WebUI (đủ 4 ngôn ngữ `VI / EN / 中文 / RU`)**:
+  - Giải thích rõ bản chất nguồn gốc Google AOSP, thời gian chạy, mức chiếm dụng bộ nhớ (`~0,3–1 GB` vs `10–20 GB`) và **ai nên dùng chế độ nào** (kèm cảnh báo chỉ nên dùng `speed` khi bộ nhớ trống > 40 GB).
+  - Nêu rõ việc biên dịch thủ công là **không bắt buộc** (Android tự chạy `speed-profile` khi sạc đêm) và có thể hoàn nguyên hoàn toàn bất cứ lúc nào bằng nút **Xóa biên dịch ART**.
+- Cập nhật mô tả chi tiết trên nút bấm, đồng bộ WebUI Demo tương tác, trang GitHub Pages và toàn bộ 4 bản README (`VI / EN / 中文 / RU`).
+
 ## v2.3.2 (2026-12-13) — Extended RAM (UFS Writeback / ZHP) Monitor & Compatibility Guard
 - **Giám sát trực tiếp RAM mở rộng (OriginOS / Memory Fusion) ngay trên thẻ ZRAM của WebUI**:
   - Tự động đọc `/sys/block/zram0/backing_dev`, `bd_stat` / `zram_wb/stat`, `zhp/enable` và `zram_mcomp/enable` để hiển thị 3 chip trạng thái: **`UFS WB`** (Bật kèm dung lượng đã ghi xuống UFS thực tế hoặc `Tắt (Thuần RAM)`), **`ZHP`** và **`Nén nền` (`zram_mcomp`)** — tự ẩn trên các máy không có node tương ứng.

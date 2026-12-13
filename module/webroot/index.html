@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>RAM &amp; Storage Optimizer v2.3.2 · @huyzxr</title>
+  <title>RAM &amp; Storage Optimizer v2.3.3 · @huyzxr</title>
   <style>
     /* ============================================================
        iOS 18 / 26 Liquid Glass Design System — Auto / Light / Dark
@@ -971,7 +971,66 @@
       pointer-events: none;
     }
 
-    /* ART Progress Panel */
+    /* ART Progress Panel & Mode Guide */
+    .art-guide {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: var(--glass-bg-sub);
+      border: 0.5px solid var(--sep);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .art-guide-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .art-guide-item + .art-guide-item {
+      padding-top: 8px;
+      border-top: 0.5px solid var(--sep);
+    }
+    .art-guide-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-weight: 700;
+      font-size: 12.5px;
+      color: var(--label);
+    }
+    .art-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.01em;
+    }
+    .art-tag.rec { background: var(--green-soft); color: var(--green); }
+    .art-tag.heavy { background: var(--orange-soft); color: var(--orange); }
+    .art-guide-desc {
+      margin: 0;
+      color: var(--label-2);
+    }
+    .art-guide-desc strong { color: var(--label); }
+    .art-guide-desc code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 1px 4px;
+      border-radius: 5px;
+      background: var(--glass-bg);
+      color: var(--label);
+    }
+    .art-guide-foot {
+      margin: 0;
+      padding-top: 7px;
+      border-top: 0.5px solid var(--sep);
+      font-size: 11.5px;
+      color: var(--label-2);
+      font-style: italic;
+    }
     .art-progress {
       display: none;
       flex-direction: column;
@@ -1195,7 +1254,7 @@
     <!-- LARGE iOS TITLE & LIVE STATUS CAPSULES -->
     <header class="ios-hero">
       <div class="hero-title-row">
-        <h1 class="large-title">RAM &amp; Storage <span class="ver-pill">v2.3.2</span></h1>
+        <h1 class="large-title">RAM &amp; Storage <span class="ver-pill">v2.3.3</span></h1>
       </div>
       <p id="deviceSub" class="device-sub">… · @huyzxr</p>
       <div class="status-strip">
@@ -1578,12 +1637,29 @@
           <div class="tool-grid">
             <button id="btnArtProfile" class="tool-btn" type="button">
               <span class="t-main" data-i18n="btnArtProf">Nhanh (speed-profile)</span>
-              <span class="t-sub" data-i18n="btnArtProfSub">Khuyên dùng · Nhẹ bộ nhớ · ~1–3 phút</span>
+              <span class="t-sub" data-i18n="btnArtProfSub">Khuyên dùng · Nhẹ (~0.3–1 GB) · ~1–3 phút</span>
             </button>
             <button id="btnArtSpeed" class="tool-btn" type="button">
               <span class="t-main" data-i18n="btnArtSpd">Tối đa (speed)</span>
-              <span class="t-sub" data-i18n="btnArtSpdSub">Biên dịch toàn bộ · Mở app cực nhanh</span>
+              <span class="t-sub" data-i18n="btnArtSpdSub">100% code · Tốn 10–20 GB · ~5–15 phút</span>
             </button>
+          </div>
+          <div class="art-guide">
+            <div class="art-guide-item">
+              <div class="art-guide-head">
+                <span>speed-profile</span>
+                <span class="art-tag rec" data-i18n="artGuideProfTag">Khuyên dùng</span>
+              </div>
+              <p class="art-guide-desc" data-i18n-html="artGuideProfDesc"><strong>Chuẩn gốc Google AOSP</strong> (Android tự chạy khi sạc đêm). Chỉ biên dịch trước phần code bạn <strong>hay dùng nhất</strong> → chạy nhanh (~1–3 phút), nhẹ bộ nhớ (~0,3–1 GB) mà vẫn đạt ~90% độ mượt. <strong>Phù hợp cho đa số người dùng.</strong></p>
+            </div>
+            <div class="art-guide-item">
+              <div class="art-guide-head">
+                <span>speed</span>
+                <span class="art-tag heavy" data-i18n="artGuideSpdTag">Tốn nhiều bộ nhớ</span>
+              </div>
+              <p class="art-guide-desc" data-i18n-html="artGuideSpdDesc"><strong>Biên dịch 100% toàn bộ code</strong> mọi app người dùng sang mã máy ARM64 → mở app &amp; tải màn hình lần đầu nhanh nhất, hết khựng JIT. <strong>Đánh đổi:</strong> chạy lâu (5–15 phút, máy hơi ấm) và <strong>tốn 10–20 GB bộ nhớ trong</strong>. Chỉ nên dùng khi ổ cứng còn trống <strong>&gt; 40 GB</strong>; có thể bấm <em>Xóa biên dịch ART</em> bên dưới bất cứ lúc nào.</p>
+            </div>
+            <p class="art-guide-foot" data-i18n-html="artGuideNote">Không bắt buộc phải bấm — Android vẫn tự chạy <code>speed-profile</code> khi sạc qua đêm. Nút này giúp bạn chủ động tối ưu ngay sau khi cài mới hoặc cập nhật nhiều ứng dụng.</p>
           </div>
           <button id="btnArtReset" class="tool-btn-reset" type="button">
             <span class="ic-badge sm ic-red" aria-hidden="true">
@@ -1876,9 +1952,14 @@
         artCardTitle: "Biên dịch ứng dụng ART (Mở app nhanh 20–40%)",
         artCardHint: "Biên dịch mã máy ARM64 cho ứng dụng người dùng để hết khựng JIT lúc cuộn. Chạy nền kèm thanh tiến độ trực tiếp.",
         btnArtProf: "Nhanh (speed-profile)",
-        btnArtProfSub: "Khuyên dùng · Nhẹ bộ nhớ · ~1–3 phút",
+        btnArtProfSub: "Khuyên dùng · Nhẹ (~0.3–1 GB) · ~1–3 phút",
         btnArtSpd: "Tối đa (speed)",
-        btnArtSpdSub: "Biên dịch toàn bộ · Mở app cực nhanh",
+        btnArtSpdSub: "100% code · Tốn 10–20 GB · ~5–15 phút",
+        artGuideProfTag: "Khuyên dùng",
+        artGuideProfDesc: "<strong>Chuẩn gốc Google AOSP</strong> (Android tự chạy khi sạc đêm). Chỉ biên dịch trước phần code bạn <strong>hay dùng nhất</strong> → chạy nhanh (~1–3 phút), nhẹ bộ nhớ (~0,3–1 GB) mà vẫn đạt ~90% độ mượt. <strong>Phù hợp cho đa số người dùng.</strong>",
+        artGuideSpdTag: "Tốn nhiều bộ nhớ",
+        artGuideSpdDesc: "<strong>Biên dịch 100% toàn bộ code</strong> mọi app người dùng sang mã máy ARM64 → mở app &amp; tải màn hình lần đầu nhanh nhất, hết khựng JIT. <strong>Đánh đổi:</strong> chạy lâu (5–15 phút, máy hơi ấm) và <strong>tốn 10–20 GB bộ nhớ trong</strong>. Chỉ nên dùng khi ổ cứng còn trống <strong>&gt; 40 GB</strong>; có thể bấm <em>Xóa biên dịch ART</em> bên dưới bất cứ lúc nào.",
+        artGuideNote: "Không bắt buộc phải bấm — Android vẫn tự chạy <code>speed-profile</code> khi sạc qua đêm. Nút này giúp bạn chủ động tối ưu ngay sau khi cài mới hoặc cập nhật nhiều ứng dụng.",
         btnArtReset: "Xóa biên dịch ART (Giải phóng bộ nhớ)",
         btnArtResetSub: "Xóa mã biên dịch app người dùng · 100% an toàn dữ liệu",
         btnStop: "Dừng",
@@ -1998,9 +2079,14 @@
         artCardTitle: "ART App Compiler (20–40% Faster App Launch)",
         artCardHint: "Pre-compile user apps to native ARM64 machine code to eliminate JIT scroll jank. Runs in background with live progress.",
         btnArtProf: "Fast (speed-profile)",
-        btnArtProfSub: "Recommended · Compact · ~1–3 min",
+        btnArtProfSub: "Recommended · Light (~0.3–1 GB) · ~1–3 min",
         btnArtSpd: "Full (speed)",
-        btnArtSpdSub: "Compile 100% code · Maximum launch speed",
+        btnArtSpdSub: "100% code · Uses 10–20 GB · ~5–15 min",
+        artGuideProfTag: "Recommended",
+        artGuideProfDesc: "<strong>Official Google AOSP standard</strong> (same mode Android runs on overnight charge). Pre-compiles only <strong>frequently used code</strong> → fast (~1–3 min), compact (~0.3–1 GB), delivers ~90% of the smoothness. <strong>Best choice for most users.</strong>",
+        artGuideSpdTag: "Heavy storage",
+        artGuideSpdDesc: "<strong>Compiles 100% of all user-app code</strong> to native ARM64 → fastest cold launch &amp; zero JIT stutter. <strong>Trade-off:</strong> takes 5–15 min (phone warms up) and <strong>uses 10–20 GB of storage</strong>. Only recommended with <strong>&gt; 40 GB free</strong>; reversible anytime via <em>Clear ART Compilation</em> below.",
+        artGuideNote: "Optional — Android already runs <code>speed-profile</code> automatically while charging overnight. Use these buttons to trigger optimization on demand after installing or updating apps.",
         btnArtReset: "Clear ART Compilation (Free Storage)",
         btnArtResetSub: "Delete user-app AOT dexopt files · 100% safe for app data",
         btnStop: "Stop",
@@ -2120,9 +2206,14 @@
         artCardTitle: "ART 应用编译（启动提速 20–40%）",
         artCardHint: "提前将用户应用编译为原生 ARM64 机器码，消除滑动时的 JIT 卡顿。后台运行并实时显示进度。",
         btnArtProf: "快速 (speed-profile)",
-        btnArtProfSub: "推荐 · 省空间 · 约 1–3 分钟",
+        btnArtProfSub: "推荐 · 省空间 (~0.3–1 GB) · 约 1–3 分钟",
         btnArtSpd: "深度 (speed)",
-        btnArtSpdSub: "100% 全量编译 · 极致启动速度",
+        btnArtSpdSub: "100% 全量编译 · 占 10–20 GB · 5–15 分钟",
+        artGuideProfTag: "推荐",
+        artGuideProfDesc: "<strong>Google AOSP 官方标准</strong>（与 Android 夜间充电自动优化相同）。仅预编译<strong>最常用代码路径</strong> → 耗时短（~1–3 分钟）、占空间小（~0.3–1 GB），即可获得约 90% 流畅度提升。<strong>适合绝大多数用户。</strong>",
+        artGuideSpdTag: "占用空间大",
+        artGuideSpdDesc: "<strong>100% 全量编译</strong>所有用户应用为原生 ARM64 机器码 → 冷启动最快、彻底消除 JIT 卡顿。<strong>代价：</strong>耗时 5–15 分钟（机身微热）且<strong>占用 10–20 GB 存储空间</strong>。仅建议<strong>剩余空间 &gt; 40 GB</strong> 时使用；随时可点下方<em>清除 ART 编译</em>一键释放。",
+        artGuideNote: "非必需操作 — Android 夜间充电时会自动运行 <code>speed-profile</code>。此按钮便于在安装或批量更新应用后主动立即优化。",
         btnArtReset: "清除 ART 编译（释放存储空间）",
         btnArtResetSub: "删除用户应用 AOT 编译文件 · 绝不丢失应用数据",
         btnStop: "停止",
@@ -2242,9 +2333,14 @@
         artCardTitle: "Компиляция приложений ART (Запуск быстрее на 20–40%)",
         artCardHint: "Предкомпиляция пользовательских приложений в нативный код ARM64 убирает микролаги JIT. Работает в фоне с прогрессом.",
         btnArtProf: "Быстрая (speed-profile)",
-        btnArtProfSub: "Рекомендуется · Компактно · ~1–3 мин",
+        btnArtProfSub: "Рекомендуется · ~0.3–1 ГБ · 1–3 мин",
         btnArtSpd: "Полная (speed)",
-        btnArtSpdSub: "Компиляция 100% кода · Макс. скорость",
+        btnArtSpdSub: "100% кода · 10–20 ГБ · 5–15 мин",
+        artGuideProfTag: "Рекомендуется",
+        artGuideProfDesc: "<strong>Стандарт Google AOSP</strong> (тот же режим, что Android запускает ночью на зарядке). Компилирует только <strong>часто используемый код</strong> → быстро (~1–3 мин), компактно (~0,3–1 ГБ), ~90% прироста плавности. <strong>Лучший выбор для большинства.</strong>",
+        artGuideSpdTag: "Много памяти",
+        artGuideSpdDesc: "<strong>Компилирует 100% кода</strong> всех пользовательских приложений в ARM64 → самый быстрый запуск и ноль лагов JIT. <strong>Минус:</strong> занимает 5–15 мин (нагрев) и <strong>10–20 ГБ памяти</strong>. Рекомендуется только при <strong>&gt; 40 ГБ свободно</strong>; откатывается кнопкой <em>Удалить компиляцию ART</em> ниже.",
+        artGuideNote: "Необязательно — Android сам запускает <code>speed-profile</code> ночью на зарядке. Кнопки нужны для ручного запуска сразу после установки или обновления приложений.",
         btnArtReset: "Удалить компиляцию ART (Освободить память)",
         btnArtResetSub: "Удаление AOT-файлов пользовательских приложений · 100% безопасно",
         btnStop: "Стоп",

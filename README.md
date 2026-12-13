@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.3.2 iOS Liquid Glass Banner" width="100%" />
+  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.3.3 iOS Liquid Glass Banner" width="100%" />
 
   <br/><br/>
 
@@ -15,8 +15,8 @@
 
   <br/>
 
-  **[🌐 Trang Giới Thiệu & Demo WebUI iOS v2.3.2](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
-  **[⬇️ Tải Module (.zip) v2.3.2](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.2/RAM_Storage_Optimizer_v2.3.2_huyzxr.zip)** ·
+  **[🌐 Trang Giới Thiệu & Demo WebUI iOS v2.3.3](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
+  **[⬇️ Tải Module (.zip) v2.3.3](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.3/RAM_Storage_Optimizer_v2.3.3_huyzxr.zip)** ·
   **[📜 Changelog](CHANGELOG.md)**
 
 </div>
@@ -25,7 +25,7 @@
 
 ## Giới thiệu
 
-**RAM & Storage Optimizer v2.3.2** là module root đa ngôn ngữ (**Tiếng Việt · English · 简体中文 · Русский**) dành cho **KernelSU / KernelSU Next / APatch / Magisk**, trang bị **WebUI phong cách iOS 18 / 26 Liquid Glass (hỗ trợ cả Sáng & Tối tự động)** và tối ưu sâu **RAM (MGLRU, ZRAM, giám sát RAM mở rộng UFS WB/ZHP)**, **UFS 4.0 / F2FS**, **TCP (`fq_codel`)** cùng **Gaming ổn định FPS chống bóp nhiệt** ở cấp độ nhân Linux (`GKI 6.1+`).
+**RAM & Storage Optimizer v2.3.3** là module root đa ngôn ngữ (**Tiếng Việt · English · 简体中文 · Русский**) dành cho **KernelSU / KernelSU Next / APatch / Magisk**, trang bị **WebUI phong cách iOS 18 / 26 Liquid Glass (hỗ trợ cả Sáng & Tối tự động)** và tối ưu sâu **RAM (MGLRU, ZRAM, giám sát RAM mở rộng UFS WB/ZHP)**, **UFS 4.0 / F2FS**, **TCP (`fq_codel`)** cùng **Gaming ổn định FPS chống bóp nhiệt** ở cấp độ nhân Linux (`GKI 6.1+`).
 
 - **Mặc định tinh gọn (Best-Only Defaults)**: Chỉ bật sẵn những tinh chỉnh thuần lợi ích, không tốn thêm pin, không sinh thêm nhiệt.
 - **Zero Daemon**: Ghi thông số lúc khởi động rồi thoát sạch, **0 tiến trình chạy nền**.
@@ -33,8 +33,9 @@
 
 ---
 
-## Mới trong v2.3.2 — Giám sát RAM mở rộng (UFS WB / ZHP) & Hướng dẫn tối ưu OriginOS
+## Mới trong v2.3.3 — Giải thích trực quan ART (`speed-profile` vs `speed`) & Giám sát RAM mở rộng
 
+- **Hướng dẫn chọn chế độ ART ngay trong WebUI (4 ngôn ngữ)**: Giải thích chi tiết sự khác nhau giữa **`speed-profile`** (chuẩn Google AOSP, nhẹ ~0,3–1 GB, khuyên dùng cho đa số) và **`speed`** (biên dịch 100%, tốn 10–20 GB, chỉ nên dùng khi ổ trống > 40 GB) để người dùng dễ quyết định có nên chạy hay không.
 - **Giám sát trực tiếp RAM mở rộng trên thẻ ZRAM**: Hiển thị chip **`UFS WB`** (trạng thái ghi xuống UFS + dung lượng thực tế đã ghi hoặc `Tắt (Thuần RAM)`), **`ZHP`** và **`Nén nền` (`zram_mcomp`)** cùng chi tiết `backing_dev` trong Kernel Inspector.
 - **Cảnh báo tương thích & tối ưu tái nén `lz4m`**: Bổ sung hộp lưu ý 4 ngôn ngữ trong WebUI giúp tránh xung đột với *RAM mở rộng (Memory Fusion)*; ưu tiên tái nén **`lz4m` trước `zstd`** (nhẹ CPU hơn) khi người dùng chủ động bật Ghi đè ZRAM.
 - **Nút 1 chạm Xóa biên dịch ART (Giải phóng bộ nhớ)**: Dùng lệnh chính chủ `pm delete-dexopt` (tự dự phòng `cmd package compile --reset`) + `pm art cleanup` cho toàn bộ ứng dụng người dùng kèm thanh tiến độ trực tiếp, nút Dừng và báo dung lượng vừa giải phóng (`+MB / +GB`) — **an toàn dữ liệu 100%**.
@@ -62,7 +63,15 @@
 
 ### 3. Độ mượt hệ thống, TCP `fq_codel` & ART Compiler
 - **TCP chống nghẽn (Bật mặc định)**: `tcp_slow_start_after_idle=0`, `tcp_fastopen=3`, `tcp_notsent_lowat` & `default_qdisc=fq_codel` giúp giảm bufferbloat và đỡ vọt ping khi mạng bận.
-- **ART ARM64 Compiler chạy nền**: Hỗ trợ **Nhanh (`speed-profile`)** và **Tối đa (`speed`)** kèm thanh tiến độ trực tiếp và nút Dừng.
+- **ART ARM64 Compiler chạy nền**: Hỗ trợ **Nhanh (`speed-profile`)**, **Tối đa (`speed`)** và **Xóa biên dịch ART (`pm delete-dexopt`)** kèm thanh tiến độ trực tiếp và nút Dừng:
+
+| Chế độ ART | Cơ chế (Chuẩn Google AOSP) | Thời gian & Bộ nhớ | Ai nên dùng? |
+| :--- | :--- | :---: | :--- |
+| **`speed-profile`** *(Khuyên dùng)* | Chỉ biên dịch trước phần code bạn **hay dùng nhất** (giống Android tự chạy khi sạc đêm). | ~1–3 phút · **~0,3–1 GB** | **Đa số người dùng** — đạt ~90% độ mượt mà rất nhẹ bộ nhớ. |
+| **`speed`** *(Nâng cao)* | Biên dịch **100% toàn bộ code** mọi app người dùng sang mã máy ARM64. | ~5–15 phút · **10–20 GB** | Chỉ khi ổ cứng **còn trống > 40 GB** và muốn tốc độ mở app tối đa. |
+| **Xóa biên dịch ART** | Xóa tệp AOT (`.odex`/`.art`) của app người dùng, **100% an toàn dữ liệu**. | ~10–30 giây · **Giải phóng vài–20 GB** | Khi muốn lấy lại dung lượng sau khi chạy `speed`. |
+
+> *Lưu ý:* Không bắt buộc phải bấm — Android vẫn tự chạy `speed-profile` khi bạn cắm sạc qua đêm. Nút trong module giúp bạn chủ động chạy ngay sau khi cài mới/cập nhật nhiều ứng dụng.
 - **CPU WALT Touch Boost / GPU KGSL / Animation Scale**: Tắt mặc định để tối đa hóa sự mát máy & ổn định FPS; có thể bật tùy chọn ngay trong WebUI.
 
 ---
@@ -92,12 +101,12 @@
 
 ## Cài đặt & Xác thực (Checksum)
 
-1. Tải **[RAM_Storage_Optimizer_v2.3.2_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.2/RAM_Storage_Optimizer_v2.3.2_huyzxr.zip)**.
+1. Tải **[RAM_Storage_Optimizer_v2.3.3_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.3.3/RAM_Storage_Optimizer_v2.3.3_huyzxr.zip)**.
 2. Flash trực tiếp trong **KernelSU / APatch / Magisk** rồi khởi động lại máy.
 3. Mở **WebUI** để điều khiển bằng giao diện iOS Liquid Glass (trên Magisk dùng kèm **WebUI-X**).
 
 ```text
-SHA-256: 3047ccf3869f25a6b77154a52e88251eae023f43c7fc5ee091aa8792e863100c
+SHA-256: 0e87673ad2d35e95e6858f19e54ce4b2c495eeee44f8f74a6edf6647fff395fb
 ```
 
 ---

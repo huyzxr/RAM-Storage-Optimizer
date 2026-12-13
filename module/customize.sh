@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# customize.sh — RAM & Storage Optimizer v2.3.2 (@huyzxr) · VI / EN / 中文 / RU
+# customize.sh — RAM & Storage Optimizer v2.3.3 (@huyzxr) · VI / EN / 中文 / RU
 
 _loc="$(getprop persist.sys.locale 2>/dev/null)"
 [ -z "$_loc" ] && _loc="$(getprop persist.sys.language 2>/dev/null)"
@@ -21,7 +21,7 @@ t() {
 }
 
 ui_print "================================================"
-ui_print "  RAM & Storage Optimizer v2.3.2 (VI/EN/中文/RU)"
+ui_print "  RAM & Storage Optimizer v2.3.3 (VI/EN/中文/RU)"
 ui_print "  iOS Liquid Glass UI · Thermal-Aware · @huyzxr "
 ui_print "================================================"
 
@@ -114,8 +114,8 @@ EOF
 fi
 
 ui_print ""
-ui_print "=== $(t 'MỚI TRONG v2.3.2' 'NEW IN v2.3.2' 'v2.3.2 更新亮点' 'НОВОЕ В v2.3.2') ==="
-ui_print "+ $(t 'Giám sát trực tiếp RAM mở rộng (UFS Writeback MB, ZHP, Nén nền zram_mcomp) ngay trên thẻ ZRAM của WebUI' 'Live Extended RAM monitor (UFS Writeback MB, ZHP, App Memory Compression) right on WebUI ZRAM card' 'WebUI ZRAM 卡片新增内存融合实时监控（UFS 写回容量、ZHP、后台内存压缩状态）' 'Мониторинг Расширения ОЗУ (UFS Writeback МБ, ZHP, сжатие фона) на карточке ZRAM в WebUI')"
-ui_print "+ $(t 'Cảnh báo & hướng dẫn tương thích RAM mở rộng (OriginOS / Memory Fusion) bằng 4 ngôn ngữ + ưu tiên tái nén lz4m trước zstd khi Ghi đè ZRAM' '4-language Extended RAM / Memory Fusion compatibility guide + prioritize faster lz4m recompression over zstd on custom ZRAM' '新增 4 语言内存融合/扩展运存兼容提示与 12GB+ 运存建议，自定义 ZRAM 优先使用低负载 lz4m 重压缩' 'Рекомендации по Расширению ОЗУ (4 языка) + приоритет быстрого lz4m вместо zstd при ручном ZRAM')"
-ui_print "+ $(t 'Giữ trọn 1 chạm Xóa biên dịch ART, giao diện iOS 18/26 Liquid Glass & mặc định thuần lợi ích' 'Keeps 1-tap Clear ART Compilation, iOS 18/26 Liquid Glass UI & best-only zero-daemon defaults' '保留一键清除 ART 编译、iOS 18/26 液态玻璃界面与零副作用默认配置' 'Сохранены 1-клик очистка ART, iOS 18/26 Liquid Glass UI и оптимальные умолчания')"
+ui_print "=== $(t 'MỚI TRONG v2.3.3' 'NEW IN v2.3.3' 'v2.3.3 更新亮点' 'НОВОЕ В v2.3.3') ==="
+ui_print "+ $(t 'Bổ sung bảng giải thích rõ ràng speed-profile vs speed (ưu/nhược, dung lượng & ai nên dùng) ngay trong mục Biên dịch ART (4 ngôn ngữ)' 'Added clear speed-profile vs speed comparison guide (pros/cons, storage impact & who should use it) in WebUI ART section (4 languages)' 'WebUI ART 编译区新增 speed-profile 与 speed 详细对比说明（优缺点、空间占用与适用人群，支持 4 语言）' 'Добавлено подробное сравнение speed-profile и speed (плюсы/минусы, объём памяти и кому подходит) в разделе ART (4 языка)')"
+ui_print "+ $(t 'Giữ trọn giám sát RAM mở rộng (UFS WB / ZHP / zram_mcomp), 1 chạm Xóa biên dịch ART & tái nén lz4m' 'Keeps live Extended RAM monitor (UFS WB / ZHP / zram_mcomp), 1-tap Clear ART & lz4m recompression' '延续内存融合实时监控（UFS 写回 / ZHP / 后台压缩）、一键清除 ART 与 lz4m 重压缩' 'Сохранены мониторинг Расширения ОЗУ (UFS WB / ZHP / MComp), 1-клик очистка ART и приоритет lz4m')"
+ui_print "+ $(t 'Giao diện iOS 18/26 Liquid Glass (Sáng / Tối / Tự động) · Mặc định thuần lợi ích · Zero Daemon' 'iOS 18/26 Liquid Glass UI (Auto / Light / Dark) · Best-only defaults · Zero Daemon' 'iOS 18/26 液态玻璃界面（自动 / 浅色 / 深色）· 零副作用默认 · 零后台' 'Интерфейс iOS 18/26 Liquid Glass (Авто / Светлая / Тёмная) · Zero Daemon')"
 ui_print "================================================"
