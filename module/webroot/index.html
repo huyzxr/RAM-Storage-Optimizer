@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>RAM &amp; Storage Optimizer v2.4.1 · @huyzxr</title>
+  <title>RAM &amp; Storage Optimizer v2.5.0 · @huyzxr</title>
   <style>
     /* ============================================================
        iOS 18 / 26 Liquid Glass Design System — Auto / Light / Dark
@@ -791,23 +791,6 @@
     .tool-btn .t-main { font-size: 13.5px; font-weight: 650; letter-spacing: -0.015em; display: block; }
     .tool-btn .t-sub { font-size: 11.5px; color: var(--label-2); line-height: 1.32; display: block; }
 
-    .tool-btn-reset {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      text-align: left;
-      padding: 11px 13px;
-      border-radius: 16px;
-      border: 0.5px solid rgba(255, 59, 48, 0.24);
-      background: var(--red-soft);
-      color: var(--label);
-      transition: transform 0.14s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.18s ease;
-    }
-    .tool-btn-reset:active { transform: scale(0.975); opacity: 0.85; }
-    .tool-btn-reset .t-main { font-size: 13.5px; font-weight: 650; color: var(--red); display: block; letter-spacing: -0.015em; }
-    .tool-btn-reset .t-sub { font-size: 11.5px; color: var(--label-2); line-height: 1.32; display: block; }
-
     .result-box {
       display: none;
       background: var(--glass-bg-sub);
@@ -969,272 +952,6 @@
       font-size: 14px;
       color: var(--label-3);
       pointer-events: none;
-    }
-
-    /* ART Progress Panel & Mode Guide */
-    .art-guide {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      padding: 11px 13px;
-      border-radius: 14px;
-      background: var(--glass-bg-sub);
-      border: 0.5px solid var(--sep);
-      font-size: 12px;
-      line-height: 1.5;
-    }
-    .art-guide-item {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-    .art-guide-item + .art-guide-item {
-      padding-top: 8px;
-      border-top: 0.5px solid var(--sep);
-    }
-    .art-guide-head {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      font-weight: 700;
-      font-size: 12.5px;
-      color: var(--label);
-    }
-    .art-tag {
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      letter-spacing: 0.01em;
-    }
-    .art-tag.rec { background: var(--green-soft); color: var(--green); }
-    .art-tag.heavy { background: var(--orange-soft); color: var(--orange); }
-    .art-guide-desc {
-      margin: 0;
-      color: var(--label-2);
-    }
-    .art-guide-desc strong { color: var(--label); }
-    .art-guide-desc code {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      padding: 1px 4px;
-      border-radius: 5px;
-      background: var(--glass-bg);
-      color: var(--label);
-    }
-    .art-guide-foot {
-      margin: 0;
-      padding-top: 7px;
-      border-top: 0.5px solid var(--sep);
-      font-size: 11.5px;
-      color: var(--label-2);
-      font-style: italic;
-    }
-
-    /* Compiled ART Apps Manager */
-    .art-apps-details {
-      border-radius: 15px;
-      background: var(--glass-bg-sub);
-      border: 0.5px solid var(--sep);
-      overflow: hidden;
-    }
-    .art-apps-details summary {
-      cursor: pointer;
-      list-style: none;
-      padding: 11px 13px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      user-select: none;
-    }
-    .art-apps-details summary::-webkit-details-marker { display: none; }
-    .art-apps-sum-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-      font-size: 13.5px;
-      font-weight: 650;
-      color: var(--label);
-    }
-    .art-apps-sum-right {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-shrink: 0;
-    }
-    .art-apps-badge {
-      font-size: 11px;
-      font-weight: 650;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--blue-soft);
-      color: var(--blue);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-    .art-apps-details[open] .disc-chev { transform: rotate(90deg); }
-    .art-apps-body {
-      border-top: 0.5px solid var(--sep);
-      padding: 10px 12px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-    .art-apps-bar {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-    .art-search {
-      flex: 1;
-      min-width: 0;
-      border: 0.5px solid var(--sep);
-      background: var(--glass-bg);
-      color: var(--label);
-      border-radius: 11px;
-      padding: 7px 11px;
-      font-size: 12.5px;
-      font-family: var(--font-sans);
-      outline: none;
-    }
-    .art-search:focus { border-color: var(--blue); }
-    .art-search::placeholder { color: var(--label-3); }
-    .art-filter-row {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .art-fbtn {
-      border: none;
-      background: var(--glass-bg);
-      color: var(--label-2);
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: background 0.16s ease, color 0.16s ease;
-    }
-    .art-fbtn.active {
-      background: var(--blue);
-      color: #ffffff;
-    }
-    .art-apps-list {
-      max-height: 310px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      border-radius: 12px;
-      background: var(--glass-bg);
-      border: 0.5px solid var(--sep);
-    }
-    .art-app-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 9px 11px;
-    }
-    .art-app-row + .art-app-row {
-      border-top: 0.5px solid var(--sep);
-    }
-    .art-app-info {
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-    .art-app-pkg {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--label);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .art-app-meta {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      font-size: 11px;
-      color: var(--label-2);
-      font-variant-numeric: tabular-nums;
-    }
-    .art-mode-pill {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 700;
-      padding: 1.5px 6px;
-      border-radius: 6px;
-    }
-    .art-mode-pill.speed { background: var(--orange-soft); color: var(--orange); }
-    .art-mode-pill.profile { background: var(--green-soft); color: var(--green); }
-    .art-mode-pill.other { background: var(--blue-soft); color: var(--blue); }
-    .art-del-btn {
-      flex-shrink: 0;
-      border: none;
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 650;
-      background: var(--red-soft);
-      color: var(--red);
-      cursor: pointer;
-      transition: transform 0.14s ease, opacity 0.16s ease;
-    }
-    .art-del-btn:active { transform: scale(0.94); }
-    .art-del-btn:disabled { opacity: 0.5; cursor: default; }
-    .art-apps-empty {
-      padding: 18px 14px;
-      text-align: center;
-      font-size: 12px;
-      color: var(--label-2);
-    }
-    .art-apps-note {
-      padding: 8px 11px;
-      border-radius: 11px;
-      background: var(--blue-soft);
-      border: 0.5px solid rgba(0, 122, 255, 0.22);
-      font-size: 11.5px;
-      line-height: 1.48;
-      color: var(--label-2);
-    }
-    .art-apps-note strong { color: var(--label); }
-    .art-apps-note code {
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      padding: 1px 4px;
-      border-radius: 4px;
-      background: var(--glass-bg);
-      color: var(--label);
-    }
-    .art-progress {
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-      padding: 12px 13px;
-      border-radius: 16px;
-      background: var(--glass-bg-sub);
-    }
-    .art-progress.show { display: flex; }
-    .row-between {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .art-pkg {
-      font-size: 11.5px;
-      font-family: var(--font-mono);
-      color: var(--label-2);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
 
     .ios-btn-sm {
@@ -1436,13 +1153,12 @@
     <!-- LARGE iOS TITLE & LIVE STATUS CAPSULES -->
     <header class="ios-hero">
       <div class="hero-title-row">
-        <h1 class="large-title">RAM &amp; Storage <span class="ver-pill">v2.4.1</span></h1>
+        <h1 class="large-title">RAM &amp; Storage <span class="ver-pill">v2.5.0</span></h1>
       </div>
       <p id="deviceSub" class="device-sub">… · @huyzxr</p>
       <div class="status-strip">
         <span id="profileBadge" class="pill accent">…</span>
         <span id="mglruPill" class="pill warn">MGLRU: --</span>
-        <span id="smoothPill" class="pill accent">WALT/GPU: --</span>
       </div>
       <div class="hero-toolbar">
         <button id="btnRefresh" class="glass-pill-btn" type="button">
@@ -1590,27 +1306,6 @@
             <span class="chip">CPU X4: <strong id="cpuP7MaxText">--</strong></span>
           </div>
         </div>
-
-        <!-- SYSTEM SMOOTHNESS STRIP -->
-        <div class="tele-item">
-          <div class="meter-head">
-            <div class="meter-left">
-              <span class="ic-badge sm ic-teal" aria-hidden="true">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-              </span>
-              <span class="meter-label" data-i18n="smoothLive">Độ mượt hệ thống</span>
-            </div>
-            <span class="meter-val"><span data-i18n="animLbl">Hoạt ảnh</span>: <strong id="animLiveText">--</strong></span>
-          </div>
-          <div class="chips">
-            <span class="chip">CPU: <strong id="cpuGovText">--</strong></span>
-            <span class="chip">Down-rate: <strong id="cpuDownText">--</strong></span>
-            <span class="chip">Touch Boost: <strong id="cpuIbText">--</strong></span>
-            <span class="chip">GPU Idle: <strong id="gpuIdleText">--</strong></span>
-            <span class="chip">TCP SlowStart: <strong id="netSlowText">--</strong></span>
-            <span class="chip">Qdisc: <strong id="netQdiscText">--</strong></span>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -1633,7 +1328,7 @@
             <span class="prof-title" data-i18n="pBalanced">Cân bằng</span>
             <span class="rec-tag" data-i18n="recommended">Khuyên dùng</span>
           </div>
-          <span class="prof-desc" data-i18n="pBalancedDesc">MGLRU + VMA RA + UFS 256KB + schedstats=0 + TCP fq_codel. Chỉ bật tính năng thuần lợi ích, mát máy &amp; mượt.</span>
+          <span class="prof-desc" data-i18n="pBalancedDesc">MGLRU + VMA RA + UFS 256KB + F2FS. Thuần tối ưu RAM &amp; bộ nhớ, không can thiệp CPU/GPU/mạng, mát máy.</span>
         </button>
 
         <button class="prof-btn" data-profile="multitask" type="button">
@@ -1663,7 +1358,7 @@
           <div class="prof-title-wrap">
             <span class="prof-title" data-i18n="pGaming">Gaming Ổn định FPS</span>
           </div>
-          <span class="prof-desc" data-i18n="pGamingDesc">Ưu tiên RAM vật lý (swappiness 40), đệm ~110MB, UFS none &amp; TCP ping thấp. Giữ máy mát tránh bóp GPU xuống 255 MHz.</span>
+          <span class="prof-desc" data-i18n="pGamingDesc">Ưu tiên RAM vật lý (swappiness 40), đệm ~110MB, UFS none &amp; compaction=0. Thuần RAM/I/O, giữ máy mát ổn định FPS.</span>
         </button>
 
         <button class="prof-btn" data-profile="stock" type="button">
@@ -1678,7 +1373,7 @@
           <div class="prof-title-wrap">
             <span class="prof-title" data-i18n="pStock">Mặc định gốc</span>
           </div>
-          <span class="prof-desc" data-i18n="pStockDesc">Khôi phục toàn bộ RAM, UFS, F2FS, CPU WALT, GPU, TCP và hoạt ảnh về nguyên bản máy.</span>
+          <span class="prof-desc" data-i18n="pStockDesc">Khôi phục toàn bộ thông số RAM, MGLRU, UFS và F2FS về nguyên bản máy.</span>
         </button>
       </div>
     </section>
@@ -1731,167 +1426,6 @@
       <p class="sec-footer" data-i18n-html="safeNote">
         An toàn tuyệt đối: Không bao giờ xóa ảnh, video, tài liệu, tin nhắn, đăng nhập, <code>code_cache</code> hay <code>Android/obb</code>.
       </p>
-    </section>
-
-    <!-- SMOOTHNESS SUITE (INSET GROUPED SETTINGS) -->
-    <section class="ios-section">
-      <div class="sec-head">
-        <h2 class="sec-title" data-i18n="smoothCardTitle">Tăng độ mượt hệ thống (CPU · GPU · ART · Mạng)</h2>
-      </div>
-      <div class="ios-group">
-        <div class="ios-row">
-          <div class="row-lead">
-            <span class="ic-badge ic-orange" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
-            </span>
-            <div class="setting-info">
-              <span class="setting-name" data-i18n="swCpuTitle">CPU WALT Touch Boost &amp; uclamp (Tùy chọn)</span>
-              <span class="setting-hint" data-i18n-html="swCpuHint">Tắt mặc định để giữ máy mát &amp; ổn định FPS dài hạn. Bật nếu muốn chạm vuốt 120Hz nhạy hơn (<code>down_rate_limit</code>, boost A720).</span>
-            </div>
-          </div>
-          <label class="switch">
-            <input id="swCpuOpt" type="checkbox" />
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="ios-row">
-          <div class="row-lead">
-            <span class="ic-badge ic-purple" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/></svg>
-            </span>
-            <div class="setting-info">
-              <span class="setting-name" data-i18n="swGpuTitle">Tối ưu GPU Adreno KGSL (Tùy chọn)</span>
-              <span class="setting-hint" data-i18n-html="swGpuHint">Tắt mặc định để tôn trọng kiểm soát nhiệt GPU gốc. Bật sẽ nâng <code>idle_timer</code> (giữ <code>bus_split=1</code> tránh nóng DDR).</span>
-            </div>
-          </div>
-          <label class="switch">
-            <input id="swGpuOpt" type="checkbox" />
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="ios-row">
-          <div class="row-lead">
-            <span class="ic-badge ic-teal" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
-            </span>
-            <div class="setting-info">
-              <span class="setting-name" data-i18n="swNetTitle">Giảm độ trễ mạng TCP (Khuyên bật)</span>
-              <span class="setting-hint" data-i18n-html="swNetHint">Tắt <code>tcp_slow_start_after_idle</code>, bật Fast Open (3), giảm bufferbloat (<code>notsent_lowat</code> &amp; <code>fq_codel</code>).</span>
-            </div>
-          </div>
-          <label class="switch">
-            <input id="swNetOpt" type="checkbox" checked />
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="ios-row-col">
-          <div class="row-lead">
-            <span class="ic-badge ic-pink" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
-            </span>
-            <div class="setting-info">
-              <span class="setting-name" data-i18n="animCardTitle">Tốc độ hoạt ảnh giao diện (Animation Scale)</span>
-              <span class="setting-hint" data-i18n-html="animCardHint"><code>0.85x</code> hoặc <code>0.75x</code> giúp chuyển cảnh nhanh gọn mà vẫn giữ độ uyển chuyển mượt mà.</span>
-            </div>
-          </div>
-          <div class="seg-group" id="animGroup">
-            <button class="seg-btn" data-anim="stock" type="button" data-i18n="stockWord">Gốc</button>
-            <button class="seg-btn" data-anim="0.5" type="button">0.5x</button>
-            <button class="seg-btn" data-anim="0.75" type="button">0.75x</button>
-            <button class="seg-btn" data-anim="0.85" type="button">0.85x ★</button>
-            <button class="seg-btn" data-anim="1.0" type="button">1.0x</button>
-          </div>
-        </div>
-
-        <div class="ios-row-col">
-          <div class="row-lead">
-            <span class="ic-badge ic-green" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-            </span>
-            <div class="setting-info">
-              <span class="setting-name" data-i18n="artCardTitle">Biên dịch ứng dụng ART (Mở app nhanh 20–40%)</span>
-              <span class="setting-hint" data-i18n="artCardHint">Biên dịch mã máy ARM64 cho ứng dụng người dùng để hết khựng JIT lúc cuộn. Chạy nền kèm thanh tiến độ trực tiếp.</span>
-            </div>
-          </div>
-          <div class="tool-grid">
-            <button id="btnArtProfile" class="tool-btn" type="button">
-              <span class="t-main" data-i18n="btnArtProf">Nhanh (speed-profile)</span>
-              <span class="t-sub" data-i18n="btnArtProfSub">Khuyên dùng · Nhẹ (~0.3–1 GB) · ~1–3 phút</span>
-            </button>
-            <button id="btnArtSpeed" class="tool-btn" type="button">
-              <span class="t-main" data-i18n="btnArtSpd">Tối đa (speed)</span>
-              <span class="t-sub" data-i18n="btnArtSpdSub">100% code · Tốn 10–20 GB · ~5–15 phút</span>
-            </button>
-          </div>
-          <div class="art-guide">
-            <div class="art-guide-item">
-              <div class="art-guide-head">
-                <span>speed-profile</span>
-                <span class="art-tag rec" data-i18n="artGuideProfTag">Khuyên dùng</span>
-              </div>
-              <p class="art-guide-desc" data-i18n-html="artGuideProfDesc"><strong>Chuẩn gốc Google AOSP</strong> (Android tự chạy khi sạc đêm). Chỉ biên dịch trước phần code bạn <strong>hay dùng nhất</strong> → chạy nhanh (~1–3 phút), nhẹ bộ nhớ (~0,3–1 GB) mà vẫn đạt ~90% độ mượt. <strong>Phù hợp cho đa số người dùng.</strong></p>
-            </div>
-            <div class="art-guide-item">
-              <div class="art-guide-head">
-                <span>speed</span>
-                <span class="art-tag heavy" data-i18n="artGuideSpdTag">Tốn nhiều bộ nhớ</span>
-              </div>
-              <p class="art-guide-desc" data-i18n-html="artGuideSpdDesc"><strong>Biên dịch 100% toàn bộ code</strong> mọi app người dùng sang mã máy ARM64 → mở app &amp; tải màn hình lần đầu nhanh nhất, hết khựng JIT. <strong>Đánh đổi:</strong> chạy lâu (5–15 phút, máy hơi ấm) và <strong>tốn 10–20 GB bộ nhớ trong</strong>. Chỉ nên dùng khi ổ cứng còn trống <strong>&gt; 40 GB</strong>; có thể bấm <em>Xóa biên dịch ART</em> bên dưới bất cứ lúc nào.</p>
-            </div>
-            <p class="art-guide-foot" data-i18n-html="artGuideNote">Không bắt buộc phải bấm — Android vẫn tự chạy <code>speed-profile</code> khi sạc qua đêm. Nút này giúp bạn chủ động tối ưu ngay sau khi cài mới hoặc cập nhật nhiều ứng dụng.</p>
-          </div>
-          <button id="btnArtReset" class="tool-btn-reset" type="button">
-            <span class="ic-badge sm ic-red" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-            </span>
-            <span>
-              <span class="t-main" data-i18n="btnArtReset">Xóa hết biên dịch ART (Tất cả ứng dụng)</span>
-              <span class="t-sub" data-i18n="btnArtResetSub">Xóa mã biên dịch toàn bộ app người dùng · 100% an toàn dữ liệu</span>
-            </span>
-          </button>
-          <div id="artProgressBox" class="art-progress">
-            <div class="row-between">
-              <strong id="artStatusTitle" style="font-size:13px;">…</strong>
-              <span id="artCounter" style="font-size:12px;color:var(--label-2);font-variant-numeric:tabular-nums;">0 / 0</span>
-            </div>
-            <div class="bar-track"><div id="artBar" class="bar-fill ok"></div></div>
-            <div class="row-between">
-              <span id="artPkgText" class="art-pkg">…</span>
-              <button id="btnArtStop" class="ios-btn-sm danger-btn" type="button" style="display:none;" data-i18n="btnStop">Dừng</button>
-            </div>
-          </div>
-          <details id="artAppsDetails" class="art-apps-details">
-            <summary>
-              <span class="art-apps-sum-left">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-                <span data-i18n="artListTitle">Ứng dụng đã biên dịch ART</span>
-              </span>
-              <span class="art-apps-sum-right">
-                <span id="artAppsBadge" class="art-apps-badge" data-i18n="artListTap">Bấm để quét</span>
-                <svg class="disc-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-              </span>
-            </summary>
-            <div class="art-apps-body">
-              <div class="art-apps-bar">
-                <input id="artSearch" class="art-search" type="search" placeholder="Tìm theo tên gói (package)…" />
-                <button id="btnArtRescan" class="ios-btn-sm" type="button" data-i18n="artRescan">Quét lại</button>
-              </div>
-              <div class="art-filter-row" id="artFilterGroup">
-                <button class="art-fbtn active" data-af="all" type="button" data-i18n="artFilterAll">Tất cả</button>
-                <button class="art-fbtn" data-af="speed" type="button">speed</button>
-                <button class="art-fbtn" data-af="speed-profile" type="button">speed-profile</button>
-              </div>
-              <div id="artAppsNote" class="art-apps-note" style="display:none;"></div>
-              <div id="artAppsList" class="art-apps-list">
-                <div class="art-apps-empty" data-i18n="artListTap">Bấm để quét</div>
-              </div>
-            </div>
-          </details>
-        </div>
-      </div>
     </section>
 
     <!-- RAM & I/O ADVANCED TUNING -->
@@ -2051,12 +1585,6 @@
               <div class="kv-item"><span class="kv-k">compact / vma_ra</span><span class="kv-v" id="kvCompact">--</span></div>
               <div class="kv-item"><span class="kv-k">sda / dm-data RA</span><span class="kv-v" id="kvRa">--</span></div>
               <div class="kv-item"><span class="kv-k">iostats (UFS / F2FS)</span><span class="kv-v" id="kvIostat">--</span></div>
-              <div class="kv-item"><span class="kv-k">walt up / downmigrate</span><span class="kv-v" id="kvWaltMig">--</span></div>
-              <div class="kv-item"><span class="kv-k">walt down_rate (0/3/7)</span><span class="kv-v" id="kvDownRate">--</span></div>
-              <div class="kv-item"><span class="kv-k">input_boost_freq</span><span class="kv-v" id="kvIbFreq">--</span></div>
-              <div class="kv-item"><span class="kv-k">schedstats / uclamp</span><span class="kv-v" id="kvSchedStats">--</span></div>
-              <div class="kv-item"><span class="kv-k">GPU idle / bus_split</span><span class="kv-v" id="kvGpu">--</span></div>
-              <div class="kv-item"><span class="kv-k">TCP slow / TFO / lowlat</span><span class="kv-v" id="kvTcp">--</span></div>
               <div class="kv-item"><span class="kv-k" data-i18n="kswapdEff">kswapd hiệu suất</span><span class="kv-v" id="kvKswapd">--</span></div>
               <div class="kv-item"><span class="kv-k">Direct Reclaim / Stall</span><span class="kv-v" id="kvDirect">--</span></div>
               <div class="kv-item"><span class="kv-k">ZRAM backing_dev / WB</span><span class="kv-v" id="kvZramBd">--</span></div>
@@ -2100,15 +1628,8 @@
     let busy = false;
     let autoRefresh = true;
     let refreshTimer = null;
-    let artPollTimer = null;
     let lastMetrics = null;
     let lastIsDemo = false;
-    let prevArtState = "idle";
-    let artAppsData = [];
-    let artTotalUserApps = 0;
-    let artAppsLoaded = false;
-    let artAppsLoading = false;
-    let artFilterMode = "all";
 
     const I18N = {
       vi: {
@@ -2131,18 +1652,16 @@
         thermCool: "Mát · Toàn hiệu năng",
         thermWarm: "Hơi ấm · Giảm xung nhẹ",
         thermHot: "Đang bóp xung do nóng!",
-        smoothLive: "Độ mượt hệ thống",
-        animLbl: "Hoạt ảnh",
         profileCardTitle: "Chế độ tối ưu toàn diện",
         recommended: "Khuyên dùng",
         pBalanced: "Cân bằng",
-        pBalancedDesc: "MGLRU + VMA RA + UFS 256KB + schedstats=0 + TCP fq_codel. Chỉ bật tính năng thuần lợi ích, mát máy & mượt.",
+        pBalancedDesc: "MGLRU + VMA RA + UFS 256KB + F2FS. Thuần tối ưu RAM & bộ nhớ, không can thiệp CPU/GPU/mạng, mát máy.",
         pMultitask: "Đa nhiệm tối đa",
         pMultitaskDesc: "Giữ tối đa app nền (64 cached), swappiness 130, vfs_cache 65, read_ahead 128KB hạn chế load lại app.",
         pGaming: "Gaming Ổn định FPS",
-        pGamingDesc: "Ưu tiên RAM vật lý (swappiness 40), đệm ~110MB, UFS none & TCP ping thấp. Giữ máy mát tránh bóp GPU xuống 255 MHz.",
+        pGamingDesc: "Ưu tiên RAM vật lý (swappiness 40), đệm ~110MB, UFS none & compaction=0. Thuần RAM/I/O, giữ máy mát ổn định FPS.",
         pStock: "Mặc định gốc",
-        pStockDesc: "Khôi phục toàn bộ RAM, UFS, F2FS, CPU WALT, GPU, TCP và hoạt ảnh về nguyên bản máy.",
+        pStockDesc: "Khôi phục toàn bộ thông số RAM, MGLRU, UFS và F2FS về nguyên bản máy.",
         cleanCardTitle: "Dọn dẹp & tối ưu 1 chạm (An toàn 100%)",
         btnQuickAll: "Tối ưu nhanh toàn diện (RAM + Cache + TRIM/F2FS)",
         btnBoost: "Giải phóng & nén RAM",
@@ -2154,42 +1673,6 @@
         btnArtClean: "Dọn rác ART",
         btnArtCleanSub: "pm art cleanup · Gỡ tệp biên dịch mồ côi",
         safeNote: "An toàn tuyệt đối: Không bao giờ xóa ảnh, video, tài liệu, tin nhắn, đăng nhập, <code>code_cache</code> hay <code>Android/obb</code>.",
-        smoothCardTitle: "Tăng độ mượt hệ thống (CPU · GPU · ART · Mạng)",
-        swCpuTitle: "CPU WALT Touch Boost & uclamp (Tùy chọn)",
-        swCpuHint: "Tắt mặc định để giữ máy mát &amp; ổn định FPS dài hạn. Bật nếu muốn chạm vuốt 120Hz nhạy hơn (<code>down_rate_limit</code>, boost A720).",
-        swGpuTitle: "Tối ưu GPU Adreno KGSL (Tùy chọn)",
-        swGpuHint: "Tắt mặc định để tôn trọng kiểm soát nhiệt GPU gốc. Bật sẽ nâng <code>idle_timer</code> (giữ <code>bus_split=1</code> tránh nóng DDR).",
-        swNetTitle: "Giảm độ trễ mạng TCP (Khuyên bật)",
-        swNetHint: "Tắt <code>tcp_slow_start_after_idle</code>, bật Fast Open (3), giảm bufferbloat (<code>notsent_lowat</code> &amp; <code>fq_codel</code>).",
-        animCardTitle: "Tốc độ hoạt ảnh giao diện (Animation Scale)",
-        animCardHint: "<code>0.85x</code> hoặc <code>0.75x</code> giúp chuyển cảnh nhanh gọn mà vẫn giữ độ uyển chuyển mượt mà.",
-        stockWord: "Gốc",
-        artCardTitle: "Biên dịch ứng dụng ART (Mở app nhanh 20–40%)",
-        artCardHint: "Biên dịch mã máy ARM64 cho ứng dụng người dùng để hết khựng JIT lúc cuộn. Chạy nền kèm thanh tiến độ trực tiếp.",
-        btnArtProf: "Nhanh (speed-profile)",
-        btnArtProfSub: "Khuyên dùng · Nhẹ (~0.3–1 GB) · ~1–3 phút",
-        btnArtSpd: "Tối đa (speed)",
-        btnArtSpdSub: "100% code · Tốn 10–20 GB · ~5–15 phút",
-        artGuideProfTag: "Khuyên dùng",
-        artGuideProfDesc: "<strong>Chuẩn gốc Google AOSP</strong> (Android tự chạy khi sạc đêm). Chỉ biên dịch trước phần code bạn <strong>hay dùng nhất</strong> → chạy nhanh (~1–3 phút), nhẹ bộ nhớ (~0,3–1 GB) mà vẫn đạt ~90% độ mượt. <strong>Phù hợp cho đa số người dùng.</strong>",
-        artGuideSpdTag: "Tốn nhiều bộ nhớ",
-        artGuideSpdDesc: "<strong>Biên dịch 100% toàn bộ code</strong> mọi app người dùng sang mã máy ARM64 → mở app &amp; tải màn hình lần đầu nhanh nhất, hết khựng JIT. <strong>Đánh đổi:</strong> chạy lâu (5–15 phút, máy hơi ấm) và <strong>tốn 10–20 GB bộ nhớ trong</strong>. Chỉ nên dùng khi ổ cứng còn trống <strong>&gt; 40 GB</strong>; có thể bấm <em>Xóa biên dịch ART</em> bên dưới bất cứ lúc nào.",
-        artGuideNote: "Không bắt buộc phải bấm — Android vẫn tự chạy <code>speed-profile</code> khi sạc qua đêm. Nút này giúp bạn chủ động tối ưu ngay sau khi cài mới hoặc cập nhật nhiều ứng dụng.",
-        btnArtReset: "Xóa hết biên dịch ART (Tất cả ứng dụng)",
-        btnArtResetSub: "Xóa mã biên dịch toàn bộ app người dùng · 100% an toàn dữ liệu",
-        artListTitle: "Ứng dụng đã biên dịch ART",
-        artListTap: "Bấm để quét",
-        artListScanning: "Đang quét danh sách ứng dụng đã biên dịch…",
-        artListEmpty: "Hiện không có ứng dụng người dùng nào đang được biên dịch AOT (speed / speed-profile).",
-        artListNoMatch: "Không tìm thấy ứng dụng phù hợp bộ lọc.",
-        artRescan: "Quét lại",
-        artFilterAll: "Tất cả",
-        artSearchPh: "Tìm theo tên gói (package)…",
-        artDelOne: "Xóa",
-        artAppsWord: "app",
-        artNoteSome: "Đang hiện <strong>{c}/{t} app</strong> thực sự có mã biên dịch AOT. <strong>{u} app</strong> còn lại ở mức <code>verify</code> (chưa biên dịch) do bạn chưa mở dùng để tạo hồ sơ <code>.prof</code> cho <code>speed-profile</code>, hoặc app không có mã DEX — hoàn toàn bình thường.",
-        artNoteAll: "Toàn bộ <strong>{c}/{t}</strong> ứng dụng người dùng đều đang có mã biên dịch AOT.",
-        btnStop: "Dừng",
         advCardTitle: "Tinh chỉnh RAM & I/O nâng cao",
         swMglruTitle: "Bật MGLRU (Multi-Gen LRU)",
         swMglruHint: "Quản lý trang RAM thế hệ mới trên Kernel 6.1, giảm giật khi thu hồi bộ nhớ.",
@@ -2225,16 +1708,6 @@
         profPrefix: "Chế độ",
         demoBadge: "Xem thử (ngoài KSU)",
         onWord: "Bật", offWord: "Tắt", noneWord: "không",
-        optWord: "Tối ưu",
-        clustersWord: "cụm",
-        slowOff: "Tắt (Nhanh)", slowOn: "Bật (Gốc)",
-        artRunning: "Đang biên dịch ART",
-        artDone: "Hoàn tất biên dịch ART",
-        artStopped: "Đã dừng biên dịch ART",
-        artResetRunning: "Đang xóa biên dịch ART",
-        artResetDone: "Đã xóa xong biên dịch ART",
-        artResetStopped: "Đã dừng xóa biên dịch ART",
-        artScan: "Đang quét…",
         busyApply: "Đang áp dụng chế độ",
         busyQuick: "Đang chạy tối ưu toàn diện (Kernel + RAM + Cache + FSTRIM & F2FS GC)…",
         busyBoost: "Đang giải phóng cache sạch, nén RAM & ZRAM Recompress…",
@@ -2270,18 +1743,16 @@
         thermCool: "Cool · Full Speed",
         thermWarm: "Warm · Mild Limit",
         thermHot: "Thermal Throttling!",
-        smoothLive: "System Smoothness",
-        animLbl: "Animation",
         profileCardTitle: "Optimization Profiles",
         recommended: "Recommended",
         pBalanced: "Balanced",
-        pBalancedDesc: "MGLRU + VMA RA + UFS 256KB + schedstats=0 + TCP fq_codel. Pure zero-tradeoff gains, cool & fluid.",
+        pBalancedDesc: "MGLRU + VMA RA + UFS 256KB + F2FS. Pure RAM & storage tuning with zero CPU/GPU/network interference.",
         pMultitask: "Multitask Max",
         pMultitaskDesc: "Keep max background apps (64 cached), swappiness 130, vfs_cache 65, 128KB read-ahead.",
         pGaming: "Gaming Steady FPS",
-        pGamingDesc: "Physical RAM priority (swappiness 40), ~110MB headroom, UFS none & low-ping TCP. Stays cooler to avoid GPU thermal caps.",
+        pGamingDesc: "Physical RAM priority (swappiness 40), ~110MB headroom, UFS none & compaction=0. Pure RAM/I/O, cool sustained FPS.",
         pStock: "Stock Defaults",
-        pStockDesc: "Restore all RAM, UFS, F2FS, CPU WALT, GPU, TCP & animation settings to factory snapshot.",
+        pStockDesc: "Restore all RAM, MGLRU, UFS & F2FS parameters to factory snapshot.",
         cleanCardTitle: "1-Tap Maintenance (100% Safe)",
         btnQuickAll: "Quick All-in-One Optimize (RAM + Cache + TRIM/F2FS)",
         btnBoost: "Boost & Compact RAM",
@@ -2293,42 +1764,6 @@
         btnArtClean: "ART Cleanup",
         btnArtCleanSub: "pm art cleanup · Remove orphaned ODEX files",
         safeNote: "100% Safe: Never touches photos, videos, documents, logins, chats, <code>code_cache</code>, or <code>Android/obb</code>.",
-        smoothCardTitle: "System Smoothness Suite (CPU · GPU · ART · Net)",
-        swCpuTitle: "CPU WALT Touch Boost & uclamp (Optional)",
-        swCpuHint: "OFF by default for cooler sustained FPS. Turn ON for snappier 120Hz touch response (<code>down_rate_limit</code>, A720 boost).",
-        swGpuTitle: "Adreno GPU KGSL Tuning (Optional)",
-        swGpuHint: "OFF by default to respect stock GPU thermals. Turn ON to raise <code>idle_timer</code> (keeps <code>bus_split=1</code> cool).",
-        swNetTitle: "TCP Low-Latency Network (Recommended)",
-        swNetHint: "Disable <code>tcp_slow_start_after_idle</code>, enable Fast Open (3), cut bufferbloat (<code>notsent_lowat</code> &amp; <code>fq_codel</code>).",
-        animCardTitle: "UI Animation Scale",
-        animCardHint: "<code>0.85x</code> or <code>0.75x</code> makes transitions crisp while keeping fluid motion.",
-        stockWord: "Stock",
-        artCardTitle: "ART App Compiler (20–40% Faster App Launch)",
-        artCardHint: "Pre-compile user apps to native ARM64 machine code to eliminate JIT scroll jank. Runs in background with live progress.",
-        btnArtProf: "Fast (speed-profile)",
-        btnArtProfSub: "Recommended · Light (~0.3–1 GB) · ~1–3 min",
-        btnArtSpd: "Full (speed)",
-        btnArtSpdSub: "100% code · Uses 10–20 GB · ~5–15 min",
-        artGuideProfTag: "Recommended",
-        artGuideProfDesc: "<strong>Official Google AOSP standard</strong> (same mode Android runs on overnight charge). Pre-compiles only <strong>frequently used code</strong> → fast (~1–3 min), compact (~0.3–1 GB), delivers ~90% of the smoothness. <strong>Best choice for most users.</strong>",
-        artGuideSpdTag: "Heavy storage",
-        artGuideSpdDesc: "<strong>Compiles 100% of all user-app code</strong> to native ARM64 → fastest cold launch &amp; zero JIT stutter. <strong>Trade-off:</strong> takes 5–15 min (phone warms up) and <strong>uses 10–20 GB of storage</strong>. Only recommended with <strong>&gt; 40 GB free</strong>; reversible anytime via <em>Clear ART Compilation</em> below.",
-        artGuideNote: "Optional — Android already runs <code>speed-profile</code> automatically while charging overnight. Use these buttons to trigger optimization on demand after installing or updating apps.",
-        btnArtReset: "Clear All ART Compilation (All User Apps)",
-        btnArtResetSub: "Delete AOT dexopt files for all user apps · 100% safe for app data",
-        artListTitle: "Compiled ART Apps",
-        artListTap: "Tap to scan",
-        artListScanning: "Scanning compiled user apps…",
-        artListEmpty: "No user apps are currently AOT-compiled (speed / speed-profile).",
-        artListNoMatch: "No apps match the current filter.",
-        artRescan: "Rescan",
-        artFilterAll: "All",
-        artSearchPh: "Search package name…",
-        artDelOne: "Clear",
-        artAppsWord: "apps",
-        artNoteSome: "Showing <strong>{c}/{t}</strong> AOT-compiled apps. The remaining <strong>{u}</strong> apps stay at <code>verify</code> (uncompiled) because they have no <code>.prof</code> usage profile yet for <code>speed-profile</code>, or contain no DEX code — completely normal.",
-        artNoteAll: "All <strong>{c}/{t}</strong> user apps are currently AOT-compiled.",
-        btnStop: "Stop",
         advCardTitle: "Advanced RAM & I/O Tuning",
         swMglruTitle: "Enable MGLRU (Multi-Gen LRU)",
         swMglruHint: "Modern Linux 6.1 page reclamation, cuts direct reclaim stutter.",
@@ -2364,16 +1799,6 @@
         profPrefix: "Profile",
         demoBadge: "Preview (No KSU)",
         onWord: "ON", offWord: "OFF", noneWord: "none",
-        optWord: "Tuned",
-        clustersWord: "clusters",
-        slowOff: "OFF (Fast)", slowOn: "ON (Stock)",
-        artRunning: "Compiling ART",
-        artDone: "ART Compile Done",
-        artStopped: "ART Compile Stopped",
-        artResetRunning: "Clearing ART Compilation",
-        artResetDone: "ART Compilation Cleared",
-        artResetStopped: "ART Reset Stopped",
-        artScan: "Scanning…",
         busyApply: "Applying profile",
         busyQuick: "Running all-in-one optimization (Kernel + RAM + Cache + TRIM/GC)…",
         busyBoost: "Dropping clean caches, compacting RAM & ZRAM recompress…",
@@ -2409,18 +1834,16 @@
         thermCool: "凉爽 · 满血运行",
         thermWarm: "微温 · 轻度限频",
         thermHot: "高温降频中！",
-        smoothLive: "系统流畅度",
-        animLbl: "动画速度",
         profileCardTitle: "综合优化模式",
         recommended: "推荐",
         pBalanced: "均衡模式",
-        pBalancedDesc: "MGLRU + VMA RA + UFS 256KB + schedstats=0 + TCP fq_codel。仅启用零副作用核心优化，清凉流畅。",
+        pBalancedDesc: "MGLRU + VMA RA + UFS 256KB + F2FS。纯净内存与存储调优，不触碰 CPU/GPU/网络，清凉稳定。",
         pMultitask: "极限多任务",
         pMultitaskDesc: "保留最多后台（64 缓存），swappiness 130，vfs_cache 65，128KB 预读，大幅减少杀后台。",
         pGaming: "游戏稳帧模式",
-        pGamingDesc: "物理内存优先（swappiness 40），~110MB 突发缓冲，UFS none 与低延迟 TCP，控温避免 GPU 锁频 255 MHz。",
+        pGamingDesc: "物理内存优先（swappiness 40），~110MB 突发缓冲，UFS none 与 compaction=0。纯净内存/I/O，低温稳帧。",
         pStock: "恢复系统默认",
-        pStockDesc: "依据首次备份还原所有 RAM、UFS、F2FS、CPU WALT、GPU、TCP 与动画设置。",
+        pStockDesc: "依据首次备份还原所有 RAM、MGLRU、UFS 与 F2FS 系统原厂参数。",
         cleanCardTitle: "一键安全清理与维护（100% 安全）",
         btnQuickAll: "一键全面优化（内存 + 缓存 + TRIM/F2FS）",
         btnBoost: "释放并压缩内存",
@@ -2432,42 +1855,6 @@
         btnArtClean: "清理 ART 残留",
         btnArtCleanSub: "pm art cleanup · 清理孤立编译文件",
         safeNote: "绝对安全：绝不删除照片、视频、文档、聊天记录、登录数据、<code>code_cache</code> 或 <code>Android/obb</code>。",
-        smoothCardTitle: "系统流畅度增强（CPU · GPU · ART · 网络）",
-        swCpuTitle: "CPU WALT 触控加速与 uclamp（可选）",
-        swCpuHint: "默认关闭以保持低温稳帧；开启后可提升 120Hz 滑动触控跟手度（<code>down_rate_limit</code>、A720 加速）。",
-        swGpuTitle: "Adreno GPU KGSL 调优（可选）",
-        swGpuHint: "默认关闭以遵循原厂 GPU 温控；开启后提高 <code>idle_timer</code>（保持 <code>bus_split=1</code> 控温）。",
-        swNetTitle: "TCP 网络低延迟优化（推荐开启）",
-        swNetHint: "关闭 <code>tcp_slow_start_after_idle</code>，开启 Fast Open (3)，降低缓冲膨胀（<code>notsent_lowat</code> 与 <code>fq_codel</code>）。",
-        animCardTitle: "界面动画缩放 (Animation Scale)",
-        animCardHint: "<code>0.85x</code> 或 <code>0.75x</code> 让切屏更跟手，同时保留细腻过渡动效。",
-        stockWord: "默认",
-        artCardTitle: "ART 应用编译（启动提速 20–40%）",
-        artCardHint: "提前将用户应用编译为原生 ARM64 机器码，消除滑动时的 JIT 卡顿。后台运行并实时显示进度。",
-        btnArtProf: "快速 (speed-profile)",
-        btnArtProfSub: "推荐 · 省空间 (~0.3–1 GB) · 约 1–3 分钟",
-        btnArtSpd: "深度 (speed)",
-        btnArtSpdSub: "100% 全量编译 · 占 10–20 GB · 5–15 分钟",
-        artGuideProfTag: "推荐",
-        artGuideProfDesc: "<strong>Google AOSP 官方标准</strong>（与 Android 夜间充电自动优化相同）。仅预编译<strong>最常用代码路径</strong> → 耗时短（~1–3 分钟）、占空间小（~0.3–1 GB），即可获得约 90% 流畅度提升。<strong>适合绝大多数用户。</strong>",
-        artGuideSpdTag: "占用空间大",
-        artGuideSpdDesc: "<strong>100% 全量编译</strong>所有用户应用为原生 ARM64 机器码 → 冷启动最快、彻底消除 JIT 卡顿。<strong>代价：</strong>耗时 5–15 分钟（机身微热）且<strong>占用 10–20 GB 存储空间</strong>。仅建议<strong>剩余空间 &gt; 40 GB</strong> 时使用；随时可点下方<em>清除 ART 编译</em>一键释放。",
-        artGuideNote: "非必需操作 — Android 夜间充电时会自动运行 <code>speed-profile</code>。此按钮便于在安装或批量更新应用后主动立即优化。",
-        btnArtReset: "清除全部 ART 编译（所有用户应用）",
-        btnArtResetSub: "删除全部用户应用 AOT 编译文件 · 绝不丢失应用数据",
-        artListTitle: "已编译的 ART 应用",
-        artListTap: "点击扫描",
-        artListScanning: "正在扫描已编译的用户应用…",
-        artListEmpty: "当前没有已进行 AOT 编译（speed / speed-profile）的用户应用。",
-        artListNoMatch: "没有符合筛选条件的应用。",
-        artRescan: "重新扫描",
-        artFilterAll: "全部",
-        artSearchPh: "搜索应用包名…",
-        artDelOne: "清除",
-        artAppsWord: "个应用",
-        artNoteSome: "当前显示 <strong>{c}/{t}</strong> 个已实际完成 AOT 编译的应用。其余 <strong>{u}</strong> 个保持 <code>verify</code>（未编译），是因为尚未打开使用、缺少 <code>speed-profile</code> 所需的 <code>.prof</code> 记录，或不含需编译的 DEX 代码 — 属正常现象。",
-        artNoteAll: "全部 <strong>{c}/{t}</strong> 个用户应用均已完成 AOT 编译。",
-        btnStop: "停止",
         advCardTitle: "高级内存与 I/O 调优",
         swMglruTitle: "启用 MGLRU（多代 LRU）",
         swMglruHint: "Linux 6.1 新一代内存页回收机制，显著减少直接回收卡顿。",
@@ -2503,16 +1890,6 @@
         profPrefix: "模式",
         demoBadge: "预览模式（非 KSU）",
         onWord: "开", offWord: "关", noneWord: "无",
-        optWord: "已优化",
-        clustersWord: "丛集",
-        slowOff: "关（极速）", slowOn: "开（默认）",
-        artRunning: "正在编译 ART",
-        artDone: "ART 编译完成",
-        artStopped: "已停止 ART 编译",
-        artResetRunning: "正在清除 ART 编译",
-        artResetDone: "ART 编译已清除",
-        artResetStopped: "已停止清除 ART 编译",
-        artScan: "正在扫描…",
         busyApply: "正在应用模式",
         busyQuick: "正在执行一键全面优化（内核 + 内存 + 缓存 + TRIM/GC）…",
         busyBoost: "正在释放缓存、整理内存并重压缩 ZRAM…",
@@ -2548,18 +1925,16 @@
         thermCool: "Холодный · Полная мощь",
         thermWarm: "Тёплый · Лёгкое сниж.",
         thermHot: "Троттлинг от нагрева!",
-        smoothLive: "Плавность системы",
-        animLbl: "Анимация",
         profileCardTitle: "Профили оптимизации",
         recommended: "Рекомендуется",
         pBalanced: "Баланс",
-        pBalancedDesc: "MGLRU + VMA RA + UFS 256КБ + schedstats=0 + TCP fq_codel. Только чистая польза без нагрева.",
+        pBalancedDesc: "MGLRU + VMA RA + UFS 256КБ + F2FS. Чистая оптимизация RAM и памяти без вмешательства в CPU/GPU/сеть.",
         pMultitask: "Макс. многозадачность",
         pMultitaskDesc: "Удержание до 64 фоновых приложений, swappiness 130, vfs_cache 65, read_ahead 128КБ.",
         pGaming: "Игры (Стабильный FPS)",
-        pGamingDesc: "Приоритет физ. ОЗУ (swappiness 40), буфер ~110МБ, UFS none и низкий пинг. Без перегрева и сброса GPU до 255 МГц.",
+        pGamingDesc: "Приоритет физ. ОЗУ (swappiness 40), буфер ~110МБ, UFS none и compaction=0. Без лишнего нагрева.",
         pStock: "Заводские (Сток)",
-        pStockDesc: "Восстановление всех параметров RAM, UFS, F2FS, CPU WALT, GPU, TCP и анимаций из снимка.",
+        pStockDesc: "Восстановление всех параметров RAM, MGLRU, UFS и F2FS из заводского снимка.",
         cleanCardTitle: "Очистка и оптимизация в 1 клик (100% безопасно)",
         btnQuickAll: "Быстрая комплексная оптимизация (RAM + Кэш + TRIM/F2FS)",
         btnBoost: "Очистка и сжатие ОЗУ",
@@ -2571,42 +1946,6 @@
         btnArtClean: "Очистка ART",
         btnArtCleanSub: "pm art cleanup · Удаление лишних ODEX",
         safeNote: "100% безопасно: фото, видео, документы, чаты, аккаунты, <code>code_cache</code> и <code>Android/obb</code> никогда не удаляются.",
-        smoothCardTitle: "Плавность системы (CPU · GPU · ART · Сеть)",
-        swCpuTitle: "CPU WALT Touch Boost и uclamp (Опция)",
-        swCpuHint: "ВЫКЛ по умолчанию ради стабильного FPS без перегрева. Включите для более резкого отклика 120 Гц.",
-        swGpuTitle: "Тюнинг GPU Adreno KGSL (Опция)",
-        swGpuHint: "ВЫКЛ по умолчанию для сохранения штатного теплопакета GPU. При включении повышает <code>idle_timer</code>.",
-        swNetTitle: "Снижение задержки сети TCP (Рекомендуется)",
-        swNetHint: "Отключение <code>tcp_slow_start_after_idle</code>, Fast Open (3), снижение bufferbloat (<code>notsent_lowat</code> и <code>fq_codel</code>).",
-        animCardTitle: "Скорость анимаций интерфейса (Animation Scale)",
-        animCardHint: "<code>0.85x</code> или <code>0.75x</code> делают переходы быстрее, сохраняя плавность.",
-        stockWord: "Сток",
-        artCardTitle: "Компиляция приложений ART (Запуск быстрее на 20–40%)",
-        artCardHint: "Предкомпиляция пользовательских приложений в нативный код ARM64 убирает микролаги JIT. Работает в фоне с прогрессом.",
-        btnArtProf: "Быстрая (speed-profile)",
-        btnArtProfSub: "Рекомендуется · ~0.3–1 ГБ · 1–3 мин",
-        btnArtSpd: "Полная (speed)",
-        btnArtSpdSub: "100% кода · 10–20 ГБ · 5–15 мин",
-        artGuideProfTag: "Рекомендуется",
-        artGuideProfDesc: "<strong>Стандарт Google AOSP</strong> (тот же режим, что Android запускает ночью на зарядке). Компилирует только <strong>часто используемый код</strong> → быстро (~1–3 мин), компактно (~0,3–1 ГБ), ~90% прироста плавности. <strong>Лучший выбор для большинства.</strong>",
-        artGuideSpdTag: "Много памяти",
-        artGuideSpdDesc: "<strong>Компилирует 100% кода</strong> всех пользовательских приложений в ARM64 → самый быстрый запуск и ноль лагов JIT. <strong>Минус:</strong> занимает 5–15 мин (нагрев) и <strong>10–20 ГБ памяти</strong>. Рекомендуется только при <strong>&gt; 40 ГБ свободно</strong>; откатывается кнопкой <em>Удалить компиляцию ART</em> ниже.",
-        artGuideNote: "Необязательно — Android сам запускает <code>speed-profile</code> ночью на зарядке. Кнопки нужны для ручного запуска сразу после установки или обновления приложений.",
-        btnArtReset: "Удалить всю компиляцию ART (Все приложения)",
-        btnArtResetSub: "Удаление AOT-файлов всех пользовательских приложений · 100% безопасно",
-        artListTitle: "Скомпилированные ART-приложения",
-        artListTap: "Нажмите для скана",
-        artListScanning: "Сканирование скомпилированных приложений…",
-        artListEmpty: "Сейчас нет пользовательских приложений с AOT-компиляцией (speed / speed-profile).",
-        artListNoMatch: "Нет приложений по текущему фильтру.",
-        artRescan: "Обновить",
-        artFilterAll: "Все",
-        artSearchPh: "Поиск по имени пакета…",
-        artDelOne: "Удалить",
-        artAppsWord: "прил.",
-        artNoteSome: "Показано <strong>{c}/{t}</strong> скомпилированных приложений. Остальные <strong>{u}</strong> остаются в <code>verify</code> (без AOT), так как ещё не запускались и не имеют профиля <code>.prof</code> для <code>speed-profile</code>, либо не содержат DEX-кода — это нормально.",
-        artNoteAll: "Все <strong>{c}/{t}</strong> пользовательских приложений скомпилированы (AOT).",
-        btnStop: "Стоп",
         advCardTitle: "Расширенные настройки RAM и I/O",
         swMglruTitle: "Включить MGLRU (Multi-Gen LRU)",
         swMglruHint: "Современный механизм управления памятью в ядре 6.1, снижает статтеры при очистке.",
@@ -2642,16 +1981,6 @@
         profPrefix: "Профиль",
         demoBadge: "Превью (без KSU)",
         onWord: "ВКЛ", offWord: "ВЫКЛ", noneWord: "нет",
-        optWord: "Оптим.",
-        clustersWord: "класт.",
-        slowOff: "ВЫКЛ (Быстро)", slowOn: "ВКЛ (Сток)",
-        artRunning: "Компиляция ART",
-        artDone: "Компиляция ART завершена",
-        artStopped: "Компиляция ART остановлена",
-        artResetRunning: "Удаление компиляции ART",
-        artResetDone: "Компиляция ART удалена",
-        artResetStopped: "Удаление ART остановлено",
-        artScan: "Сканирование…",
         busyApply: "Применение профиля",
         busyQuick: "Комплексная оптимизация (Ядро + ОЗУ + Кэш + TRIM/GC)…",
         busyBoost: "Очистка кэша, сжатие ОЗУ и ZRAM Recompress…",
@@ -2721,9 +2050,6 @@
       document.getElementById("autoRefreshLabel").textContent = autoRefresh ? d.autoOn : d.autoOff;
       document.getElementById("btnAutoRefresh").classList.toggle("off", !autoRefresh);
       document.getElementById("btnTheme").title = d.themeNames[curTheme] || curTheme;
-      const artSearchEl = document.getElementById("artSearch");
-      if (artSearchEl && d.artSearchPh) artSearchEl.placeholder = d.artSearchPh;
-      if (artAppsLoaded) renderArtApps();
       if (lastMetrics) updateUI(lastMetrics, lastIsDemo);
     }
 
@@ -2751,7 +2077,7 @@
     function setBusy(state, label) {
       busy = state;
       document.querySelectorAll("button, input[type='checkbox'], select").forEach(el => {
-        if (el.id !== "btnAutoRefresh" && el.id !== "btnArtStop" && el.id !== "btnTheme" && !el.classList.contains("lang-btn")) {
+        if (el.id !== "btnAutoRefresh" && el.id !== "btnTheme" && !el.classList.contains("lang-btn")) {
           el.disabled = state;
         }
       });
@@ -2824,249 +2150,6 @@
       }
     }
 
-    function updateArtUI(m) {
-      const d = L();
-      const st = m.ART_STATE || "idle";
-      const box = document.getElementById("artProgressBox");
-      const stopBtn = document.getElementById("btnArtStop");
-      if (st === "idle") {
-        box.classList.remove("show");
-        stopBtn.style.display = "none";
-        if (artPollTimer) { clearInterval(artPollTimer); artPollTimer = null; }
-        return;
-      }
-      box.classList.add("show");
-      const cur = Number(m.ART_CUR) || 0;
-      const tot = Number(m.ART_TOTAL) || 0;
-      const pct = tot > 0 ? Math.round((cur * 100) / tot) : (st === "running" ? 8 : 100);
-      const isReset = m.ART_MODE === "reset";
-      const bar = document.getElementById("artBar");
-      document.getElementById("artCounter").textContent = tot > 0 ? `${cur} / ${tot} (${pct}%)` : d.artScan;
-      bar.style.width = pct + "%";
-      bar.className = "bar-fill " + (isReset && st === "running" ? "warn" : "ok");
-      document.getElementById("artPkgText").textContent = m.ART_PKG || "";
-
-      if (st === "running") {
-        document.getElementById("artStatusTitle").textContent = isReset
-          ? `${d.artResetRunning}…`
-          : `${d.artRunning} (${m.ART_MODE || "speed-profile"})…`;
-        stopBtn.style.display = "";
-        if (!artPollTimer) {
-          artPollTimer = setInterval(() => { if (!busy) refreshStatus(true); }, 1800);
-        }
-      } else if (st === "done") {
-        document.getElementById("artStatusTitle").textContent = isReset
-          ? d.artResetDone
-          : `${d.artDone} (${m.ART_MODE || ""})`;
-        stopBtn.style.display = "none";
-        if (artPollTimer) { clearInterval(artPollTimer); artPollTimer = null; }
-      } else {
-        document.getElementById("artStatusTitle").textContent = isReset ? d.artResetStopped : d.artStopped;
-        stopBtn.style.display = "none";
-        if (artPollTimer) { clearInterval(artPollTimer); artPollTimer = null; }
-      }
-      if (st === "done" && prevArtState === "running") {
-        if (artAppsLoaded || document.getElementById("artAppsDetails").open) {
-          loadArtApps(true);
-        }
-      }
-      prevArtState = st;
-    }
-
-    function parseArtList(stdout) {
-      const items = [];
-      let totalUser = 0;
-      stdout.split(/\r?\n/).forEach(line => {
-        if (line.startsWith("TOTAL_USER_APPS=")) {
-          totalUser = Number(line.slice(16).trim()) || 0;
-          return;
-        }
-        if (!line.startsWith("APP=")) return;
-        const parts = line.slice(4).split("|");
-        if (parts.length >= 4 && parts[0]) {
-          items.push({
-            pkg: parts[0].trim(),
-            status: (parts[1] || "").trim(),
-            reason: (parts[2] || "").trim(),
-            sizeKb: Number(parts[3]) || 0
-          });
-        }
-      });
-      items.sort((a, b) => b.sizeKb - a.sizeKb);
-      return { items, totalUser };
-    }
-
-    function fmtOatSize(kb) {
-      const n = Number(kb) || 0;
-      if (n >= 1024) return fmtMBOrGBFromKB(n);
-      if (n > 0) return `${n} KB`;
-      return "<1 MB";
-    }
-
-    function renderArtApps() {
-      const d = L();
-      const badge = document.getElementById("artAppsBadge");
-      const listEl = document.getElementById("artAppsList");
-      const noteEl = document.getElementById("artAppsNote");
-      const q = (document.getElementById("artSearch").value || "").trim().toLowerCase();
-
-      const totalKb = artAppsData.reduce((s, it) => s + (it.sizeKb || 0), 0);
-      const cntSpd = artAppsData.filter(it => it.status === "speed" || it.status === "everything").length;
-      const cntProf = artAppsData.filter(it => it.status === "speed-profile" || it.status === "everything-profile").length;
-
-      const countLbl = artTotalUserApps > 0
-        ? `${artAppsData.length}/${artTotalUserApps}`
-        : `${artAppsData.length} ${d.artAppsWord}`;
-      badge.textContent = artAppsData.length > 0
-        ? `${countLbl} · ${fmtMBOrGBFromKB(totalKb)}`
-        : (artTotalUserApps > 0 ? `0/${artTotalUserApps}` : `0 ${d.artAppsWord}`);
-
-      if (artTotalUserApps > 0) {
-        const uncomp = Math.max(0, artTotalUserApps - artAppsData.length);
-        const tmpl = uncomp > 0 ? d.artNoteSome : d.artNoteAll;
-        noteEl.innerHTML = tmpl
-          .replace("{c}", String(artAppsData.length))
-          .replace("{t}", String(artTotalUserApps))
-          .replace("{u}", String(uncomp));
-        noteEl.style.display = "";
-      } else {
-        noteEl.style.display = "none";
-      }
-
-      document.querySelectorAll("#artFilterGroup .art-fbtn").forEach(btn => {
-        const af = btn.dataset.af;
-        btn.classList.toggle("active", af === artFilterMode);
-        if (af === "all") btn.textContent = `${d.artFilterAll} (${artAppsData.length})`;
-        else if (af === "speed") btn.textContent = `speed (${cntSpd})`;
-        else if (af === "speed-profile") btn.textContent = `speed-profile (${cntProf})`;
-      });
-
-      const filtered = artAppsData.filter(it => {
-        if (artFilterMode === "speed" && it.status !== "speed" && it.status !== "everything") return false;
-        if (artFilterMode === "speed-profile" && it.status !== "speed-profile" && it.status !== "everything-profile") return false;
-        if (q && !it.pkg.toLowerCase().includes(q)) return false;
-        return true;
-      });
-
-      listEl.textContent = "";
-      if (filtered.length === 0) {
-        const empty = document.createElement("div");
-        empty.className = "art-apps-empty";
-        empty.textContent = artAppsData.length === 0 ? d.artListEmpty : d.artListNoMatch;
-        listEl.appendChild(empty);
-        return;
-      }
-
-      filtered.forEach(it => {
-        const row = document.createElement("div");
-        row.className = "art-app-row";
-
-        const info = document.createElement("div");
-        info.className = "art-app-info";
-
-        const pkgEl = document.createElement("span");
-        pkgEl.className = "art-app-pkg";
-        pkgEl.textContent = it.pkg;
-        pkgEl.title = it.pkg;
-
-        const meta = document.createElement("div");
-        meta.className = "art-app-meta";
-
-        const pill = document.createElement("span");
-        const modeCls = (it.status === "speed" || it.status === "everything")
-          ? "speed"
-          : (it.status === "speed-profile" || it.status === "everything-profile") ? "profile" : "other";
-        pill.className = "art-mode-pill " + modeCls;
-        pill.textContent = it.status || "compiled";
-        meta.appendChild(pill);
-
-        const sizeSpan = document.createElement("span");
-        sizeSpan.textContent = fmtOatSize(it.sizeKb);
-        meta.appendChild(sizeSpan);
-
-        if (it.reason && it.reason !== "unknown") {
-          const rSpan = document.createElement("span");
-          rSpan.textContent = "· " + it.reason;
-          meta.appendChild(rSpan);
-        }
-
-        info.appendChild(pkgEl);
-        info.appendChild(meta);
-
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "art-del-btn";
-        delBtn.textContent = d.artDelOne;
-        delBtn.addEventListener("click", () => resetSingleArtApp(it.pkg, delBtn));
-
-        row.appendChild(info);
-        row.appendChild(delBtn);
-        listEl.appendChild(row);
-      });
-    }
-
-    async function loadArtApps(silent) {
-      if (artAppsLoading) return;
-      artAppsLoading = true;
-      const d = L();
-      const listEl = document.getElementById("artAppsList");
-      const rescanBtn = document.getElementById("btnArtRescan");
-      if (rescanBtn) rescanBtn.disabled = true;
-      if (!silent) {
-        listEl.textContent = "";
-        const ld = document.createElement("div");
-        ld.className = "art-apps-empty";
-        ld.textContent = d.artListScanning;
-        listEl.appendChild(ld);
-      }
-      try {
-        const res = await runEngine("art_list");
-        const parsed = parseArtList(res.stdout);
-        artAppsData = parsed.items;
-        artTotalUserApps = parsed.totalUser;
-        artAppsLoaded = true;
-        renderArtApps();
-      } catch (e) {
-        artAppsData = [
-          { pkg: "com.miHoYo.GenshinImpact", status: "speed", reason: "cmdline", sizeKb: 1482000 },
-          { pkg: "com.tencent.ig", status: "speed", reason: "cmdline", sizeKb: 964000 },
-          { pkg: "com.zhiliaoapp.musically", status: "speed-profile", reason: "bg-dexopt", sizeKb: 286000 },
-          { pkg: "com.facebook.katana", status: "speed-profile", reason: "bg-dexopt", sizeKb: 214000 },
-          { pkg: "com.google.android.youtube", status: "speed-profile", reason: "cmdline", sizeKb: 142000 },
-          { pkg: "org.telegram.messenger", status: "speed-profile", reason: "bg-dexopt", sizeKb: 98000 }
-        ];
-        artTotalUserApps = 9;
-        artAppsLoaded = true;
-        renderArtApps();
-      } finally {
-        artAppsLoading = false;
-        if (rescanBtn) rescanBtn.disabled = false;
-      }
-    }
-
-    async function resetSingleArtApp(pkg, btnEl) {
-      if (!pkg) return;
-      if (btnEl) { btnEl.disabled = true; btnEl.textContent = "…"; }
-      try {
-        const res = await runEngine(`art_reset_pkg ${pkg}`);
-        const r = parseActionReply(res.stdout);
-        showResult(r.text, r.kind);
-        showToast(r.text);
-        if (r.kind === "ok") {
-          artAppsData = artAppsData.filter(it => it.pkg !== pkg);
-          renderArtApps();
-          await refreshStatus(true);
-          if (document.getElementById("logDetails").open) loadLog();
-        } else if (btnEl) {
-          btnEl.disabled = false;
-          btnEl.textContent = L().artDelOne;
-        }
-      } catch (e) {
-        showToast(L().noKsu);
-        if (btnEl) { btnEl.disabled = false; btnEl.textContent = L().artDelOne; }
-      }
-    }
-
     function updateUI(m, isDemo) {
       lastMetrics = m;
       lastIsDemo = isDemo;
@@ -3109,11 +2192,6 @@
         ? (mglruOn ? `MGLRU: ${d.onWord} (${mglruEn})` : `MGLRU: ${d.offWord}`)
         : "MGLRU: N/A";
       mglruPill.className = "pill " + (mglruOn ? "ok" : "warn");
-
-      const smoothOn = prof !== "stock" && (m.CFG_CPU_OPT === "1" || m.CFG_GPU_OPT === "1");
-      const smoothPill = document.getElementById("smoothPill");
-      smoothPill.textContent = smoothOn ? `WALT/GPU: ${d.optWord}` : `WALT/GPU: ${d.stockWord}`;
-      smoothPill.className = "pill " + (smoothOn ? "purple" : "accent");
 
       document.getElementById("lastApplyText").textContent = m.LAST_APPLY_TIME
         ? `${d.updatedAt}: ${m.LAST_APPLY_TIME.slice(11, 16)}` : "";
@@ -3245,29 +2323,11 @@
         thermPill.className = "pill ok";
       }
 
-      // Smoothness strip
-      document.getElementById("animLiveText").textContent = (m.ANIM_DUR || "1.0") + "x";
-      document.getElementById("cpuGovText").textContent = m.CPU_GOV || "--";
-      const d3 = Number(m.CPU_P3_DOWN_US || 0);
-      document.getElementById("cpuDownText").textContent = d3 > 0 ? Math.round(d3 / 1000) + " ms" : "0 ms";
-      const ibToks = (m.CPU_INPUT_BOOST || "").split(/\s+/).filter(x => Number(x) > 0);
-      document.getElementById("cpuIbText").textContent = ibToks.length
-        ? `${ibToks.length} ${d.clustersWord} (${m.CPU_INPUT_MS || 0}ms)` : d.offWord;
-      document.getElementById("gpuIdleText").textContent = m.GPU_IDLE_TIMER ? `${m.GPU_IDLE_TIMER} ms` : "--";
-      document.getElementById("netSlowText").textContent = m.NET_SLOW_START === "0" ? d.slowOff : d.slowOn;
-      document.getElementById("netQdiscText").textContent = m.NET_QDISC || "--";
-
       // Active states
       document.querySelectorAll(".prof-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.profile === prof));
-      document.getElementById("swCpuOpt").checked = m.CFG_CPU_OPT === "1";
-      document.getElementById("swGpuOpt").checked = m.CFG_GPU_OPT === "1";
-      document.getElementById("swNetOpt").checked = m.CFG_NET_OPT !== "0";
       document.getElementById("swMglru").checked = m.CFG_MGLRU !== "0";
       document.getElementById("swVmaRa").checked = m.CFG_VMA_RA_OFF !== "0";
       document.getElementById("swPhantom").checked = m.CFG_PHANTOM_FIX === "1";
-
-      const cfgAnim = m.CFG_ANIM_SCALE || "stock";
-      document.querySelectorAll("#animGroup .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.anim === cfgAnim));
 
       const selSched = document.getElementById("selSched");
       const cfgSched = m.CFG_IO_SCHED || "auto";
@@ -3279,8 +2339,6 @@
       document.querySelectorAll("#zramSizeGroup .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.zsize === (m.CFG_ZRAM_SIZE_GB || "12")));
       document.querySelectorAll("#zramAlgoGroup .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.zalgo === (m.CFG_ZRAM_ALGO || "lz4")));
 
-      updateArtUI(m);
-
       // Kernel inspector
       document.getElementById("kvSwap").textContent = `${m.VM_SWAPPINESS || "--"} / ${m.VM_VFS_CACHE || "--"}`;
       document.getElementById("kvMglru").textContent = `${m.MGLRU_ENABLED || "--"} · ${m.MGLRU_MIN_TTL_MS || 0} ms`;
@@ -3288,12 +2346,6 @@
       document.getElementById("kvCompact").textContent = `${m.VM_COMPACT_PROACT || "--"} / ${m.SWAP_VMA_RA || "--"}`;
       document.getElementById("kvRa").textContent = `${m.UFS_RA_KB || "?"} / ${m.DM_DATA_RA_KB || "?"} KB`;
       document.getElementById("kvIostat").textContent = `${m.UFS_IOSTATS || "?"} / ${m.F2FS_IOSTAT || "?"}`;
-      document.getElementById("kvWaltMig").textContent = `${m.CPU_UPMIGRATE || "--"} | ${m.CPU_DOWNMIGRATE || "--"}`;
-      document.getElementById("kvDownRate").textContent = `${m.CPU_P0_DOWN_US || 0} / ${m.CPU_P3_DOWN_US || 0} / ${m.CPU_P7_DOWN_US || 0} µs`;
-      document.getElementById("kvIbFreq").textContent = (m.CPU_INPUT_BOOST || "--").replace(/\s+/g, " ");
-      document.getElementById("kvSchedStats").textContent = `stats=${m.SCHED_STATS || "?"} · min=${m.UCLAMP_TOP_MIN || "N/A"}`;
-      document.getElementById("kvGpu").textContent = `${m.GPU_IDLE_TIMER || "?"} ms / bus_split=${m.GPU_BUS_SPLIT || "?"}`;
-      document.getElementById("kvTcp").textContent = `slow=${m.NET_SLOW_START || "?"} · TFO=${m.NET_TFO || "?"} · lat=${m.NET_LOW_LAT || "?"}`;
       const scanK = Number(m.VM_PGSCAN_KSWAPD) || 0;
       const stealK = Number(m.VM_PGSTEAL_KSWAPD) || 0;
       document.getElementById("kvKswapd").textContent = scanK > 0 ? ((stealK * 100) / scanK).toFixed(1) + "%" : "--";
@@ -3329,17 +2381,10 @@
             MGLRU_MIN_TTL_MS: "1000", VM_SWAPPINESS: "80", VM_VFS_CACHE: "80",
             VM_MIN_FREE_KB: "24576", VM_WATERMARK_SCALE: "64", VM_COMPACT_PROACT: "10",
             SWAP_VMA_RA: "false", DM_DATA_RA_KB: "128", UFS_IOSTATS: "0", F2FS_IOSTAT: "0",
-            CPU_GOV: "walt", CPU_P0_DOWN_US: "0", CPU_P3_DOWN_US: "0", CPU_P7_DOWN_US: "0",
-            CPU_UPMIGRATE: "71 95 95", CPU_DOWNMIGRATE: "65 85 85",
-            CPU_INPUT_BOOST: "1113600 0 0 0 0 0 0 0", CPU_INPUT_MS: "120",
-            SCHED_STATS: "0", UCLAMP_TOP_MIN: "0", GPU_IDLE_TIMER: "80", GPU_BUS_SPLIT: "1",
             GPU_MAX_MHZ: "1100", GPU_HWMAX_MHZ: "1100", THERM_BAT_C10: "365", THERM_CPU_C: "54", THERM_SHELL_C10: "372",
             CPU_P7_MAX_MHZ: "2918", CPU_P7_HWMAX_MHZ: "3014",
-            NET_SLOW_START: "0", NET_TFO: "3", NET_LOW_LAT: "1", NET_QDISC: "fq_codel",
-            ANIM_WIN: "1.0", ANIM_TRANS: "1.0", ANIM_DUR: "1.0", ART_STATE: "idle",
             CFG_PROFILE: "balanced", CFG_MGLRU: "1", CFG_VMA_RA_OFF: "1", CFG_PHANTOM_FIX: "0",
-            CFG_IO_SCHED: "auto", CFG_CPU_OPT: "0", CFG_GPU_OPT: "0", CFG_NET_OPT: "1",
-            CFG_ANIM_SCALE: "stock", CFG_ZRAM_CUSTOM: "0", CFG_ZRAM_SIZE_GB: "12", CFG_ZRAM_ALGO: "lz4"
+            CFG_IO_SCHED: "auto", CFG_ZRAM_CUSTOM: "0", CFG_ZRAM_SIZE_GB: "12", CFG_ZRAM_ALGO: "lz4"
           }, true);
         }
       }
@@ -3441,42 +2486,6 @@
     document.getElementById("btnTrimF2fs").addEventListener("click", () => runTool("trim_f2fs", "busyTrim"));
     document.getElementById("btnArtClean").addEventListener("click", () => runTool("art_cleanup", "busyArtClean"));
 
-    // ART Compile controls
-    async function startArt(mode) {
-      try {
-        const res = await runEngine(`art_compile_start ${mode}`);
-        showToast(parseActionReply(res.stdout).text);
-        await refreshStatus(true);
-      } catch (e) { showToast(L().noKsu); }
-    }
-    document.getElementById("btnArtProfile").addEventListener("click", () => startArt("speed-profile"));
-    document.getElementById("btnArtSpeed").addEventListener("click", () => startArt("speed"));
-    document.getElementById("btnArtReset").addEventListener("click", async () => {
-      try {
-        const res = await runEngine("art_reset_start");
-        showToast(parseActionReply(res.stdout).text);
-        await refreshStatus(true);
-      } catch (e) { showToast(L().noKsu); }
-    });
-    document.getElementById("btnArtStop").addEventListener("click", async () => {
-      try {
-        const res = await runEngine("art_compile_stop");
-        showToast(parseActionReply(res.stdout).text);
-        await refreshStatus(true);
-      } catch (e) { showToast(L().noKsu); }
-    });
-    document.getElementById("artAppsDetails").addEventListener("toggle", e => {
-      if (e.target.open && !artAppsLoaded) loadArtApps(false);
-    });
-    document.getElementById("btnArtRescan").addEventListener("click", () => loadArtApps(false));
-    document.getElementById("artSearch").addEventListener("input", () => { if (artAppsLoaded) renderArtApps(); });
-    document.querySelectorAll("#artFilterGroup .art-fbtn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        artFilterMode = btn.dataset.af || "all";
-        if (artAppsLoaded) renderArtApps();
-      });
-    });
-
     async function updateCfg(key, val) {
       setBusy(true);
       try {
@@ -3491,11 +2500,6 @@
       }
     }
 
-    document.getElementById("swCpuOpt").addEventListener("change", e => updateCfg("CPU_OPT", e.target.checked ? "1" : "0"));
-    document.getElementById("swGpuOpt").addEventListener("change", e => updateCfg("GPU_OPT", e.target.checked ? "1" : "0"));
-    document.getElementById("swNetOpt").addEventListener("change", e => updateCfg("NET_OPT", e.target.checked ? "1" : "0"));
-    document.querySelectorAll("#animGroup .seg-btn").forEach(btn =>
-      btn.addEventListener("click", () => updateCfg("ANIM_SCALE", btn.dataset.anim)));
     document.getElementById("swMglru").addEventListener("change", e => updateCfg("MGLRU", e.target.checked ? "1" : "0"));
     document.getElementById("swVmaRa").addEventListener("change", e => updateCfg("VMA_RA_OFF", e.target.checked ? "1" : "0"));
     document.getElementById("swPhantom").addEventListener("change", e => updateCfg("PHANTOM_FIX", e.target.checked ? "1" : "0"));

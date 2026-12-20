@@ -1,15 +1,13 @@
 #!/system/bin/sh
-# ramopt.sh — Core engine cho RAM & Storage Optimizer v2.0.0 (@huyzxr)
+# ramopt.sh — Core engine cho RAM & Storage Optimizer v2.5.0 (@huyzxr)
 # Tương thích POSIX /system/bin/sh (mksh 32-bit, toybox, busybox, Magisk, KernelSU, APatch)
 
-MOD_VER="2.4.1"
+MOD_VER="2.5.0"
 DATA_DIR="/data/adb/ram_storage_opt"
 CFG_FILE="$DATA_DIR/config.conf"
 SNAP_FILE="$DATA_DIR/stock_snapshot.conf"
 LOG_FILE="$DATA_DIR/runtime.log"
 STATE_FILE="$DATA_DIR/state.conf"
-ART_STATE_FILE="$DATA_DIR/art_job.state"
-ART_PID_FILE="$DATA_DIR/art_job.pid"
 
 # Ưu tiên binary gốc Android trước, sau đó fallback busybox của KSU/APatch/Magisk
 for _p in /system/bin /system/xbin /vendor/bin /data/adb/ksu/bin /data/adb/ap/bin /data/adb/magisk /usr/bin /bin; do
@@ -22,17 +20,13 @@ for _p in /system/bin /system/xbin /vendor/bin /data/adb/ksu/bin /data/adb/ap/bi
 done
 export PATH
 
-# Giá trị mặc định tối ưu nhất v2.2.0 (chỉ bật tính năng thuần lợi ích, không gây nóng/tốn pin)
+# Giá trị mặc định thuần tối ưu RAM, ZRAM & Bộ nhớ UFS/F2FS
 PROFILE="balanced"
 LANG_UI="auto"
 MGLRU="1"
 VMA_RA_OFF="1"
 PHANTOM_FIX="0"
 IO_SCHED="auto"
-CPU_OPT="0"
-GPU_OPT="0"
-NET_OPT="1"
-ANIM_SCALE="stock"
 ZRAM_CUSTOM="0"
 ZRAM_SIZE_GB="12"
 ZRAM_ALGO="lz4"
@@ -102,10 +96,6 @@ load_config() {
         VMA_RA_OFF) VMA_RA_OFF="$_v" ;;
         PHANTOM_FIX) PHANTOM_FIX="$_v" ;;
         IO_SCHED) IO_SCHED="$_v" ;;
-        CPU_OPT) CPU_OPT="$_v" ;;
-        GPU_OPT) GPU_OPT="$_v" ;;
-        NET_OPT) NET_OPT="$_v" ;;
-        ANIM_SCALE) ANIM_SCALE="$_v" ;;
         ZRAM_CUSTOM) ZRAM_CUSTOM="$_v" ;;
         ZRAM_SIZE_GB) ZRAM_SIZE_GB="$_v" ;;
         ZRAM_ALGO) ZRAM_ALGO="$_v" ;;
@@ -132,14 +122,10 @@ MGLRU=$MGLRU
 VMA_RA_OFF=$VMA_RA_OFF
 PHANTOM_FIX=$PHANTOM_FIX
 IO_SCHED=$IO_SCHED
-CPU_OPT=$CPU_OPT
-GPU_OPT=$GPU_OPT
-NET_OPT=$NET_OPT
-ANIM_SCALE=$ANIM_SCALE
 ZRAM_CUSTOM=$ZRAM_CUSTOM
 ZRAM_SIZE_GB=$ZRAM_SIZE_GB
 ZRAM_ALGO=$ZRAM_ALGO
-OPT_DEFAULTS_V22=1
+PURE_RAM_V25=1
 EOF
 }
 
@@ -206,7 +192,7 @@ write_sched() {
 }
 
 # =========================================================
-# TỰ ĐỘNG DÒ PHẦN CỨNG (F2FS, UFS, CPU POLICIES, UCLAMP, GPU)
+# TỰ ĐỘNG DÒ PHẦN CỨNG (F2FS, UFS & CẢM BIẾN XUNG NHỊP)
 # =========================================================
 detect_data_mount() {
   if [ -d /data/media ] || [ -d /data/user ]; then
@@ -272,6 +258,7 @@ detect_storage_blocks() {
   printf '%s' "$_out"
 }
 
+# Chỉ dùng để đọc trạng thái xung trần CPU phục vụ khung giám sát nhiệt độ (không chỉnh CPU)
 detect_cpu_policies() {
   P_LITTLE=""; P_BIG=""; P_PRIME=""
   _all=""
@@ -284,83 +271,6 @@ detect_cpu_policies() {
   P_LITTLE="$1"
   P_BIG="$2"
   P_PRIME="$3"
-}
-
-detect_topapp_dir() {
-  for _d in /dev/cpuctl/top-app /sys/fs/cgroup/top-app; do
-    if [ -d "$_d" ] && [ -e "$_d/cpu.uclamp.min" ]; then
-      printf '%s' "$_d"
-      return 0
-    fi
-  done
-  printf ''
-}
-
-pick_closest_freq() {
-  _pol="$1"
-  _target="$2"
-  _fpath="/sys/devices/system/cpu/cpufreq/$_pol/scaling_available_frequencies"
-  [ -r "$_fpath" ] || { printf '0'; return 0; }
-  _best=0
-  _best_diff=99999999
-  for _f in $(cat "$_fpath" 2>/dev/null); do
-    case "$_f" in ''|*[!0-9]*) continue ;; esac
-    if [ "$_f" -ge "$_target" ]; then
-      _diff=$((_f - _target))
-    else
-      _diff=$((_target - _f))
-    fi
-    if [ "$_diff" -lt "$_best_diff" ]; then
-      _best_diff="$_diff"
-      _best="$_f"
-    fi
-  done
-  printf '%s' "$_best"
-}
-
-build_input_boost_vec() {
-  _f_lit="$1"
-  _b_idx="$2"
-  _f_big="$3"
-  _p_idx="$4"
-  _f_prm="$5"
-  _ncpu="$(grep -c '^processor' /proc/cpuinfo 2>/dev/null || echo 8)"
-  case "$_ncpu" in ''|*[!0-9]*) _ncpu=8 ;; esac
-  _vec=""
-  _i=0
-  while [ "$_i" -lt "$_ncpu" ]; do
-    _v=0
-    if [ "$_i" = "0" ]; then
-      _v="$_f_lit"
-    elif [ -n "$_b_idx" ] && [ "$_i" = "$_b_idx" ]; then
-      _v="$_f_big"
-    elif [ -n "$_p_idx" ] && [ "$_i" = "$_p_idx" ]; then
-      _v="$_f_prm"
-    fi
-    _vec="${_vec:+$_vec }$_v"
-    _i=$((_i + 1))
-  done
-  printf '%s' "$_vec"
-}
-
-write_walt_migrate() {
-  _up_in="$1"
-  _dn_in="$2"
-  [ -e /proc/sys/walt/sched_upmigrate ] || return 1
-  _cur="$(read_node /proc/sys/walt/sched_upmigrate)"
-  set -- $_cur
-  _cnt=$#
-  if [ "$_cnt" -eq 2 ]; then
-    set -- $_up_in; _up="$1 $2"
-    set -- $_dn_in; _dn="$1 $2"
-  else
-    _up="$_up_in"
-    _dn="$_dn_in"
-  fi
-  # Ghi down -> up -> down để luôn thỏa điều kiện kernel (down < up) theo cả 2 chiều tăng/giảm
-  write_node /proc/sys/walt/sched_downmigrate "$_dn" || true
-  write_node /proc/sys/walt/sched_upmigrate "$_up" || true
-  write_node /proc/sys/walt/sched_downmigrate "$_dn" || true
 }
 
 hz_to_mhz() {
@@ -462,31 +372,21 @@ read_zram_mm() {
   fi
 }
 
-get_setting_or_default() {
-  _ns="$1"; _key="$2"; _def="$3"
-  _val="$(settings get "$_ns" "$_key" 2>/dev/null | tr -d '\r')"
-  case "$_val" in
-    ""|"null") printf '%s' "$_def" ;;
-    *) printf '%s' "$_val" ;;
-  esac
-}
-
 # =========================================================
-# 1. SNAPSHOT THÔNG SỐ GỐC HỆ THỐNG (HỖ TRỢ NÂNG CẤP v1 -> v2)
+# 1. SNAPSHOT THÔNG SỐ GỐC HỆ THỐNG (RAM / MGLRU / UFS / F2FS)
 # =========================================================
 cmd_snapshot() {
   ensure_dirs
+  [ -f "$SNAP_FILE" ] && return 0
+
   _f2fs="$(detect_f2fs_dev)"
   _blks="$(detect_storage_blocks)"
   _first_blk="${_blks%% *}"
-  detect_cpu_policies
-  _topapp="$(detect_topapp_dir)"
+  _sched_raw=""
+  [ -n "$_first_blk" ] && _sched_raw="$(read_node "/sys/block/$_first_blk/queue/scheduler")"
+  _sched_cur="$(extract_bracketed "$_sched_raw")"
 
-  if [ ! -f "$SNAP_FILE" ]; then
-    _sched_raw=""
-    [ -n "$_first_blk" ] && _sched_raw="$(read_node "/sys/block/$_first_blk/queue/scheduler")"
-    _sched_cur="$(extract_bracketed "$_sched_raw")"
-    cat <<EOF > "$SNAP_FILE" 2>/dev/null
+  cat <<EOF > "$SNAP_FILE" 2>/dev/null
 STK_SWAPPINESS=$(read_node /proc/sys/vm/swappiness || echo 100)
 STK_VFS_CACHE=$(read_node /proc/sys/vm/vfs_cache_pressure || echo 100)
 STK_DIRTY_RATIO=$(read_node /proc/sys/vm/dirty_ratio || echo 20)
@@ -510,38 +410,7 @@ STK_DM_RA=$([ -n "$_f2fs" ] && read_node "/sys/block/$_f2fs/queue/read_ahead_kb"
 STK_F2FS_IOSTAT=$([ -n "$_f2fs" ] && read_node "/sys/fs/f2fs/$_f2fs/iostat_enable" || echo 1)
 STK_F2FS_RAM_THRESH=$([ -n "$_f2fs" ] && read_node "/sys/fs/f2fs/$_f2fs/ram_thresh" || echo 1)
 EOF
-  fi
-
-  # Bổ sung phần snapshot v2 (CPU WALT, uclamp, GPU Adreno, TCP, Animation) nếu chưa có
-  if ! grep -q '^SNAP_VER=2$' "$SNAP_FILE" 2>/dev/null; then
-    cat <<EOF >> "$SNAP_FILE" 2>/dev/null
-SNAP_VER=2
-STK_SCHED_STATS=$(read_node /proc/sys/kernel/sched_schedstats || echo 1)
-STK_WALT_UPMIGRATE=$(read_node /proc/sys/walt/sched_upmigrate || echo "71 95 95")
-STK_WALT_DNMIGRATE=$(read_node /proc/sys/walt/sched_downmigrate || echo "65 85 85")
-STK_INPUT_FREQ=$(read_node /proc/sys/walt/input_boost/input_boost_freq || echo "1113600 0 0 0 0 0 0 0")
-STK_INPUT_MS=$(read_node /proc/sys/walt/input_boost/input_boost_ms || echo 120)
-STK_P0_DOWN=$([ -n "$P_LITTLE" ] && read_node "/sys/devices/system/cpu/cpufreq/$P_LITTLE/walt/down_rate_limit_us" || echo 0)
-STK_P3_DOWN=$([ -n "$P_BIG" ] && read_node "/sys/devices/system/cpu/cpufreq/$P_BIG/walt/down_rate_limit_us" || echo 0)
-STK_P7_DOWN=$([ -n "$P_PRIME" ] && read_node "/sys/devices/system/cpu/cpufreq/$P_PRIME/walt/down_rate_limit_us" || echo 0)
-STK_P0_HILOAD=$([ -n "$P_LITTLE" ] && read_node "/sys/devices/system/cpu/cpufreq/$P_LITTLE/walt/hispeed_load" || echo 90)
-STK_P3_HILOAD=$([ -n "$P_BIG" ] && read_node "/sys/devices/system/cpu/cpufreq/$P_BIG/walt/hispeed_load" || echo 85)
-STK_P7_HILOAD=$([ -n "$P_PRIME" ] && read_node "/sys/devices/system/cpu/cpufreq/$P_PRIME/walt/hispeed_load" || echo 85)
-STK_UCLAMP_MIN=$([ -n "$_topapp" ] && read_node "$_topapp/cpu.uclamp.min" || echo 0)
-STK_UCLAMP_LS=$([ -n "$_topapp" ] && read_node "$_topapp/cpu.uclamp.latency_sensitive" || echo 0)
-STK_GPU_IDLE=$(read_node /sys/class/kgsl/kgsl-3d0/idle_timer || echo 80)
-STK_GPU_BUS=$(read_node /sys/class/kgsl/kgsl-3d0/bus_split || echo 1)
-STK_NET_SLOW=$(read_node /proc/sys/net/ipv4/tcp_slow_start_after_idle || echo 1)
-STK_NET_TFO=$(read_node /proc/sys/net/ipv4/tcp_fastopen || echo 1)
-STK_NET_LOWLAT=$(read_node /proc/sys/net/ipv4/tcp_low_latency || echo 0)
-STK_NET_NOTSENT=$(read_node /proc/sys/net/ipv4/tcp_notsent_lowat || echo 4294967295)
-STK_NET_QDISC=$(read_node /proc/sys/net/core/default_qdisc || echo pfifo_fast)
-STK_ANIM_WIN=$(get_setting_or_default global window_animation_scale 1.0)
-STK_ANIM_TRANS=$(get_setting_or_default global transition_animation_scale 1.0)
-STK_ANIM_DUR=$(get_setting_or_default global animator_duration_scale 1.0)
-EOF
-    log_msg "Đã cập nhật bản sao lưu thông số gốc v2.0 (RAM/UFS/F2FS/CPU/GPU/TCP/Anim)."
-  fi
+  log_msg "Saved factory snapshot (RAM/MGLRU/UFS/F2FS)."
 }
 
 load_snapshot() {
@@ -551,14 +420,6 @@ load_snapshot() {
   STK_MGLRU_EN=0; STK_MGLRU_TTL=0; STK_VMA_RA=true
   STK_UFS_SCHED=vkyber; STK_UFS_RA=1024; STK_UFS_NR=96; STK_UFS_IOSTATS=1
   STK_DM_RA=256; STK_F2FS_IOSTAT=1; STK_F2FS_RAM_THRESH=1
-  STK_SCHED_STATS=1; STK_WALT_UPMIGRATE="71 95 95"; STK_WALT_DNMIGRATE="65 85 85"
-  STK_INPUT_FREQ="1113600 0 0 0 0 0 0 0"; STK_INPUT_MS=120
-  STK_P0_DOWN=0; STK_P3_DOWN=0; STK_P7_DOWN=0
-  STK_P0_HILOAD=90; STK_P3_HILOAD=85; STK_P7_HILOAD=85
-  STK_UCLAMP_MIN=0; STK_UCLAMP_LS=0
-  STK_GPU_IDLE=80; STK_GPU_BUS=1
-  STK_NET_SLOW=1; STK_NET_TFO=1; STK_NET_LOWLAT=0; STK_NET_NOTSENT=4294967295; STK_NET_QDISC=pfifo_fast
-  STK_ANIM_WIN=1.0; STK_ANIM_TRANS=1.0; STK_ANIM_DUR=1.0
 
   if [ -f "$SNAP_FILE" ]; then
     while IFS='=' read -r _k _v; do
@@ -585,81 +446,13 @@ load_snapshot() {
         STK_DM_RA) STK_DM_RA="$_v" ;;
         STK_F2FS_IOSTAT) STK_F2FS_IOSTAT="$_v" ;;
         STK_F2FS_RAM_THRESH) STK_F2FS_RAM_THRESH="$_v" ;;
-        STK_SCHED_STATS) STK_SCHED_STATS="$_v" ;;
-        STK_WALT_UPMIGRATE) STK_WALT_UPMIGRATE="$_v" ;;
-        STK_WALT_DNMIGRATE) STK_WALT_DNMIGRATE="$_v" ;;
-        STK_INPUT_FREQ) STK_INPUT_FREQ="$_v" ;;
-        STK_INPUT_MS) STK_INPUT_MS="$_v" ;;
-        STK_P0_DOWN) STK_P0_DOWN="$_v" ;;
-        STK_P3_DOWN) STK_P3_DOWN="$_v" ;;
-        STK_P7_DOWN) STK_P7_DOWN="$_v" ;;
-        STK_P0_HILOAD) STK_P0_HILOAD="$_v" ;;
-        STK_P3_HILOAD) STK_P3_HILOAD="$_v" ;;
-        STK_P7_HILOAD) STK_P7_HILOAD="$_v" ;;
-        STK_UCLAMP_MIN) STK_UCLAMP_MIN="$_v" ;;
-        STK_UCLAMP_LS) STK_UCLAMP_LS="$_v" ;;
-        STK_GPU_IDLE) STK_GPU_IDLE="$_v" ;;
-        STK_GPU_BUS) STK_GPU_BUS="$_v" ;;
-        STK_NET_SLOW) STK_NET_SLOW="$_v" ;;
-        STK_NET_TFO) STK_NET_TFO="$_v" ;;
-        STK_NET_LOWLAT) STK_NET_LOWLAT="$_v" ;;
-        STK_NET_NOTSENT) STK_NET_NOTSENT="$_v" ;;
-        STK_NET_QDISC) STK_NET_QDISC="$_v" ;;
-        STK_ANIM_WIN) STK_ANIM_WIN="$_v" ;;
-        STK_ANIM_TRANS) STK_ANIM_TRANS="$_v" ;;
-        STK_ANIM_DUR) STK_ANIM_DUR="$_v" ;;
       esac
     done < "$SNAP_FILE"
   fi
 }
 
-restore_cpu_stock() {
-  detect_cpu_policies
-  _topapp="$(detect_topapp_dir)"
-  write_walt_migrate "$STK_WALT_UPMIGRATE" "$STK_WALT_DNMIGRATE"
-  write_node /proc/sys/walt/input_boost/input_boost_freq "$STK_INPUT_FREQ"
-  write_node /proc/sys/walt/input_boost/input_boost_ms "$STK_INPUT_MS"
-  if [ -n "$P_LITTLE" ]; then
-    write_node "/sys/devices/system/cpu/cpufreq/$P_LITTLE/walt/down_rate_limit_us" "$STK_P0_DOWN"
-    write_node "/sys/devices/system/cpu/cpufreq/$P_LITTLE/walt/hispeed_load" "$STK_P0_HILOAD"
-  fi
-  if [ -n "$P_BIG" ]; then
-    write_node "/sys/devices/system/cpu/cpufreq/$P_BIG/walt/down_rate_limit_us" "$STK_P3_DOWN"
-    write_node "/sys/devices/system/cpu/cpufreq/$P_BIG/walt/hispeed_load" "$STK_P3_HILOAD"
-  fi
-  if [ -n "$P_PRIME" ]; then
-    write_node "/sys/devices/system/cpu/cpufreq/$P_PRIME/walt/down_rate_limit_us" "$STK_P7_DOWN"
-    write_node "/sys/devices/system/cpu/cpufreq/$P_PRIME/walt/hispeed_load" "$STK_P7_HILOAD"
-  fi
-  if [ -n "$_topapp" ]; then
-    write_node "$_topapp/cpu.uclamp.min" "$STK_UCLAMP_MIN"
-    write_node "$_topapp/cpu.uclamp.latency_sensitive" "$STK_UCLAMP_LS"
-  fi
-}
-
-restore_gpu_stock() {
-  write_node /sys/class/kgsl/kgsl-3d0/idle_timer "$STK_GPU_IDLE"
-  write_node /sys/class/kgsl/kgsl-3d0/bus_split "$STK_GPU_BUS"
-}
-
-restore_net_stock() {
-  write_node /proc/sys/net/ipv4/tcp_slow_start_after_idle "$STK_NET_SLOW"
-  write_node /proc/sys/net/ipv4/tcp_fastopen "$STK_NET_TFO"
-  write_node /proc/sys/net/ipv4/tcp_low_latency "$STK_NET_LOWLAT"
-  write_node /proc/sys/net/ipv4/tcp_notsent_lowat "$STK_NET_NOTSENT"
-  write_node /proc/sys/net/core/default_qdisc "$STK_NET_QDISC"
-}
-
-restore_anim_stock() {
-  if command -v settings >/dev/null 2>&1; then
-    settings put global window_animation_scale "$STK_ANIM_WIN" >/dev/null 2>&1 || true
-    settings put global transition_animation_scale "$STK_ANIM_TRANS" >/dev/null 2>&1 || true
-    settings put global animator_duration_scale "$STK_ANIM_DUR" >/dev/null 2>&1 || true
-  fi
-}
-
 # =========================================================
-# 2. ÁP DỤNG CHẾ ĐỘ TỐI ƯU TOÀN DIỆN (v2.0.0)
+# 2. ÁP DỤNG CHẾ ĐỘ TỐI ƯU RAM & BỘ NHỚ (v2.5.0)
 # =========================================================
 cmd_apply() {
   load_config
@@ -684,8 +477,6 @@ cmd_apply() {
 
   _f2fs="$(detect_f2fs_dev)"
   _blks="$(detect_storage_blocks)"
-  detect_cpu_policies
-  _topapp="$(detect_topapp_dir)"
 
   if [ "$PROFILE" = "stock" ]; then
     write_node /proc/sys/vm/swappiness "$STK_SWAPPINESS"
@@ -725,53 +516,31 @@ cmd_apply() {
       write_node "/sys/fs/f2fs/$_f2fs/gc_urgent" 0
     fi
 
-    write_node /proc/sys/kernel/sched_schedstats "$STK_SCHED_STATS"
-    restore_cpu_stock
-    restore_gpu_stock
-    restore_net_stock
-    restore_anim_stock
-
     cmd device_config delete activity_manager max_cached_processes >/dev/null 2>&1 || true
     cmd device_config delete activity_manager max_phantom_processes >/dev/null 2>&1 || true
     settings delete global settings_enable_monitor_phantom_procs >/dev/null 2>&1 || true
 
     LAST_APPLY_TIME="$(now_str)"
     save_state
-    [ "$_silent" = "0" ] && log_msg "Restored Stock defaults."
-    [ "$_silent" = "0" ] && echo "OK=$(t 'Đã khôi phục toàn bộ thông số gốc của máy (RAM, UFS, CPU, GPU, Mạng, Hoạt ảnh).' 'Restored all stock device defaults (RAM, UFS, CPU, GPU, Network, Animation).' '已完整恢复系统默认参数（RAM、UFS、CPU、GPU、网络、动画）。' 'Восстановлены все заводские параметры (RAM, UFS, CPU, GPU, сеть, анимации).')"
+    [ "$_silent" = "0" ] && log_msg "Restored Stock defaults (RAM/MGLRU/UFS/F2FS)."
+    [ "$_silent" = "0" ] && echo "OK=$(t 'Đã khôi phục toàn bộ thông số gốc của máy (RAM, MGLRU, UFS, F2FS).' 'Restored all stock device defaults (RAM, MGLRU, UFS, F2FS).' '已完整恢复系统默认参数（RAM、MGLRU、UFS、F2FS）。' 'Восстановлены все заводские параметры (RAM, MGLRU, UFS, F2FS).')"
     return 0
   fi
 
-  # Tham số theo từng chế độ tối ưu
+  # Tham số thuần RAM & Bộ nhớ theo từng chế độ
   case "$PROFILE" in
     multitask)
       P_SWAP=130; P_VFS=65; P_DIRTY=15; P_DIRTY_BG=5; P_EXPIRE=300; P_WB=500
       P_MINFREE=16384; P_WMSCALE=48; P_COMPACT=15; P_STAT=5; P_TTL=1500
       P_SCHED="vkyber"; P_UFS_RA=128; P_UFS_NR=128; P_DM_RA=128
       P_F2FS_RAM=2; P_MAX_CACHED=64
-      C_DOWN0=15000; C_DOWN3=15000; C_DOWN7=12000
-      C_HI0=85; C_HI3=80; C_HI7=80
-      C_UPMIG="68 90 90"; C_DNMIG="60 80 80"
-      C_IB_LIT=1228800; C_IB_BIG=1190400; C_IB_PRM=0; C_IB_MS=110
-      C_UCLAMP_MIN=5
-      G_IDLE=100; G_BUS=1
-      N_LOWLAT=0; N_NOTSENT=262144
       ;;
     gaming)
-      # Gaming v2.2.0 (Sustained FPS / Perf-per-Watt):
-      # Tập trung tối ưu RAM vật lý, I/O không trễ & TCP ping thấp;
-      # khi người dùng tự bật CPU_OPT/GPU_OPT cũng tránh đốt nhân X4 & bus DDR để hạn chế bóp nhiệt GPU 255 MHz!
+      # Gaming thuần RAM & I/O: ưu tiên RAM vật lý, đệm ~110MB, UFS none & không nén đột ngột giữa trận
       P_SWAP=40; P_VFS=100; P_DIRTY=30; P_DIRTY_BG=10; P_EXPIRE=500; P_WB=1000
       P_MINFREE=32768; P_WMSCALE=96; P_COMPACT=0; P_STAT=10; P_TTL=500
       P_SCHED="none"; P_UFS_RA=128; P_UFS_NR=256; P_DM_RA=128
       P_F2FS_RAM=1; P_MAX_CACHED=32
-      C_DOWN0=10000; C_DOWN3=10000; C_DOWN7=8000
-      C_HI0=85; C_HI3=85; C_HI7=90
-      C_UPMIG="75 95 95"; C_DNMIG="65 85 85"
-      C_IB_LIT=1113600; C_IB_BIG=1190400; C_IB_PRM=0; C_IB_MS=80
-      C_UCLAMP_MIN=5
-      G_IDLE=120; G_BUS=1
-      N_LOWLAT=1; N_NOTSENT=131072
       ;;
     *) # balanced
       PROFILE="balanced"
@@ -779,13 +548,6 @@ cmd_apply() {
       P_MINFREE=24576; P_WMSCALE=64; P_COMPACT=10; P_STAT=5; P_TTL=1000
       P_SCHED="vkyber"; P_UFS_RA=256; P_UFS_NR=128; P_DM_RA=128
       P_F2FS_RAM=1; P_MAX_CACHED=48
-      C_DOWN0=15000; C_DOWN3=15000; C_DOWN7=12000
-      C_HI0=85; C_HI3=80; C_HI7=80
-      C_UPMIG="68 90 90"; C_DNMIG="60 80 80"
-      C_IB_LIT=1228800; C_IB_BIG=1190400; C_IB_PRM=0; C_IB_MS=100
-      C_UCLAMP_MIN=5
-      G_IDLE=120; G_BUS=1
-      N_LOWLAT=1; N_NOTSENT=131072
       ;;
   esac
 
@@ -858,84 +620,7 @@ cmd_apply() {
     write_node "/sys/fs/f2fs/$_f2fs/gc_urgent" 0
   fi
 
-  # --- C. SCHEDSTATS (LUÔN TẮT KHI TỐI ƯU — 0 ĐÁNH ĐỔI) & CPU WALT (TÙY CHỌN) ---
-  write_node /proc/sys/kernel/sched_schedstats 0
-  if [ "$CPU_OPT" = "1" ]; then
-    write_walt_migrate "$C_UPMIG" "$C_DNMIG"
-
-    if [ -n "$P_LITTLE" ] && [ -d "/sys/devices/system/cpu/cpufreq/$P_LITTLE/walt" ]; then
-      write_node "/sys/devices/system/cpu/cpufreq/$P_LITTLE/walt/up_rate_limit_us" 0
-      write_node "/sys/devices/system/cpu/cpufreq/$P_LITTLE/walt/down_rate_limit_us" "$C_DOWN0"
-      write_node "/sys/devices/system/cpu/cpufreq/$P_LITTLE/walt/hispeed_load" "$C_HI0"
-    fi
-    if [ -n "$P_BIG" ] && [ -d "/sys/devices/system/cpu/cpufreq/$P_BIG/walt" ]; then
-      write_node "/sys/devices/system/cpu/cpufreq/$P_BIG/walt/up_rate_limit_us" 0
-      write_node "/sys/devices/system/cpu/cpufreq/$P_BIG/walt/down_rate_limit_us" "$C_DOWN3"
-      write_node "/sys/devices/system/cpu/cpufreq/$P_BIG/walt/hispeed_load" "$C_HI3"
-    fi
-    if [ -n "$P_PRIME" ] && [ -d "/sys/devices/system/cpu/cpufreq/$P_PRIME/walt" ]; then
-      write_node "/sys/devices/system/cpu/cpufreq/$P_PRIME/walt/up_rate_limit_us" 0
-      write_node "/sys/devices/system/cpu/cpufreq/$P_PRIME/walt/down_rate_limit_us" "$C_DOWN7"
-      write_node "/sys/devices/system/cpu/cpufreq/$P_PRIME/walt/hispeed_load" "$C_HI7"
-    fi
-
-    if [ -e /proc/sys/walt/input_boost/input_boost_freq ]; then
-      _f0=0; _fb=0; _fp=0; _b_idx=""; _p_idx=""
-      [ -n "$P_LITTLE" ] && _f0="$(pick_closest_freq "$P_LITTLE" "$C_IB_LIT")"
-      if [ -n "$P_BIG" ] && [ "$C_IB_BIG" -gt 0 ]; then
-        _b_idx="${P_BIG#policy}"
-        _fb="$(pick_closest_freq "$P_BIG" "$C_IB_BIG")"
-      fi
-      if [ -n "$P_PRIME" ] && [ "$C_IB_PRM" -gt 0 ]; then
-        _p_idx="${P_PRIME#policy}"
-        _fp="$(pick_closest_freq "$P_PRIME" "$C_IB_PRM")"
-      fi
-      _vec="$(build_input_boost_vec "$_f0" "$_b_idx" "$_fb" "$_p_idx" "$_fp")"
-      write_node /proc/sys/walt/input_boost/input_boost_freq "$_vec"
-      write_node /proc/sys/walt/input_boost/input_boost_ms "$C_IB_MS"
-    fi
-
-    if [ -n "$_topapp" ]; then
-      write_node "$_topapp/cpu.uclamp.latency_sensitive" 1
-      write_node "$_topapp/cpu.uclamp.min" "$C_UCLAMP_MIN"
-    fi
-  else
-    restore_cpu_stock
-  fi
-
-  # --- D. GPU ADRENO KGSL ---
-  if [ "$GPU_OPT" = "1" ] && [ -d /sys/class/kgsl/kgsl-3d0 ]; then
-    write_node /sys/class/kgsl/kgsl-3d0/idle_timer "$G_IDLE"
-    write_node /sys/class/kgsl/kgsl-3d0/bus_split "$G_BUS"
-  else
-    restore_gpu_stock
-  fi
-
-  # --- E. GIẢM ĐỘ TRỄ MẠNG TCP ---
-  if [ "$NET_OPT" = "1" ]; then
-    write_node /proc/sys/net/ipv4/tcp_slow_start_after_idle 0
-    write_node /proc/sys/net/ipv4/tcp_fastopen 3
-    write_node /proc/sys/net/ipv4/tcp_low_latency "$N_LOWLAT"
-    write_node /proc/sys/net/ipv4/tcp_notsent_lowat "$N_NOTSENT"
-    write_node /proc/sys/net/core/default_qdisc fq_codel || true
-  else
-    restore_net_stock
-  fi
-
-  # --- F. TỐC ĐỘ HOẠT ẢNH MƯỢT ---
-  if [ "$ANIM_SCALE" = "stock" ]; then
-    restore_anim_stock
-  elif command -v settings >/dev/null 2>&1; then
-    case "$ANIM_SCALE" in
-      0.5|0.75|0.85|1.0)
-        settings put global window_animation_scale "$ANIM_SCALE" >/dev/null 2>&1 || true
-        settings put global transition_animation_scale "$ANIM_SCALE" >/dev/null 2>&1 || true
-        settings put global animator_duration_scale "$ANIM_SCALE" >/dev/null 2>&1 || true
-        ;;
-    esac
-  fi
-
-  # --- G. ANDROID ACTIVITY MANAGER ---
+  # --- C. ANDROID ACTIVITY MANAGER ---
   cmd device_config put activity_manager max_cached_processes "$P_MAX_CACHED" >/dev/null 2>&1 || true
   if [ "$PHANTOM_FIX" = "1" ]; then
     settings put global settings_enable_monitor_phantom_procs false >/dev/null 2>&1 || true
@@ -947,7 +632,7 @@ cmd_apply() {
 
   LAST_APPLY_TIME="$(now_str)"
   save_state
-  [ "$_silent" = "0" ] && log_msg "Applied profile=$PROFILE (MGLRU=$MGLRU, CPU=$CPU_OPT, GPU=$GPU_OPT, NET=$NET_OPT, ANIM=$ANIM_SCALE, SCHED=$_target_sched)."
+  [ "$_silent" = "0" ] && log_msg "Applied profile=$PROFILE (MGLRU=$MGLRU, VMA_RA_OFF=$VMA_RA_OFF, PHANTOM=$PHANTOM_FIX, SCHED=$_target_sched)."
   [ "$_silent" = "0" ] && echo "OK=$(t "Đã áp dụng chế độ $PROFILE thành công." "Applied profile '$PROFILE' successfully." "已成功应用模式：$PROFILE。" "Профиль «$PROFILE» успешно применён.")"
   return 0
 }
@@ -974,14 +659,6 @@ cmd_set_config() {
       case "$_v" in 0|1) PHANTOM_FIX="$_v" ;; *) echo "ERROR=PHANTOM_FIX phải là 0 hoặc 1"; return 1 ;; esac ;;
     IO_SCHED)
       case "$_v" in auto|vkyber|kyber|mq-deadline|bfq|none) IO_SCHED="$_v" ;; *) echo "ERROR=IO_SCHED không hợp lệ"; return 1 ;; esac ;;
-    CPU_OPT)
-      case "$_v" in 0|1) CPU_OPT="$_v" ;; *) echo "ERROR=CPU_OPT phải là 0 hoặc 1"; return 1 ;; esac ;;
-    GPU_OPT)
-      case "$_v" in 0|1) GPU_OPT="$_v" ;; *) echo "ERROR=GPU_OPT phải là 0 hoặc 1"; return 1 ;; esac ;;
-    NET_OPT)
-      case "$_v" in 0|1) NET_OPT="$_v" ;; *) echo "ERROR=NET_OPT phải là 0 hoặc 1"; return 1 ;; esac ;;
-    ANIM_SCALE)
-      case "$_v" in stock|0.5|0.75|0.85|1.0) ANIM_SCALE="$_v" ;; *) echo "ERROR=ANIM_SCALE không hợp lệ"; return 1 ;; esac ;;
     ZRAM_CUSTOM)
       case "$_v" in 0|1) ZRAM_CUSTOM="$_v"; _reapply=0 ;; *) echo "ERROR=ZRAM_CUSTOM phải là 0 hoặc 1"; return 1 ;; esac ;;
     ZRAM_SIZE_GB)
@@ -1261,7 +938,7 @@ cmd_trim_f2fs() {
 }
 
 # =========================================================
-# 8. ART CLEANUP & BIÊN DỊCH ỨNG DỤNG ART CÓ TIẾN ĐỘ NỀN
+# 8. DỌN RÁC ODEX/ART MỒ CÔI (AN TOÀN BỘ NHỚ)
 # =========================================================
 cmd_art_cleanup() {
   load_config
@@ -1276,354 +953,6 @@ cmd_art_cleanup() {
   echo "WARN=$(t "Thiết bị hoặc phiên bản Android không hỗ trợ 'pm art cleanup'." "This device/Android version does not support 'pm art cleanup'." "当前设备或系统版本不支持 pm art cleanup。" "Устройство или версия Android не поддерживает 'pm art cleanup'.")"
 }
 
-write_art_state() {
-  ensure_dirs
-  cat <<EOF > "$ART_STATE_FILE" 2>/dev/null
-ART_STATE=$1
-ART_MODE=$2
-ART_CUR=$3
-ART_TOTAL=$4
-ART_OK=$5
-ART_PKG=$6
-EOF
-}
-
-art_is_running() {
-  [ -f "$ART_PID_FILE" ] || return 1
-  _pid="$(cat "$ART_PID_FILE" 2>/dev/null | tr -d ' \n\r')"
-  case "$_pid" in ''|*[!0-9]*) return 1 ;; esac
-  kill -0 "$_pid" 2>/dev/null
-}
-
-cmd_art_compile_start() {
-  load_config
-  _mode="$1"
-  case "$_mode" in
-    speed-profile|speed|reset) ;;
-    *) echo "ERROR=ART mode must be speed-profile, speed or reset"; return 1 ;;
-  esac
-  if ! command -v cmd >/dev/null 2>&1 || ! command -v pm >/dev/null 2>&1; then
-    echo "ERROR=$(t 'Không tìm thấy lệnh cmd/pm trên hệ thống.' 'cmd/pm binary not found.' '未找到系统 cmd/pm 命令。' 'Команды cmd/pm не найдены в системе.')"
-    return 1
-  fi
-  if art_is_running; then
-    echo "WARN=$(t 'Tiến trình ART đang chạy rồi.' 'An ART job is already running.' 'ART 任务正在运行中。' 'Задача ART уже выполняется.')"
-    return 0
-  fi
-  ensure_dirs
-  write_art_state running "$_mode" 0 0 0 "..."
-  nohup sh "$0" _art_worker "$_mode" </dev/null >/dev/null 2>&1 &
-  if [ "$_mode" = "reset" ]; then
-    echo "OK=$(t 'Đã khởi chạy xóa biên dịch ART cho các ứng dụng người dùng!' 'Started clearing ART compilation for installed user apps!' '已启动清除用户应用 ART 编译任务！' 'Запущено удаление компиляции ART для пользовательских приложений!')"
-  else
-    echo "OK=$(t "Đã khởi chạy biên dịch ART (${_mode}) cho các ứng dụng đã cài!" "Started ART compilation (${_mode}) for installed user apps!" "已启动用户应用 ART 编译（${_mode}）！" "Запущена компиляция ART (${_mode}) для пользовательских приложений!")"
-  fi
-}
-
-cmd_art_worker() {
-  load_config
-  _mode="$1"
-  ensure_dirs
-  echo "$$" > "$ART_PID_FILE"
-  trap 'write_art_state stopped "'"$_mode"'" "${_cur:-0}" "${_tot:-0}" "${_ok:-0}" "$(t "Đã dừng bởi người dùng" "Stopped by user" "用户已停止" "Остановлено пользователем")"; rm -f "'"$ART_PID_FILE"'"; exit 0' INT TERM
-
-  _pkgs="$(pm list packages -3 2>/dev/null | sed 's/^package://g' | tr -d '\r')"
-  _tot=0
-  for _p in $_pkgs; do [ -n "$_p" ] && _tot=$((_tot + 1)); done
-
-  if [ "$_tot" -eq 0 ]; then
-    write_art_state done "$_mode" 0 0 0 "$(t 'Không tìm thấy ứng dụng người dùng' 'No user apps found' '未找到用户应用' 'Пользовательские приложения не найдены')"
-    rm -f "$ART_PID_FILE"
-    return 0
-  fi
-
-  _before_kb=0
-  if [ "$_mode" = "reset" ]; then
-    _before_kb="$(df -k /data 2>/dev/null | awk 'NR==2 {print $4}')"
-    case "$_before_kb" in ''|*[!0-9]*) _before_kb=0 ;; esac
-    log_msg "Bắt đầu xóa biên dịch ART (delete-dexopt/--reset) cho $_tot ứng dụng người dùng..."
-  else
-    log_msg "Bắt đầu biên dịch ART ($_mode) cho $_tot ứng dụng người dùng..."
-  fi
-
-  _cur=0; _ok=0
-  for _p in $_pkgs; do
-    [ -n "$_p" ] || continue
-    _cur=$((_cur + 1))
-    write_art_state running "$_mode" "$_cur" "$_tot" "$_ok" "$_p"
-    if [ "$_mode" = "reset" ]; then
-      if pm delete-dexopt "$_p" >/dev/null 2>&1 || cmd package compile --reset "$_p" >/dev/null 2>&1; then
-        _ok=$((_ok + 1))
-      fi
-    else
-      if cmd package compile -m "$_mode" "$_p" >/dev/null 2>&1; then
-        _ok=$((_ok + 1))
-      fi
-    fi
-  done
-
-  if [ "$_mode" = "reset" ]; then
-    pm art cleanup >/dev/null 2>&1 || true
-    _after_kb="$(df -k /data 2>/dev/null | awk 'NR==2 {print $4}')"
-    case "$_after_kb" in ''|*[!0-9]*) _after_kb=0 ;; esac
-    _freed_txt=""
-    if [ "$_before_kb" -gt 0 ] && [ "$_after_kb" -gt "$_before_kb" ]; then
-      _freed_mb=$(( (_after_kb - _before_kb) / 1024 ))
-      if [ "$_freed_mb" -ge 1024 ]; then
-        _fgb=$((_freed_mb / 1024))
-        _fdec=$(( (_freed_mb % 1024) * 10 / 1024 ))
-        _freed_txt=" · +${_fgb}.${_fdec} GB"
-      elif [ "$_freed_mb" -gt 0 ]; then
-        _freed_txt=" · +${_freed_mb} MB"
-      fi
-    fi
-    _done_msg="$(t "Đã xóa ${_ok}/${_tot} app${_freed_txt}" "Cleared ${_ok}/${_tot} apps${_freed_txt}" "已清除 ${_ok}/${_tot} 个应用${_freed_txt}" "Очищено ${_ok}/${_tot} прилож.${_freed_txt}")"
-    write_art_state done "$_mode" "$_tot" "$_tot" "$_ok" "$_done_msg"
-    rm -f "$ART_PID_FILE"
-    log_msg "Hoàn tất xóa biên dịch ART: ${_ok}/${_tot} ứng dụng${_freed_txt}."
-  else
-    _done_msg="$(t "Hoàn tất ${_ok}/${_tot} ứng dụng" "Completed ${_ok}/${_tot} apps" "已完成 ${_ok}/${_tot} 个应用" "Завершено ${_ok}/${_tot} прилож.")"
-    write_art_state done "$_mode" "$_tot" "$_tot" "$_ok" "$_done_msg"
-    rm -f "$ART_PID_FILE"
-    log_msg "Hoàn tất biên dịch ART ($_mode): thành công $_ok/$_tot ứng dụng."
-  fi
-}
-
-cmd_art_compile_stop() {
-  load_config
-  if art_is_running; then
-    _pid="$(cat "$ART_PID_FILE" 2>/dev/null | tr -d ' \n\r')"
-    _cur_mode=""
-    [ -f "$ART_STATE_FILE" ] && _cur_mode="$(grep '^ART_MODE=' "$ART_STATE_FILE" 2>/dev/null | head -n 1 | cut -d= -f2)"
-    kill "$_pid" 2>/dev/null || true
-    rm -f "$ART_PID_FILE"
-    write_art_state stopped "${_cur_mode}" 0 0 0 ""
-    log_msg "Stopped ART job (${_cur_mode:-compile})."
-    echo "OK=$(t 'Đã dừng tiến trình ART.' 'Stopped ART job.' '已停止 ART 任务。' 'Задача ART остановлена.')"
-  else
-    rm -f "$ART_PID_FILE"
-    echo "OK=$(t 'Không có tiến trình ART nào đang chạy.' 'No ART job is currently running.' '当前没有运行中的 ART 任务。' 'Нет активной задачи ART.')"
-  fi
-}
-
-cmd_art_list() {
-  if ! command -v pm >/dev/null 2>&1; then
-    echo "TOTAL_APPS=0"
-    echo "TOTAL_KB=0"
-    return 0
-  fi
-
-  ensure_dirs
-  _tmp_dir="$DATA_DIR"
-  [ -w "$_tmp_dir" ] || _tmp_dir="/tmp"
-  _f_pkgs="${_tmp_dir}/.art_pkgs.$$"
-  _f_dump="${_tmp_dir}/.art_dump.$$"
-  _f_out="${_tmp_dir}/.art_out.$$"
-  rm -f "$_f_pkgs" "$_f_dump" "$_f_out" 2>/dev/null || true
-
-  # Thu thập toàn bộ app người dùng (-3) kèm thư mục APK (xử lý an toàn dấu == trong /data/app/~~...==/)
-  pm list packages -3 -f 2>/dev/null | tr -d '\r' | while IFS= read -r _line; do
-    case "$_line" in
-      package:*=*)
-        _raw="${_line#package:}"
-        _pkg="${_raw##*=}"
-        _apk="${_raw%=*}"
-        _dir="${_apk%/*}"
-        [ -n "$_pkg" ] && [ -n "$_dir" ] && printf '%s|%s\n' "$_pkg" "$_dir"
-        ;;
-    esac
-  done > "$_f_pkgs"
-
-  if [ ! -s "$_f_pkgs" ]; then
-    rm -f "$_f_pkgs" "$_f_dump" "$_f_out" 2>/dev/null || true
-    echo "TOTAL_USER_APPS=0"
-    echo "TOTAL_APPS=0"
-    echo "TOTAL_UNCOMPILED=0"
-    echo "TOTAL_KB=0"
-    return 0
-  fi
-
-  _tot_user_apps="$(wc -l < "$_f_pkgs" 2>/dev/null | tr -d ' \r\n')"
-  case "$_tot_user_apps" in ''|*[!0-9]*) _tot_user_apps=0 ;; esac
-
-  # Đọc trạng thái dexopt 1 lần duy nhất (~0.1–0.3s cho toàn bộ app)
-  dumpsys package dexopt 2>/dev/null > "$_f_dump"
-  if [ ! -s "$_f_dump" ]; then
-    pm art dump 2>/dev/null > "$_f_dump" || true
-  fi
-
-  _used_dump=0
-  if [ -s "$_f_dump" ]; then
-    _used_dump=1
-    awk -F'|' '
-      function trim(s) { gsub(/\r/, "", s); sub(/^[ \t]+/, "", s); sub(/[ \t]+$/, "", s); return s }
-      function rank_of(st) {
-        if (st == "everything") return 6
-        if (st == "everything-profile") return 5
-        if (st == "speed") return 4
-        if (st == "speed-profile") return 3
-        if (st == "space") return 2
-        if (st == "space-profile") return 2
-        if (st == "quicken") return 1
-        return 0
-      }
-      function extract_tag(line, key,   p, rest, q) {
-        p = index(line, "[" key "=")
-        if (p == 0) return ""
-        rest = substr(line, p + length(key) + 2)
-        q = index(rest, "]")
-        if (q == 0) return ""
-        return substr(rest, 1, q - 1)
-      }
-      NR == FNR {
-        if ($1 != "" && $2 != "") dirs[$1] = $2
-        next
-      }
-      {
-        s = trim($0)
-        if (substr(s, 1, 1) == "[" && substr(s, length(s), 1) == "]" && index(s, " ") == 0) {
-          cand = substr(s, 2, length(s) - 2)
-          if (cand in dirs) {
-            cur = cand
-          } else {
-            cur = ""
-          }
-          next
-        }
-        if (cur != "" && index(s, "[status=") > 0) {
-          st = extract_tag(s, "status")
-          rk = rank_of(st)
-          if (rk > 0) {
-            rs = extract_tag(s, "reason")
-            if (!(cur in best_rk) || rk > best_rk[cur]) {
-              best_rk[cur] = rk
-              best_st[cur] = st
-              best_rs[cur] = rs
-            }
-          }
-        }
-      }
-      END {
-        for (p in best_st) {
-          printf "%s|%s|%s|%s\n", p, best_st[p], best_rs[p], dirs[p]
-        }
-      }
-    ' "$_f_pkgs" "$_f_dump" > "$_f_out"
-  fi
-
-  _tot_apps=0
-  _tot_kb=0
-  _f_res="${_tmp_dir}/.art_res.$$"
-  rm -f "$_f_res" 2>/dev/null || true
-
-  if [ "$_used_dump" = "1" ] && [ -s "$_f_out" ]; then
-    while IFS='|' read -r _p _st _rs _d; do
-      [ -n "$_p" ] || continue
-      _kb=0
-      if [ -d "$_d/oat" ]; then
-        _kb="$(du -sk "$_d/oat" 2>/dev/null | awk 'NR==1 {print $1}')"
-        case "$_kb" in ''|*[!0-9]*) _kb=0 ;; esac
-      fi
-      _tot_apps=$((_tot_apps + 1))
-      _tot_kb=$((_tot_kb + _kb))
-      printf '%s|%s|%s|%s\n' "$_p" "$_st" "$_rs" "$_kb" >> "$_f_res"
-    done < "$_f_out"
-  elif [ "$_used_dump" = "0" ]; then
-    # Dự phòng nếu ROM không cho đọc dumpsys package dexopt: kiểm tra thư mục oat >= 512 KB
-    while IFS='|' read -r _p _d; do
-      [ -n "$_p" ] && [ -d "$_d/oat" ] || continue
-      _kb="$(du -sk "$_d/oat" 2>/dev/null | awk 'NR==1 {print $1}')"
-      case "$_kb" in ''|*[!0-9]*) _kb=0 ;; esac
-      if [ "$_kb" -ge 512 ]; then
-        _tot_apps=$((_tot_apps + 1))
-        _tot_kb=$((_tot_kb + _kb))
-        printf '%s|compiled|oat|%s\n' "$_p" "$_kb" >> "$_f_res"
-      fi
-    done < "$_f_pkgs"
-  fi
-
-  _tot_uncompiled=$((_tot_user_apps - _tot_apps))
-  [ "$_tot_uncompiled" -lt 0 ] && _tot_uncompiled=0
-
-  echo "TOTAL_USER_APPS=$_tot_user_apps"
-  echo "TOTAL_APPS=$_tot_apps"
-  echo "TOTAL_UNCOMPILED=$_tot_uncompiled"
-  echo "TOTAL_KB=$_tot_kb"
-  if [ -s "$_f_res" ]; then
-    sort -t'|' -k4,4nr "$_f_res" 2>/dev/null | while IFS= read -r _row; do
-      printf 'APP=%s\n' "$_row"
-    done
-  fi
-
-  rm -f "$_f_pkgs" "$_f_dump" "$_f_out" "$_f_res" 2>/dev/null || true
-}
-
-cmd_art_reset_pkg() {
-  load_config
-  _pkg="$1"
-  case "$_pkg" in
-    ''|*[!A-Za-z0-9_.]*)
-      echo "ERROR=Invalid package name"
-      return 1
-      ;;
-  esac
-
-  if ! command -v pm >/dev/null 2>&1; then
-    echo "ERROR=$(t 'Không tìm thấy lệnh pm trên hệ thống.' 'pm binary not found.' '未找到系统 pm 命令。' 'Команда pm не найдена.')"
-    return 1
-  fi
-  if art_is_running; then
-    echo "WARN=$(t 'Tiến trình ART hàng loạt đang chạy, hãy chờ xong hoặc bấm Dừng trước.' 'A bulk ART job is currently running; please wait or stop it first.' '批量 ART 任务正在运行，请先等待或停止。' 'Выполняется пакетная задача ART; подождите или остановите её.')"
-    return 0
-  fi
-
-  _line="$(pm list packages -3 -f "$_pkg" 2>/dev/null | awk -v p="$_pkg" '{
-    s=$0; gsub(/\r/,"",s);
-    idx=length(s)-length(p);
-    if (idx > 0 && substr(s, idx) == "=" p) { print s; exit }
-  }')"
-  if [ -z "$_line" ]; then
-    echo "ERROR=$(t "Không tìm thấy ứng dụng người dùng: ${_pkg}" "User app not found: ${_pkg}" "未找到用户应用：${_pkg}" "Пользовательское приложение не найдено: ${_pkg}")"
-    return 1
-  fi
-
-  _raw="${_line#package:}"
-  _apk="${_raw%=*}"
-  _dir="${_apk%/*}"
-
-  _before_kb=0
-  if [ -d "$_dir/oat" ]; then
-    _before_kb="$(du -sk "$_dir/oat" 2>/dev/null | awk 'NR==1 {print $1}')"
-    case "$_before_kb" in ''|*[!0-9]*) _before_kb=0 ;; esac
-  fi
-
-  if pm delete-dexopt "$_pkg" >/dev/null 2>&1 || cmd package compile --reset "$_pkg" >/dev/null 2>&1; then
-    _after_kb=0
-    if [ -d "$_dir/oat" ]; then
-      _after_kb="$(du -sk "$_dir/oat" 2>/dev/null | awk 'NR==1 {print $1}')"
-      case "$_after_kb" in ''|*[!0-9]*) _after_kb=0 ;; esac
-    fi
-    _freed_kb=$((_before_kb - _after_kb))
-    [ "$_freed_kb" -lt 0 ] && _freed_kb=0
-    _freed_txt=""
-    if [ "$_freed_kb" -ge 1048576 ]; then
-      _fgb=$((_freed_kb / 1048576))
-      _fdec=$(( (_freed_kb % 1048576) * 10 / 1048576 ))
-      _freed_txt=" (+${_fgb}.${_fdec} GB)"
-    elif [ "$_freed_kb" -ge 1024 ]; then
-      _freed_txt=" (+$((_freed_kb / 1024)) MB)"
-    elif [ "$_freed_kb" -gt 0 ]; then
-      _freed_txt=" (+${_freed_kb} KB)"
-    fi
-    log_msg "Cleared ART compilation for ${_pkg}${_freed_txt}."
-    echo "OK=$(t "Đã xóa biên dịch ART cho ${_pkg}${_freed_txt}." "Cleared ART compilation for ${_pkg}${_freed_txt}." "已清除 ${_pkg} 的 ART 编译${_freed_txt}。" "Компиляция ART очищена для ${_pkg}${_freed_txt}.")"
-    return 0
-  fi
-
-  echo "ERROR=$(t "Không thể xóa biên dịch ART cho ${_pkg}." "Failed to clear ART compilation for ${_pkg}." "无法清除 ${_pkg} 的 ART 编译。" "Не удалось очистить компиляцию ART для ${_pkg}.")"
-  return 1
-}
-
 # =========================================================
 # 9. TỐI ƯU NHANH TOÀN DIỆN (ACTION.SH & WEBUI)
 # =========================================================
@@ -1631,11 +960,11 @@ cmd_quick_all() {
   load_config
   echo "============================================"
   echo "  RAM & Storage Optimizer v${MOD_VER} (@huyzxr)"
-  echo "  $(t 'Chế độ' 'Profile' '当前模式' 'Профиль'): ${PROFILE} · CPU=${CPU_OPT} GPU=${GPU_OPT} NET=${NET_OPT}"
+  echo "  $(t 'Chế độ' 'Profile' '当前模式' 'Профиль'): ${PROFILE} · MGLRU=${MGLRU} VMA_RA_OFF=${VMA_RA_OFF}"
   echo "============================================"
-  echo "[1/4] $(t "Đồng bộ cấu hình Kernel (${PROFILE})..." "Syncing kernel tweaks (${PROFILE})..." "同步内核优化参数（${PROFILE}）..." "Синхронизация параметров ядра (${PROFILE})...")"
+  echo "[1/4] $(t "Đồng bộ cấu hình RAM & Bộ nhớ (${PROFILE})..." "Syncing RAM & Storage kernel tweaks (${PROFILE})..." "同步内存与存储内核参数（${PROFILE}）..." "Синхронизация параметров RAM и памяти (${PROFILE})...")"
   cmd_apply --silent
-  echo "  -> $(t 'Đã đồng bộ RAM, MGLRU, UFS/F2FS, CPU WALT, GPU, TCP.' 'Synced RAM, MGLRU, UFS/F2FS, CPU WALT, GPU, TCP.' '已同步 RAM、MGLRU、UFS/F2FS、CPU WALT、GPU 与 TCP。' 'Синхронизированы RAM, MGLRU, UFS/F2FS, CPU WALT, GPU и TCP.')"
+  echo "  -> $(t 'Đã đồng bộ RAM, MGLRU & UFS/F2FS.' 'Synced RAM, MGLRU & UFS/F2FS.' '已同步 RAM、MGLRU 与 UFS/F2FS。' 'Синхронизированы RAM, MGLRU и UFS/F2FS.')"
   echo "[2/4] $(t 'Giải phóng & nén RAM / ZRAM...' 'Boosting & compacting RAM / ZRAM...' '释放并压缩 RAM / ZRAM...' 'Очистка и сжатие ОЗУ / ZRAM...')"
   _r1="$(cmd_boost_ram)"
   echo "  -> ${_r1#OK=}"
@@ -1658,7 +987,6 @@ cmd_status() {
   read_meminfo
   read_zram_mm
   detect_cpu_policies
-  _topapp="$(detect_topapp_dir)"
 
   _model="$(getprop ro.product.model 2>/dev/null || echo 'Android')"
   _brand="$(getprop ro.product.brand 2>/dev/null || echo '')"
@@ -1756,22 +1084,7 @@ cmd_status() {
     fi
   fi
 
-  # CPU WALT & GPU & TCP & Anim telemetry
-  _cpu_gov="$( [ -n "$P_LITTLE" ] && read_node "/sys/devices/system/cpu/cpufreq/$P_LITTLE/scaling_governor" || echo '' )"
-  _p0_down="$( [ -n "$P_LITTLE" ] && read_node "/sys/devices/system/cpu/cpufreq/$P_LITTLE/walt/down_rate_limit_us" || echo '' )"
-  _p3_down="$( [ -n "$P_BIG" ] && read_node "/sys/devices/system/cpu/cpufreq/$P_BIG/walt/down_rate_limit_us" || echo '' )"
-  _p7_down="$( [ -n "$P_PRIME" ] && read_node "/sys/devices/system/cpu/cpufreq/$P_PRIME/walt/down_rate_limit_us" || echo '' )"
-  _walt_up="$(read_node /proc/sys/walt/sched_upmigrate || echo '')"
-  _walt_dn="$(read_node /proc/sys/walt/sched_downmigrate || echo '')"
-  _ib_freq="$(read_node /proc/sys/walt/input_boost/input_boost_freq || echo '')"
-  _ib_ms="$(read_node /proc/sys/walt/input_boost/input_boost_ms || echo '')"
-  _sstats="$(read_node /proc/sys/kernel/sched_schedstats || echo '')"
-  _uc_min="$( [ -n "$_topapp" ] && read_node "$_topapp/cpu.uclamp.min" || echo 'N/A' )"
-  _uc_ls="$( [ -n "$_topapp" ] && read_node "$_topapp/cpu.uclamp.latency_sensitive" || echo 'N/A' )"
-
-  _gpu_gov="$(read_node /sys/class/kgsl/kgsl-3d0/devfreq/governor || echo '')"
-  _gpu_idle="$(read_node /sys/class/kgsl/kgsl-3d0/idle_timer || echo '')"
-  _gpu_bus="$(read_node /sys/class/kgsl/kgsl-3d0/bus_split || echo '')"
+  # Giám sát Nhiệt độ & Trạng thái xung nhịp (chỉ đọc cảm biến, không can thiệp CPU/GPU)
   _gpu_cur="$(hz_to_mhz "$(read_node /sys/class/kgsl/kgsl-3d0/devfreq/cur_freq || echo 0)")"
   _gpu_max="$(hz_to_mhz "$(read_node /sys/class/kgsl/kgsl-3d0/devfreq/max_freq || echo 0)")"
   _gpu_avail="$(read_node /sys/class/kgsl/kgsl-3d0/devfreq/available_frequencies || echo '')"
@@ -1782,7 +1095,6 @@ cmd_status() {
   done
   _gpu_tlvl="$(read_node /sys/class/kgsl/kgsl-3d0/thermal_pwrlevel || echo '')"
 
-  # Thermal & CPU cap telemetry (giúp phát hiện bóp xung nhiệt trực tiếp)
   _bat_temp="$(read_node /sys/class/power_supply/battery/temp || echo 0)"
   _cpu_temp_max=0
   _shell_temp=0
@@ -1811,35 +1123,6 @@ cmd_status() {
   _p7_hw_khz="$( [ -n "$P_PRIME" ] && read_node "/sys/devices/system/cpu/cpufreq/$P_PRIME/cpuinfo_max_freq" || echo 0 )"
   _p3_max_mhz=$((_p3_max_khz / 1000)); _p3_hw_mhz=$((_p3_hw_khz / 1000))
   _p7_max_mhz=$((_p7_max_khz / 1000)); _p7_hw_mhz=$((_p7_hw_khz / 1000))
-
-  _net_slow="$(read_node /proc/sys/net/ipv4/tcp_slow_start_after_idle || echo '')"
-  _net_tfo="$(read_node /proc/sys/net/ipv4/tcp_fastopen || echo '')"
-  _net_lowlat="$(read_node /proc/sys/net/ipv4/tcp_low_latency || echo '')"
-  _net_notsent="$(read_node /proc/sys/net/ipv4/tcp_notsent_lowat || echo '')"
-  _net_qdisc="$(read_node /proc/sys/net/core/default_qdisc || echo '')"
-  _net_cc="$(read_node /proc/sys/net/ipv4/tcp_congestion_control || echo '')"
-
-  _anim_win="$(get_setting_or_default global window_animation_scale 1.0)"
-  _anim_trans="$(get_setting_or_default global transition_animation_scale 1.0)"
-  _anim_dur="$(get_setting_or_default global animator_duration_scale 1.0)"
-
-  # ART compile background state
-  ART_STATE="idle"; ART_MODE=""; ART_CUR=0; ART_TOTAL=0; ART_OK=0; ART_PKG=""
-  if [ -f "$ART_STATE_FILE" ]; then
-    while IFS='=' read -r _k _v; do
-      case "$_k" in
-        ART_STATE) ART_STATE="$_v" ;;
-        ART_MODE) ART_MODE="$_v" ;;
-        ART_CUR) ART_CUR="$_v" ;;
-        ART_TOTAL) ART_TOTAL="$_v" ;;
-        ART_OK) ART_OK="$_v" ;;
-        ART_PKG) ART_PKG="$_v" ;;
-      esac
-    done < "$ART_STATE_FILE"
-    if [ "$ART_STATE" = "running" ] && ! art_is_running; then
-      ART_STATE="idle"
-    fi
-  fi
 
   cat <<EOF
 MOD_VER=$MOD_VER
@@ -1918,20 +1201,6 @@ F2FS_VALID_RATIO=$_f2fs_ratio
 F2FS_DISCARD_BLOCKS=$_f2fs_discard
 F2FS_IOSTAT=$_f2fs_iostat
 F2FS_GC_MODE=$_f2fs_gc_mode
-CPU_GOV=$_cpu_gov
-CPU_P0_DOWN_US=$_p0_down
-CPU_P3_DOWN_US=$_p3_down
-CPU_P7_DOWN_US=$_p7_down
-CPU_UPMIGRATE=$_walt_up
-CPU_DOWNMIGRATE=$_walt_dn
-CPU_INPUT_BOOST=$_ib_freq
-CPU_INPUT_MS=$_ib_ms
-SCHED_STATS=$_sstats
-UCLAMP_TOP_MIN=$_uc_min
-UCLAMP_TOP_LS=$_uc_ls
-GPU_GOV=$_gpu_gov
-GPU_IDLE_TIMER=$_gpu_idle
-GPU_BUS_SPLIT=$_gpu_bus
 GPU_CUR_MHZ=$_gpu_cur
 GPU_MAX_MHZ=$_gpu_max
 GPU_HWMAX_MHZ=$_gpu_hwmax
@@ -1943,21 +1212,6 @@ CPU_P3_MAX_MHZ=$_p3_max_mhz
 CPU_P3_HWMAX_MHZ=$_p3_hw_mhz
 CPU_P7_MAX_MHZ=$_p7_max_mhz
 CPU_P7_HWMAX_MHZ=$_p7_hw_mhz
-NET_SLOW_START=$_net_slow
-NET_TFO=$_net_tfo
-NET_LOW_LAT=$_net_lowlat
-NET_NOTSENT=$_net_notsent
-NET_QDISC=$_net_qdisc
-NET_CC=$_net_cc
-ANIM_WIN=$_anim_win
-ANIM_TRANS=$_anim_trans
-ANIM_DUR=$_anim_dur
-ART_STATE=$ART_STATE
-ART_MODE=$ART_MODE
-ART_CUR=$ART_CUR
-ART_TOTAL=$ART_TOTAL
-ART_OK=$ART_OK
-ART_PKG=$ART_PKG
 CFG_PROFILE=$PROFILE
 CFG_LANG_UI=$LANG_UI
 SYS_LANG=$(detect_sys_lang)
@@ -1965,10 +1219,6 @@ CFG_MGLRU=$MGLRU
 CFG_VMA_RA_OFF=$VMA_RA_OFF
 CFG_PHANTOM_FIX=$PHANTOM_FIX
 CFG_IO_SCHED=$IO_SCHED
-CFG_CPU_OPT=$CPU_OPT
-CFG_GPU_OPT=$GPU_OPT
-CFG_NET_OPT=$NET_OPT
-CFG_ANIM_SCALE=$ANIM_SCALE
 CFG_ZRAM_CUSTOM=$ZRAM_CUSTOM
 CFG_ZRAM_SIZE_GB=$ZRAM_SIZE_GB
 CFG_ZRAM_ALGO=$ZRAM_ALGO
@@ -1995,27 +1245,21 @@ cmd_clear_log() {
 # ROUTER
 # =========================================================
 case "$1" in
-  status)            cmd_status ;;
-  snapshot)          cmd_snapshot ;;
-  apply)             shift; cmd_apply "$@" ;;
-  set_config)        shift; cmd_set_config "$1" "$2" ;;
-  apply_zram_boot)   cmd_apply_zram boot ;;
-  apply_zram)        cmd_apply_zram manual ;;
-  boost_ram)         cmd_boost_ram ;;
-  clean_cache)       cmd_clean_cache ;;
-  trim_f2fs)         cmd_trim_f2fs ;;
-  art_cleanup)       cmd_art_cleanup ;;
-  art_compile_start) shift; cmd_art_compile_start "$1" ;;
-  art_reset_start)   cmd_art_compile_start reset ;;
-  art_compile_stop)  cmd_art_compile_stop ;;
-  art_list)          cmd_art_list ;;
-  art_reset_pkg)     shift; cmd_art_reset_pkg "$1" ;;
-  _art_worker)       shift; cmd_art_worker "$1" ;;
-  quick_all)         cmd_quick_all ;;
-  get_log)           cmd_get_log ;;
-  clear_log)         cmd_clear_log ;;
+  status)          cmd_status ;;
+  snapshot)        cmd_snapshot ;;
+  apply)           shift; cmd_apply "$@" ;;
+  set_config)      shift; cmd_set_config "$1" "$2" ;;
+  apply_zram_boot) cmd_apply_zram boot ;;
+  apply_zram)      cmd_apply_zram manual ;;
+  boost_ram)       cmd_boost_ram ;;
+  clean_cache)     cmd_clean_cache ;;
+  trim_f2fs)       cmd_trim_f2fs ;;
+  art_cleanup)     cmd_art_cleanup ;;
+  quick_all)       cmd_quick_all ;;
+  get_log)         cmd_get_log ;;
+  clear_log)       cmd_clear_log ;;
   *)
-    echo "Usage: $0 {status|snapshot|apply [profile]|set_config <k> <v>|apply_zram|boost_ram|clean_cache|trim_f2fs|art_cleanup|art_compile_start <mode>|art_compile_stop|quick_all|get_log|clear_log}"
+    echo "Usage: $0 {status|snapshot|apply [profile]|set_config <k> <v>|apply_zram|boost_ram|clean_cache|trim_f2fs|art_cleanup|quick_all|get_log|clear_log}"
     exit 1
     ;;
 esac

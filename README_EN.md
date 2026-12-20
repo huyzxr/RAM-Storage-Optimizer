@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.4.1 iOS Liquid Glass Banner" width="100%" />
+  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.5.0 iOS Liquid Glass Banner" width="100%" />
 
   <br/><br/>
 
@@ -16,7 +16,7 @@
   <br/>
 
   **[🌐 Landing Page & Interactive iOS WebUI Demo](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
-  **[⬇️ Download v2.4.1 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.4.1/RAM_Storage_Optimizer_v2.4.1_huyzxr.zip)** ·
+  **[⬇️ Download v2.5.0 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.5.0/RAM_Storage_Optimizer_v2.5.0_huyzxr.zip)** ·
   **[📜 Changelog](CHANGELOG.md)**
 
 </div>
@@ -25,38 +25,30 @@
 
 ## Overview
 
-**RAM & Storage Optimizer v2.4.1** is a 4-language (**VI · EN · 中文 · RU**) root module for **KernelSU / KernelSU Next / APatch / Magisk**, featuring an **iOS 18 / 26 Liquid Glass WebUI (Auto Light / Dark)** and precision Linux `GKI 6.1+` kernel tuning for **RAM (MGLRU, ZRAM, live UFS WB/ZHP monitor)**, **Per-App ART Compiler & Cleaner**, **UFS 4.0 / F2FS**, **TCP (`fq_codel`)**, and **Thermal-Aware Gaming**.
+**RAM & Storage Optimizer v2.5.0** is a 4-language (**VI · EN · 中文 · RU**) root module for **KernelSU / KernelSU Next / APatch / Magisk**, featuring an **iOS 18 / 26 Liquid Glass WebUI (Auto Light / Dark)** and **100% pure Linux `GKI 6.1+` kernel tuning for RAM (MGLRU, ZRAM, live UFS WB/ZHP monitor) and Storage (UFS 4.0, F2FS GC/TRIM, safe cache cleanup)**.
 
-- **Best-Only Defaults**: Only zero-tradeoff kernel optimizations are enabled out of the box — cool thermals and zero battery penalty.
+- **Pure RAM & Storage — Zero Out-of-Scope Tweaks**: Never touches CPU WALT, GPU KGSL, TCP network, Animation Scale, or ART app compilation — zero extra heat, zero battery penalty, zero ROM conflicts.
 - **Zero Daemon**: Applies parameters on boot and exits cleanly — **0 background processes**.
 - **0% Conflict Companion**: Pairs seamlessly with **[@huyzxr/Snapdragon-Perf-Engine](https://github.com/huyzxr/Snapdragon-Perf-Engine)**.
 
 ---
 
-## What's New in v2.4.1 — Compiled ART Apps Manager & Per-App Cleaner
+## What's New in v2.5.0 — Pure RAM & Storage Edition
 
-- **Compiled ART Apps List in WebUI**: Scans all AOT-compiled user apps (`speed` / `speed-profile`), sorted largest `oat/` size first, with instant package search and mode filter pills (`All` / `speed` / `speed-profile`).
-- **1-Tap Per-App Clear ART + Clear All Kept Intact**: Delete ART compilation for any individual heavy app (`pm delete-dexopt <pkg>`, reporting exact freed MB/GB) while keeping the **Clear All ART Compilation** button right above.
-- **Clear `speed-profile` vs `speed` Guide inside WebUI (4 languages)**: Explains Google AOSP origins, runtime, storage usage (`~0.3–1 GB` vs `10–20 GB`), and who should use each mode.
-- **Live Extended RAM Telemetry on ZRAM Card**: Automatically detects `backing_dev`, `bd_stat`/`zram_wb/stat`, `ZHP`, and `zram_mcomp` to display live **`UFS WB`** (written MB or `OFF (In-RAM)`), **`ZHP`**, and **`App Comp`** chips plus Kernel Inspector details.
-- **Extended RAM / Memory Fusion Guide & `lz4m` Recompression Priority**: Adds a 4-language in-UI compatibility callout (keep `Override Stock ZRAM = OFF` when system Extended RAM is ON; best 12 GB+ RAM guidance) and prioritizes lower-CPU `lz4m` over `zstd` when customizing ZRAM.
-- **1-Tap Clear ART Compilation (`pm delete-dexopt + cleanup`)**: Reclaims gigabytes of user-app AOT `.odex`/`.art` storage safely in background with live progress, Stop button, and freed-space summary — **100% safe for app data**.
-
-- **Adaptive Auto / Light / Dark Mode**: Automatically follows system appearance with an instant pill switcher in the floating glass navbar.
-- **3 Apple-Widget Telemetry Rings**: Smooth circular gauges for **Physical RAM**, **Compressed ZRAM**, and **`/data` F2FS Storage** with color alerts under load.
-- **Authentic iOS Craft**: Inset Grouped frosted glass lists, SF-Symbols-style squircle icons, spring-animated green iOS switches (`51×31px`), Segmented Controls, and Control Center 2×2 profile tiles.
-- **Live Thermal & GPU Throttling Monitor**: Real-time Battery / CPU / Skin temperature and GPU/CPU X4 clock cap indicators.
+- **Completely Removed System Smoothness Suite**: Removed CPU WALT Touch Boost & uclamp, `sched_schedstats`, Adreno GPU KGSL tweaks, TCP `fq_codel`, Animation Scale, and the ART Compiler/Apps Manager from both the engine and WebUI — cutting module ZIP size from ~67 KB down to **47 KB**.
+- **Clean Automatic Upgrade Migration**: Upgrading from `< 2.5.0` strips obsolete config keys (`CPU_OPT`, `GPU_OPT`, `NET_OPT`, `ANIM_SCALE`), restores stock animation scales if previously modified, and preserves your Profile, ZRAM, and Language settings.
+- **All Core RAM, Storage & Monitoring Features Retained**:
+  - **Adaptive Auto / Light / Dark iOS Liquid Glass UI** with **3 Apple-Widget Telemetry Rings** (RAM, ZRAM, `/data` F2FS).
+  - **Live Extended RAM Telemetry on ZRAM Card**: Displays live **`UFS WB`** (`backing_dev` written MB or `OFF (In-RAM)`), **`ZHP`**, and **`App Comp`** (`zram_mcomp`) chips plus `lz4m` priority when overriding ZRAM.
+  - **Read-Only Live Thermal & Clock Throttling Monitor**: Displays Battery / CPU / Skin temperatures and GPU Max / CPU X4 caps without modifying clocks.
 
 ---
 
 ## Key Features
 
-- **Kernel 6.1 Memory**: MGLRU (`0x0007`) + `min_ttl_ms`, Swap VMA Readahead disabled, 1-tap zero-downtime RAM compact & ZRAM recompress, optional safe ZRAM customizer (`4–16 GB`, `lz4 / zstd / lzo-rle`).
-- **UFS 4.0 & F2FS Maintenance**: Smart `read_ahead_kb` (`256 / 128 KB`), `iostats=0`, WriteBooster preserved, safe FSTRIM + 6s F2FS GC burst, and 100% safe cache/crash-log cleanup.
-- **TCP Low-Bufferbloat & ART Compiler**: `tcp_slow_start_after_idle=0`, `tcp_fastopen=3`, `tcp_notsent_lowat`, `fq_codel`, plus background ARM64 ART compilation with clear mode choice:
-  - **`speed-profile` *(Recommended)*:** Official AOSP standard (~1–3 min, ~0.3–1 GB) — pre-compiles hot code paths for ~90% of the smoothness with minimal storage impact.
-  - **`speed` *(Full / Heavy storage)*:** Compiles 100% of all user-app code (~5–15 min, **10–20 GB**) — fastest cold launch, recommended only if **> 40 GB** free (reversible anytime via **Clear ART Compilation**).
-  - *Optional:* Android already runs `speed-profile` automatically while charging overnight; these buttons let you trigger it on demand.
+- **Kernel 6.1 Memory**: MGLRU (`0x0007`) + `min_ttl_ms`, Swap VMA Readahead disabled, 1-tap zero-downtime RAM compact & ZRAM recompress, optional safe ZRAM customizer (`4–16 GB`, `lz4 / zstd / lzo-rle` with `lz4m` priority).
+- **UFS 4.0 & F2FS Maintenance**: Smart `read_ahead_kb` (`256 / 128 KB`), `iostats=0`, WriteBooster preserved, safe FSTRIM + 6s F2FS GC burst, and 100% safe cache/crash-log + `pm art cleanup` orphaned ODEX cleaner.
+- **Live Thermal Monitor & Instant Rollback**: Read-only temperature & clock cap indicator, optional Phantom Process Killer fix for Termux/chroot, and automatic factory snapshot rollback.
 
 ---
 
@@ -67,21 +59,22 @@
 | **MGLRU (`lru_gen`)** | `0x0007 · 1000 ms` | `0x0007 · 1500 ms` | `0x0007 · 500 ms` | Factory Snapshot |
 | **`vm.swappiness` / `vfs_cache`** | `80 / 80` | `130 / 65` | `40 / 100` | Factory Snapshot |
 | **`min_free` / `wm_scale`** | `24 MB / 64` | `16 MB / 48` | `32 MB / 96` | Factory Snapshot |
+| **`compaction_proactiveness`** | `10` | `15` | `0` | Factory Snapshot |
+| **Swap VMA Readahead** | `false` *(OFF)* | `false` *(OFF)* | `false` *(OFF)* | Factory Snapshot |
 | **UFS Scheduler / Read-Ahead** | `vkyber · 256 KB` | `vkyber · 128 KB` | `none · 128 KB` | Factory Snapshot |
-| **CPU WALT / GPU KGSL Boost** | OFF *(Optional)* | OFF *(Optional)* | OFF *(Perf-per-Watt)* | Factory Snapshot |
-| **TCP `slow_start` / `qdisc`** | `0 / fq_codel` | `0 / fq_codel` | `0 / fq_codel` | Factory Snapshot |
+| **F2FS `ram_thresh` / `iostats`** | `1 / 0` | `2 / 0` | `1 / 0` | Factory Snapshot |
 | **`max_cached_processes`** | `48` | `64` | `32` | Cleared |
 
 ---
 
 ## Installation & Checksum
 
-1. Download **[RAM_Storage_Optimizer_v2.4.1_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.4.1/RAM_Storage_Optimizer_v2.4.1_huyzxr.zip)**.
+1. Download **[RAM_Storage_Optimizer_v2.5.0_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.5.0/RAM_Storage_Optimizer_v2.5.0_huyzxr.zip)**.
 2. Flash in **KernelSU / APatch / Magisk** and reboot.
 3. Open **WebUI** (use **WebUI-X** on Magisk) to enjoy the iOS Liquid Glass interface and OTA `update.json` notifications.
 
 ```text
-SHA-256: f0183f8b0ea9bee8a7730028a7cf34423debbf4ad86836793c46afb16824bb5c
+SHA-256: 0ab09818902930931b64de43132ad0fa943d78406622b9efd15d789e8c6833af
 ```
 
 ---

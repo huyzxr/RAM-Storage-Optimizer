@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.4.1 iOS Liquid Glass Banner" width="100%" />
+  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.5.0 iOS Liquid Glass Banner" width="100%" />
 
   <br/><br/>
 
@@ -15,8 +15,8 @@
 
   <br/>
 
-  **[🌐 Trang Giới Thiệu & Demo WebUI iOS v2.4.1](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
-  **[⬇️ Tải Module (.zip) v2.4.1](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.4.1/RAM_Storage_Optimizer_v2.4.1_huyzxr.zip)** ·
+  **[🌐 Trang Giới Thiệu & Demo WebUI iOS v2.5.0](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
+  **[⬇️ Tải Module (.zip) v2.5.0](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.5.0/RAM_Storage_Optimizer_v2.5.0_huyzxr.zip)** ·
   **[📜 Changelog](CHANGELOG.md)**
 
 </div>
@@ -25,27 +25,22 @@
 
 ## Giới thiệu
 
-**RAM & Storage Optimizer v2.4.1** là module root đa ngôn ngữ (**Tiếng Việt · English · 简体中文 · Русский**) dành cho **KernelSU / KernelSU Next / APatch / Magisk**, trang bị **WebUI phong cách iOS 18 / 26 Liquid Glass (hỗ trợ cả Sáng & Tối tự động)** và tối ưu sâu **RAM (MGLRU, ZRAM, giám sát RAM mở rộng UFS WB/ZHP)**, **Quản lý & Xóa biên dịch ART theo từng ứng dụng**, **UFS 4.0 / F2FS**, **TCP (`fq_codel`)** cùng **Gaming ổn định FPS chống bóp nhiệt** ở cấp độ nhân Linux (`GKI 6.1+`).
+**RAM & Storage Optimizer v2.5.0** là module root đa ngôn ngữ (**Tiếng Việt · English · 简体中文 · Русский**) dành cho **KernelSU / KernelSU Next / APatch / Magisk**, trang bị **WebUI phong cách iOS 18 / 26 Liquid Glass (hỗ trợ cả Sáng & Tối tự động)** và tập trung **100% thuần tối ưu RAM (MGLRU, ZRAM, giám sát RAM mở rộng UFS WB/ZHP)** cùng **Bộ nhớ lưu trữ (UFS 4.0, F2FS GC/TRIM, dọn rác an toàn)** ở cấp độ nhân Linux (`GKI 6.1+`).
 
-- **Mặc định tinh gọn (Best-Only Defaults)**: Chỉ bật sẵn những tinh chỉnh thuần lợi ích, không tốn thêm pin, không sinh thêm nhiệt.
+- **Thuần RAM & Bộ nhớ — 0 can thiệp ngoài phạm vi**: Không chạm vào CPU WALT, GPU KGSL, TCP mạng, Animation Scale hay biên dịch ART — tuyệt đối không gây nóng máy, hao pin hay xung đột ROM.
 - **Zero Daemon**: Ghi thông số lúc khởi động rồi thoát sạch, **0 tiến trình chạy nền**.
 - **0% xung đột** khi dùng song song với module hiệu năng **[Snapdragon Perf & Game Engine](https://github.com/huyzxr/Snapdragon-Perf-Engine)** của `@huyzxr`.
 
 ---
 
-## Mới trong v2.4.1 — Danh sách ứng dụng đã biên dịch ART & Xóa biên dịch riêng từng app
+## Mới trong v2.5.0 — Phiên bản tinh gọn thuần RAM & Bộ nhớ
 
-- **Quản lý ứng dụng đã biên dịch ART ngay trong WebUI**: Tự động quét mọi ứng dụng người dùng đã biên dịch AOT (`speed` / `speed-profile`), hiển thị **tên gói, chế độ, dung lượng `oat/` chính xác** (sắp xếp nặng nhất lên đầu) kèm **ô tìm kiếm & bộ lọc theo chế độ**.
-- **Xóa biên dịch riêng từng ứng dụng + giữ nguyên nút Xóa tất cả**: Cho phép bấm **Xóa** ngay trên từng app tốn nhiều bộ nhớ (báo ngay số MB/GB giải phóng, 100% an toàn dữ liệu & không chạm app hệ thống) bên cạnh nút **Xóa hết biên dịch ART (Tất cả ứng dụng)**.
-- **Hướng dẫn chọn chế độ ART (`speed-profile` vs `speed`)**: Giải thích chi tiết ngay trong WebUI (4 ngôn ngữ) ưu/nhược điểm và mức tốn dung lượng để dễ chọn.
-- **Giám sát trực tiếp RAM mở rộng trên thẻ ZRAM**: Hiển thị chip **`UFS WB`** (trạng thái ghi xuống UFS + dung lượng thực tế đã ghi hoặc `Tắt (Thuần RAM)`), **`ZHP`** và **`Nén nền` (`zram_mcomp`)** cùng chi tiết `backing_dev` trong Kernel Inspector.
-- **Cảnh báo tương thích & tối ưu tái nén `lz4m`**: Bổ sung hộp lưu ý 4 ngôn ngữ trong WebUI giúp tránh xung đột với *RAM mở rộng (Memory Fusion)*; ưu tiên tái nén **`lz4m` trước `zstd`** (nhẹ CPU hơn) khi người dùng chủ động bật Ghi đè ZRAM.
-- **Nút 1 chạm Xóa biên dịch ART (Giải phóng bộ nhớ)**: Dùng lệnh chính chủ `pm delete-dexopt` (tự dự phòng `cmd package compile --reset`) + `pm art cleanup` cho toàn bộ ứng dụng người dùng kèm thanh tiến độ trực tiếp, nút Dừng và báo dung lượng vừa giải phóng (`+MB / +GB`) — **an toàn dữ liệu 100%**.
-
-- **Tự động Sáng / Tối (`Auto / Light / Dark`)**: Tự theo chế độ giao diện của máy và có nút chuyển nhanh ngay trên thanh kính mờ nổi.
-- **3 Vòng tròn giám sát kiểu Apple Widget**: Theo dõi trực tiếp `%` và dung lượng **RAM vật lý**, **ZRAM nén**, **Bộ nhớ `/data` F2FS** mượt mà.
-- **Ngôn ngữ thiết kế iOS nguyên bản**: Danh sách **Inset Grouped** có đường kẻ mảnh, icon squircle sắc nét dạng SF Symbols, công tắc xanh lò xo iOS (`51×31px`), Segmented Control và 4 ô chế độ kiểu Control Center.
-- **Giám sát Nhiệt độ & Cảnh báo Thermal Throttling**: Hiển thị trực tiếp nhiệt độ Pin / CPU / Vỏ máy, xung trần GPU (`1100 MHz`) và CPU X4.
+- **Gỡ bỏ hoàn toàn mục "Tăng độ mượt hệ thống"**: Xóa sạch CPU WALT Touch Boost & uclamp, `sched_schedstats`, GPU Adreno KGSL, TCP `fq_codel`, Animation Scale và bộ công cụ Biên dịch / Quản lý ART khỏi cả lõi engine lẫn WebUI (giảm dung lượng gói `.zip` từ ~67 KB xuống **47 KB**).
+- **Tự động dọn cấu hình cũ khi nâng cấp**: Nếu nâng cấp từ bản `< 2.5.0`, trình cài đặt tự xóa các khóa cũ (`CPU_OPT`, `GPU_OPT`, `NET_OPT`, `ANIM_SCALE`), hoàn nguyên hoạt ảnh về mặc định gốc nếu từng chỉnh, đồng thời giữ trọn Profile, ZRAM và ngôn ngữ của bạn.
+- **Giữ nguyên các tính năng cốt lõi mạnh nhất**:
+  - **Tự động Sáng / Tối (`Auto / Light / Dark`)** & **3 Vòng tròn giám sát kiểu Apple Widget** cho **RAM vật lý**, **ZRAM nén**, **Bộ nhớ `/data` F2FS**.
+  - **Giám sát trực tiếp RAM mở rộng trên thẻ ZRAM**: Hiển thị chip **`UFS WB`** (trạng thái ghi xuống UFS + dung lượng thực tế hoặc `Tắt (Thuần RAM)`), **`ZHP`** và **`Nén nền` (`zram_mcomp`)** cùng `lz4m` priority khi bật Ghi đè ZRAM.
+  - **Giám sát Nhiệt độ & Trạng thái xung nhịp (chỉ đọc cảm biến)**: Hiển thị trực tiếp nhiệt độ Pin / CPU / Vỏ máy, xung trần GPU và CPU X4 để theo dõi thermal throttling.
 
 ---
 
@@ -61,20 +56,12 @@
 ### 2. Bộ nhớ lưu trữ UFS 4.0 & F2FS + Dọn rác an toàn 100%
 - Tinh chỉnh `read_ahead_kb` thông minh (`256 / 128 KB`), tắt `iostats` giảm tải CPU, giữ nguyên **UFS WriteBooster**.
 - **FSTRIM & F2FS GC burst 6 giây** an toàn (luôn tự trả `gc_urgent=0` qua `trap`).
-- **Dọn cache & log rác an toàn**: Chỉ chạy `pm trim-caches`, dọn nội dung `Android/data/*/cache/`, xóa crash log (`tombstones`, `anr`, `dropbox`) và `pm art cleanup`. Tuyệt đối không xóa ảnh, video, đăng nhập, `code_cache` hay `Android/obb`.
+- **Dọn cache, log rác & tệp ODEX thừa an toàn**: Chỉ chạy `pm trim-caches`, dọn nội dung `Android/data/*/cache/`, xóa crash log (`tombstones`, `anr`, `dropbox`) và `pm art cleanup`. Tuyệt đối không xóa ảnh, video, đăng nhập, `code_cache` hay `Android/obb`.
 
-### 3. Độ mượt hệ thống, TCP `fq_codel` & ART Compiler
-- **TCP chống nghẽn (Bật mặc định)**: `tcp_slow_start_after_idle=0`, `tcp_fastopen=3`, `tcp_notsent_lowat` & `default_qdisc=fq_codel` giúp giảm bufferbloat và đỡ vọt ping khi mạng bận.
-- **ART ARM64 Compiler chạy nền**: Hỗ trợ **Nhanh (`speed-profile`)**, **Tối đa (`speed`)** và **Xóa biên dịch ART (`pm delete-dexopt`)** kèm thanh tiến độ trực tiếp và nút Dừng:
-
-| Chế độ ART | Cơ chế (Chuẩn Google AOSP) | Thời gian & Bộ nhớ | Ai nên dùng? |
-| :--- | :--- | :---: | :--- |
-| **`speed-profile`** *(Khuyên dùng)* | Chỉ biên dịch trước phần code bạn **hay dùng nhất** (giống Android tự chạy khi sạc đêm). | ~1–3 phút · **~0,3–1 GB** | **Đa số người dùng** — đạt ~90% độ mượt mà rất nhẹ bộ nhớ. |
-| **`speed`** *(Nâng cao)* | Biên dịch **100% toàn bộ code** mọi app người dùng sang mã máy ARM64. | ~5–15 phút · **10–20 GB** | Chỉ khi ổ cứng **còn trống > 40 GB** và muốn tốc độ mở app tối đa. |
-| **Xóa biên dịch ART** | Xóa tệp AOT (`.odex`/`.art`) của app người dùng, **100% an toàn dữ liệu**. | ~10–30 giây · **Giải phóng vài–20 GB** | Khi muốn lấy lại dung lượng sau khi chạy `speed`. |
-
-> *Lưu ý:* Không bắt buộc phải bấm — Android vẫn tự chạy `speed-profile` khi bạn cắm sạc qua đêm. Khi chạy `speed-profile`, một số app chưa từng mở (chưa có hồ sơ `.prof`) hoặc app không có mã DEX sẽ giữ ở mức `verify` (chưa biên dịch), nên số app hiện trong danh sách *Ứng dụng đã biên dịch ART* (ví dụ `95/122`) ít hơn tổng số app là hoàn toàn bình thường.
-- **CPU WALT Touch Boost / GPU KGSL / Animation Scale**: Tắt mặc định để tối đa hóa sự mát máy & ổn định FPS; có thể bật tùy chọn ngay trong WebUI.
+### 3. Giám sát trực tiếp & Khôi phục 1 chạm
+- **Giám sát Nhiệt độ & Xung nhịp**: Chỉ đọc cảm biến Pin / CPU / Vỏ máy, GPU Max và CPU X4 — hoàn toàn không can thiệp tần số.
+- **Chống kill tiến trình nền (Phantom Procs — Tùy chọn)**: Gỡ giới hạn 32 tiến trình con Android cho Termux / Linux chroot.
+- **Chụp thông số gốc tự động**: Tự lưu snapshot ngay lần đầu chạy và hoàn nguyên toàn bộ RAM, MGLRU, UFS, F2FS chỉ bằng 1 chạm.
 
 ---
 
@@ -86,9 +73,9 @@
 | **`vm.swappiness` / `vfs_cache`** | `80 / 80` | `130 / 65` | `40 / 100` | Theo máy gốc |
 | **`min_free` / `wm_scale`** | `24 MB / 64` | `16 MB / 48` | `32 MB / 96` | Theo máy gốc |
 | **`compaction_proactiveness`** | `10` | `15` | `0` | Theo máy gốc |
+| **Swap VMA Readahead** | `false` *(Tắt)* | `false` *(Tắt)* | `false` *(Tắt)* | Theo máy gốc |
 | **UFS Scheduler / Read-Ahead** | `vkyber · 256 KB` | `vkyber · 128 KB` | `none · 128 KB` | Theo máy gốc |
-| **CPU WALT / GPU KGSL Boost** | Tắt mặc định *(Tùy chọn)* | Tắt mặc định *(Tùy chọn)* | Tắt mặc định *(Perf/Watt)* | Theo máy gốc |
-| **TCP `slow_start` / `qdisc`** | `0 / fq_codel` | `0 / fq_codel` | `0 / fq_codel` | Theo máy gốc |
+| **F2FS `ram_thresh` / `iostats`** | `1 / 0` | `2 / 0` | `1 / 0` | Theo máy gốc |
 | **`max_cached_processes`** | `48` | `64` | `32` | Xóa ghi đè |
 
 ---
@@ -103,12 +90,12 @@
 
 ## Cài đặt & Xác thực (Checksum)
 
-1. Tải **[RAM_Storage_Optimizer_v2.4.1_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.4.1/RAM_Storage_Optimizer_v2.4.1_huyzxr.zip)**.
+1. Tải **[RAM_Storage_Optimizer_v2.5.0_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.5.0/RAM_Storage_Optimizer_v2.5.0_huyzxr.zip)**.
 2. Flash trực tiếp trong **KernelSU / APatch / Magisk** rồi khởi động lại máy.
 3. Mở **WebUI** để điều khiển bằng giao diện iOS Liquid Glass (trên Magisk dùng kèm **WebUI-X**).
 
 ```text
-SHA-256: f0183f8b0ea9bee8a7730028a7cf34423debbf4ad86836793c46afb16824bb5c
+SHA-256: 0ab09818902930931b64de43132ad0fa943d78406622b9efd15d789e8c6833af
 ```
 
 ---

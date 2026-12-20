@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# customize.sh — RAM & Storage Optimizer v2.4.1 (@huyzxr) · VI / EN / 中文 / RU
+# customize.sh — RAM & Storage Optimizer v2.5.0 (@huyzxr) · VI / EN / 中文 / RU
 
 _loc="$(getprop persist.sys.locale 2>/dev/null)"
 [ -z "$_loc" ] && _loc="$(getprop persist.sys.language 2>/dev/null)"
@@ -21,8 +21,8 @@ t() {
 }
 
 ui_print "================================================"
-ui_print "  RAM & Storage Optimizer v2.4.1 (VI/EN/中文/RU)"
-ui_print "  iOS Liquid Glass UI · Thermal-Aware · @huyzxr "
+ui_print "  RAM & Storage Optimizer v2.5.0 (VI/EN/中文/RU)"
+ui_print "  iOS Liquid Glass UI · Pure RAM & Storage      "
 ui_print "================================================"
 
 MODEL="$(getprop ro.product.model 2>/dev/null)"
@@ -71,11 +71,20 @@ set_perm "$MODPATH/uninstall.sh" 0 0 0755
 
 DATA_DIR="/data/adb/ram_storage_opt"
 CFG="$DATA_DIR/config.conf"
+SNAP="$DATA_DIR/stock_snapshot.conf"
 mkdir -p "$DATA_DIR" 2>/dev/null
 
-# Chỉ bật mặc định các tính năng thuần lợi ích (không tốn pin / không gây nóng):
-# MGLRU=1, VMA_RA_OFF=1, NET_OPT=1, sched_schedstats=0, UFS/F2FS tuning.
-# Tắt mặc định các tùy chọn có thể ảnh hưởng pin/nhiệt/thói quen: CPU_OPT=0, GPU_OPT=0, ANIM_SCALE=stock.
+# Dừng tiến trình ART nền cũ (nếu có từ bản < 2.5.0) và dọn file tạm
+if [ -f "$DATA_DIR/art_job.pid" ]; then
+  _old_pid="$(cat "$DATA_DIR/art_job.pid" 2>/dev/null | tr -d ' \n\r')"
+  case "$_old_pid" in
+    ''|*[!0-9]*) ;;
+    *) kill "$_old_pid" 2>/dev/null || true ;;
+  esac
+fi
+rm -f "$DATA_DIR/art_job.pid" "$DATA_DIR/art_job.state" 2>/dev/null || true
+
+# Cấu hình thuần tối ưu RAM, ZRAM & Bộ nhớ lưu trữ UFS/F2FS
 if [ ! -f "$CFG" ]; then
   cat <<'EOF' > "$CFG"
 PROFILE=balanced
@@ -84,38 +93,39 @@ MGLRU=1
 VMA_RA_OFF=1
 PHANTOM_FIX=0
 IO_SCHED=auto
-CPU_OPT=0
-GPU_OPT=0
-NET_OPT=1
-ANIM_SCALE=stock
 ZRAM_CUSTOM=0
 ZRAM_SIZE_GB=12
 ZRAM_ALGO=lz4
-OPT_DEFAULTS_V22=1
+PURE_RAM_V25=1
 EOF
-  ui_print "- $(t 'Đã tạo cấu hình tối ưu nhất v2.2.0 (chỉ bật tính năng thuần lợi ích)' 'Created v2.2.0 best-only default config' '已创建 v2.2.0 精简默认配置（仅开启无副作用核心优化）' 'Создана оптимальная конфигурация v2.2.0 (только лучшие опции по умолчанию)')"
+  ui_print "- $(t 'Đã tạo cấu hình mặc định thuần RAM & Bộ nhớ v2.5.0' 'Created pure RAM & Storage v2.5.0 default config' '已创建 v2.5.0 纯净内存与存储默认配置' 'Создана чистая конфигурация RAM и памяти v2.5.0')"
 else
-  # Di chuyển 1 lần từ bản < 2.2.0 sang mặc định sạch/mát hơn (giữ nguyên Profile, Ngôn ngữ, ZRAM...)
-  if ! grep -q '^OPT_DEFAULTS_V22=1$' "$CFG" 2>/dev/null; then
-    grep -v -E '^(CPU_OPT|GPU_OPT|ANIM_SCALE|OPT_DEFAULTS_V22)=' "$CFG" > "${CFG}.tmp" 2>/dev/null || true
+  # Di chuyển 1 lần từ bản < 2.5.0: gỡ bỏ khóa tăng độ mượt cũ (CPU/GPU/TCP/Anim)
+  if ! grep -q '^PURE_RAM_V25=1$' "$CFG" 2>/dev/null; then
+    _old_anim="$(grep '^ANIM_SCALE=' "$CFG" 2>/dev/null | head -n 1 | cut -d= -f2)"
+    if [ -n "$_old_anim" ] && [ "$_old_anim" != "stock" ] && command -v settings >/dev/null 2>&1; then
+      _aw="1.0"; _at="1.0"; _ad="1.0"
+      if [ -f "$SNAP" ]; then
+        _v="$(grep '^STK_ANIM_WIN=' "$SNAP" 2>/dev/null | head -n 1 | cut -d= -f2)"; [ -n "$_v" ] && _aw="$_v"
+        _v="$(grep '^STK_ANIM_TRANS=' "$SNAP" 2>/dev/null | head -n 1 | cut -d= -f2)"; [ -n "$_v" ] && _at="$_v"
+        _v="$(grep '^STK_ANIM_DUR=' "$SNAP" 2>/dev/null | head -n 1 | cut -d= -f2)"; [ -n "$_v" ] && _ad="$_v"
+      fi
+      settings put global window_animation_scale "$_aw" >/dev/null 2>&1 || true
+      settings put global transition_animation_scale "$_at" >/dev/null 2>&1 || true
+      settings put global animator_duration_scale "$_ad" >/dev/null 2>&1 || true
+    fi
+    grep -v -E '^(CPU_OPT|GPU_OPT|NET_OPT|ANIM_SCALE|OPT_DEFAULTS_V22|PURE_RAM_V25)=' "$CFG" > "${CFG}.tmp" 2>/dev/null || true
     mv "${CFG}.tmp" "$CFG" 2>/dev/null || true
-    cat <<'EOF' >> "$CFG"
-CPU_OPT=0
-GPU_OPT=0
-ANIM_SCALE=stock
-OPT_DEFAULTS_V22=1
-EOF
-    ui_print "- $(t 'Đã cập nhật lên mặc định tối ưu mới v2.2.0 (tắt sẵn CPU/GPU Boost tránh nóng)' 'Migrated to cooler v2.2.0 defaults (CPU/GPU Boost now optional OFF)' '已迁移至更凉爽的 v2.2.0 默认配置（CPU/GPU 加速改为默认关闭）' 'Применены оптимальные настройки v2.2.0 (буст CPU/GPU теперь опционально ВЫКЛ)')"
+    echo "PURE_RAM_V25=1" >> "$CFG"
+    ui_print "- $(t 'Đã dọn cấu hình cũ lên v2.5.0 thuần RAM & Bộ nhớ (giữ nguyên Profile/ZRAM/Ngôn ngữ)' 'Migrated existing config to pure RAM & Storage v2.5.0 (preserved Profile/ZRAM/Language)' '已清理旧配置并迁移至 v2.5.0 纯净内存与存储版（保留模式/ZRAM/语言）' 'Конфигурация обновлена до v2.5.0 (сохранены профиль/ZRAM/язык)')"
   else
-    ui_print "- $(t 'Giữ nguyên cấu hình người dùng hiện tại' 'Preserved your existing v2.2.0+ configuration' '已保留当前自定义配置' 'Текущие настройки сохранены')"
+    ui_print "- $(t 'Giữ nguyên cấu hình người dùng hiện tại' 'Preserved your existing v2.5.0+ configuration' '已保留当前自定义配置' 'Текущие настройки сохранены')"
   fi
   grep -q '^LANG_UI=' "$CFG" 2>/dev/null || echo "LANG_UI=auto" >> "$CFG"
-  grep -q '^NET_OPT=' "$CFG" 2>/dev/null || echo "NET_OPT=1" >> "$CFG"
 fi
 
 ui_print ""
-ui_print "=== $(t 'MỚI TRONG v2.4.1' 'NEW IN v2.4.1' 'v2.4.1 更新亮点' 'НОВОЕ В v2.4.1') ==="
-ui_print "+ $(t 'Hiển thị rõ tỷ lệ app đã biên dịch / tổng app (vd 95/122) kèm giải thích lý do các app còn lại ở mức verify (chưa có .prof cho speed-profile)' 'Shows compiled/total user-app ratio (e.g. 95/122) with clear explanation why remaining apps stay at verify (missing .prof for speed-profile)' '清晰显示已编译/总应用数（如 95/122），并说明其余应用保持 verify 的原因（缺少 .prof 或无 DEX）' 'Показывает соотношение скомпилированных/всех приложений (напр. 95/122) и объясняет, почему остальные в статусе verify')"
-ui_print "+ $(t 'Sửa hiển thị dung lượng app nhỏ dưới 1 MB sang đơn vị KB chính xác thay vì 0 MB' 'Improved small oat size display (<1 MB now shows exact KB instead of 0 MB)' '优化小于 1 MB 的 oat 体积显示为精确 KB，不再显示 0 MB' 'Уточнено отображение малых размеров oat (<1 МБ теперь в КБ вместо 0 МБ)')"
-ui_print "+ $(t 'Giữ trọn quản lý & xóa biên dịch ART từng app, Xóa hết ART, giám sát UFS WB/ZHP & giao diện iOS 18/26 Liquid Glass' 'Keeps per-app ART cleaner, Clear All ART, live UFS WB/ZHP monitor & iOS 18/26 Liquid Glass UI' '保留分应用 ART 清除、全部清除、UFS WB/ZHP 实时监控与 iOS 18/26 液态玻璃界面' 'Сохранены очистка ART по приложениям, полная очистка, мониторинг UFS WB/ZHP и iOS Liquid Glass UI')"
+ui_print "=== $(t 'MỚI TRONG v2.5.0' 'NEW IN v2.5.0' 'v2.5.0 更新亮点' 'НОВОЕ В v2.5.0') ==="
+ui_print "+ $(t 'Gỡ bỏ hoàn toàn mục Tăng độ mượt hệ thống (CPU WALT, GPU KGSL, TCP mạng, Animation Scale, Biên dịch ART) — tập trung 100% vào RAM, ZRAM & Bộ nhớ UFS/F2FS' 'Completely removed the System Smoothness suite (CPU WALT, GPU KGSL, TCP network, Animation Scale, ART compiler) — 100% focused on RAM, ZRAM & UFS/F2FS Storage' '彻底移除系统流畅度模块（CPU WALT、GPU KGSL、TCP 网络、动画缩放与 ART 编译），100% 专注内存、ZRAM 与 UFS/F2FS 存储优化' 'Полностью удалён раздел плавности системы (CPU WALT, GPU KGSL, сеть TCP, анимации и компилятор ART) — 100% фокус на RAM, ZRAM и UFS/F2FS')"
+ui_print "+ $(t 'Giữ trọn giám sát Nhiệt độ & Xung nhịp, giám sát RAM mở rộng (UFS WB/ZHP), 4 chế độ tối ưu & Dọn dẹp 1 chạm an toàn 100%' 'Keeps live Thermal & Clock monitor, Extended RAM (UFS WB/ZHP) telemetry, 4 profiles & 100% safe 1-tap cleanup' '保留实时温度与频率监控、内存融合（UFS WB/ZHP）状态、4 种模式与一键安全清理' 'Сохранены мониторинг температуры и частот, контроль Расширения ОЗУ (UFS WB/ZHP), 4 профиля и безопасная очистка')"
 ui_print "================================================"

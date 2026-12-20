@@ -6,7 +6,6 @@ ENGINE="$MODDIR/bin/ramopt.sh"
 DATA_DIR="/data/adb/ram_storage_opt"
 
 if [ -f "$ENGINE" ]; then
-  sh "$ENGINE" art_compile_stop >/dev/null 2>&1 || true
   sh "$ENGINE" apply stock >/dev/null 2>&1 || true
 fi
 

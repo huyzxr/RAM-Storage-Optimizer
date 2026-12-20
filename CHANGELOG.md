@@ -1,5 +1,15 @@
 # Changelog — RAM & Storage Optimizer
 
+## v2.5.0 (2026-12-20) — Pure RAM & Storage Edition (Removed System Smoothness Suite)
+- **Gỡ bỏ hoàn toàn toàn bộ mục "Tăng độ mượt hệ thống" khỏi cả lõi engine (`ramopt.sh`) lẫn WebUI (`webroot/index.html`) và trang GitHub Pages**:
+  - Xóa hoàn toàn các tinh chỉnh không thuộc phạm vi RAM/Bộ nhớ: **CPU WALT Touch Boost & uclamp**, **`sched_schedstats`**, **GPU Adreno KGSL (`idle_timer` / `bus_split`)**, **Giảm độ trễ mạng TCP (`fq_codel`, TFO, slow_start)**, **Tốc độ hoạt ảnh giao diện (Animation Scale)** và **Bộ công cụ Biên dịch / Quản lý ART (`speed-profile`, `speed`, danh sách app ART)**.
+  - Gỡ bỏ dải `Độ mượt hệ thống`, nhãn `WALT/GPU` và các dòng WALT/GPU/TCP trong **Kernel Inspector** — rút gọn dung lượng gói `.zip` từ ~67 KB xuống ~47 KB, nhẹ và sạch hơn hẳn.
+  - Khi nâng cấp từ bản `< 2.5.0`, `customize.sh` tự động dọn khóa cấu hình cũ (`CPU_OPT`, `GPU_OPT`, `NET_OPT`, `ANIM_SCALE`), khôi phục lại tỷ lệ hoạt ảnh gốc nếu trước đó đã thay đổi, đồng thời giữ nguyên Profile, ngôn ngữ và cấu hình RAM/ZRAM/UFS của người dùng.
+- **Giữ trọn 100% tính năng cốt lõi thuần RAM & Bộ nhớ + Giám sát Nhiệt độ**:
+  - **RAM & ZRAM**: MGLRU (`0x0007`), tắt Swap VMA Readahead, 4 chế độ (`Cân bằng`, `Đa nhiệm tối đa`, `Gaming Ổn định FPS` thuần RAM/I/O, `Mặc định gốc`), giải phóng & nén RAM/ZRAM tức thì, cấu hình ZRAM tùy chỉnh an toàn (`lz4m` priority) và giám sát trực tiếp RAM mở rộng (`UFS WB / ZHP / zram_mcomp`).
+  - **Bộ nhớ UFS 4.0 & F2FS**: Tinh chỉnh `scheduler`, `read_ahead_kb`, tắt `iostats`, giữ WriteBooster, `FSTRIM` + F2FS GC 6 giây an toàn, dọn cache/crash log an toàn và nút `Dọn rác ART` (`pm art cleanup`) gỡ tệp ODEX thừa.
+  - **Giám sát Nhiệt độ & Xung nhịp (chỉ đọc cảm biến)**: Giữ lại khung hiển thị Pin / CPU / Vỏ máy, GPU Max và CPU X4 để theo dõi thermal throttling trực tiếp trong giao diện **iOS 18/26 Liquid Glass (Auto / Light / Dark, 4 ngôn ngữ VI / EN / 中文 / RU)**.
+
 ## v2.4.1 (2026-12-13) — Compiled/Total ART Ratio Explanation & Exact KB Display
 - **Giải thích trực quan lý do số app đã biên dịch nhỏ hơn tổng số app (đủ 4 ngôn ngữ `VI / EN / 中文 / RU`)**:
   - `cmd_art_list` xuất thêm `TOTAL_USER_APPS` và `TOTAL_UNCOMPILED`, hiển thị ngay tỷ lệ **`đã biên dịch / tổng app`** (ví dụ `95/122 · 4.31 GB`) kèm khung thông tin xanh giải thích rõ các app còn lại ở trạng thái `verify` vì chưa mở dùng để tạo hồ sơ `.prof` cho `speed-profile` hoặc không có mã DEX — hoàn toàn bình thường.

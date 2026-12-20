@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.4.1 iOS Liquid Glass Banner" width="100%" />
+  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.5.0 iOS Liquid Glass Banner" width="100%" />
 
   <br/><br/>
 
@@ -16,7 +16,7 @@
   <br/>
 
   **[🌐 展示页面与 iOS WebUI 交互演示](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
-  **[⬇️ 下载 v2.4.1 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.4.1/RAM_Storage_Optimizer_v2.4.1_huyzxr.zip)** ·
+  **[⬇️ 下载 v2.5.0 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.5.0/RAM_Storage_Optimizer_v2.5.0_huyzxr.zip)** ·
   **[📜 更新日志](CHANGELOG.md)**
 
 </div>
@@ -25,48 +25,41 @@
 
 ## 简介
 
-**RAM & Storage Optimizer v2.4.1** 是一款支持四语（**Tiếng Việt · English · 简体中文 · Русский**）的 **KernelSU / APatch / Magisk** 内核级优化模块，采用 **iOS 18 / 26 液态玻璃风格 WebUI（支持自动 / 浅色 / 深色模式）**，专注 **RAM (MGLRU、ZRAM、内存融合 UFS 写回/ZHP 实时监控)**、**分应用 ART 编译管理与清除**、**UFS 4.0 / F2FS**、**TCP (`fq_codel`)** 与 **温控稳帧游戏模式**。
+**RAM & Storage Optimizer v2.5.0** 是一款支持四语（**Tiếng Việt · English · 简体中文 · Русский**）的 **KernelSU / APatch / Magisk** 内核级优化模块，采用 **iOS 18 / 26 液态玻璃风格 WebUI（支持自动 / 浅色 / 深色模式）**，**100% 纯净专注 RAM（MGLRU、ZRAM、内存融合 UFS 写回/ZHP 实时监控）与存储（UFS 4.0、F2FS GC/TRIM、安全清理）**。
 
-- **零副作用精简默认**：仅默认开启真正有效的内核优化项，不增加发热或耗电。
+- **纯净内存与存储优化**：绝不干预 CPU WALT、GPU KGSL、TCP 网络、界面动画缩放或 ART 应用编译，不增加发热与耗电。
 - **Zero Daemon 零后台**：开机应用后立即退出，0 常驻进程。
 - **0% 冲突黄金搭档**：可与 **[@huyzxr/Snapdragon-Perf-Engine](https://github.com/huyzxr/Snapdragon-Perf-Engine)** 完美共存。
 
 ---
 
-## v2.4.1 更新亮点 — 已编译 ART 应用列表与单个应用一键清除
+## v2.5.0 更新亮点 — 纯净 RAM 与存储精简版
 
-- **WebUI 新增「已编译的 ART 应用」管理面板**：自动扫描已进行 AOT 编译（`speed` / `speed-profile`）的用户应用，按 `oat/` 体积从大到小排列，支持**包名搜索与按模式筛选**。
-- **支持单个应用清除 + 保留一键清除全部**：可精准清除单个高占用应用的 ART 编译文件并显示释放空间，同时保留上方「清除全部 ART 编译」按钮。
-- **内置 `speed-profile` 与 `speed` 对比说明（4 语言）**：直观展示原理、耗时与空间占用（`~0.3–1 GB` vs `10–20 GB`）。
-- **ZRAM 卡片新增内存融合实时状态**：自动读取 `backing_dev`、`zram_wb/stat`、`ZHP` 与 `zram_mcomp`，同屏显示 **`UFS 写回`**（已写容量或`关（纯内存）`）、**`ZHP`** 与 **`后台压缩`** 状态。
-- **4 语言内存融合兼容建议 & `lz4m` 优先重压缩**：WebUI 内置 12 GB+ 运存最佳设置建议（开启系统内存融合时建议保持「覆盖默认 ZRAM = 关闭」），并在自定义 ZRAM 时优先采用更低 CPU 负载的 `lz4m` 重压缩。
-- **一键清除 ART 编译（释放存储空间）**：调用系统原生 `pm delete-dexopt`（旧系统自动回退 `--reset`）+ `pm art cleanup`，后台安全清除用户应用 AOT 编译文件并实时显示进度与释放容量，**100% 不丢失应用数据**。
-
-- **自动 / 浅色 / 深色三态主题**：跟随系统自动切换，亦可在悬浮毛玻璃顶栏一键切换。
-- **Apple 小组件风格三环监控**：直观显示 **物理内存 RAM**、**ZRAM 交换** 与 **`/data` F2FS 存储** 的实时占用。
-- **原汁原味 iOS 设计语言**：Inset Grouped 分组玻璃卡片、SF 风格圆角矩形图标、绿色弹簧开关 (`51×31px`)、分段控制器与控制中心 2×2 模式卡片。
-- **实时温度与 GPU 降频监控**：同屏监测电池/CPU/机身温度及 GPU/CPU X4 上限频率。
+- **彻底移除「系统流畅度增强」模块**：从核心脚本与 WebUI 中完整移除 CPU WALT 触控加速与 uclamp、`sched_schedstats`、Adreno GPU KGSL、TCP `fq_codel`、动画缩放与 ART 编译/管理面板，安装包体积由 ~67 KB 精简至 **47 KB**。
+- **平滑无感升级迁移**：从 `< 2.5.0` 升级时自动清理旧配置键（`CPU_OPT`、`GPU_OPT`、`NET_OPT`、`ANIM_SCALE`）并还原被修改过的动画缩放，完整保留你的模式、ZRAM 与语言设置。
+- **完整保留所有核心能力与监控**：
+  - **自动 / 浅色 / 深色 iOS 液态玻璃界面** 与 **Apple 小组件风格三环监控**（RAM / ZRAM / `/data` F2FS）。
+  - **ZRAM 卡片内存融合实时监控**：显示 **`UFS 写回`**、**`ZHP`** 与 **`后台压缩`** 状态，自定义 ZRAM 优先 `lz4m` 重压缩。
+  - **只读实时温度与频率监控**：保留电池 / CPU / 机身温度以及 GPU Max / CPU X4 频率监控，只读不干预。
 
 ---
 
 ## 核心特性
 
 - **Kernel 6.1 内存调优**：MGLRU (`0x0007`)、关闭 Swap VMA 预读、一键无重启内存整理与 ZRAM 重压缩、安全自定义 ZRAM（默认关闭保留原厂 ZHP）。
-- **UFS 4.0 & F2FS 维护**：智能 `read_ahead_kb` (`256 / 128 KB`)、关闭 `iostats`、保留 WriteBooster、FSTRIM + 6 秒安全 F2FS GC、100% 安全缓存与崩溃日志清理。
-- **TCP 低缓冲膨胀与 ART 编译**：`tcp_slow_start_after_idle=0`、`TFO=3`、`fq_codel`，支持后台 ARM64 ART 编译：
-  - **`speed-profile`（推荐）**：Google AOSP 官方标准（约 1–3 分钟、占 ~0.3–1 GB），仅编译常用代码路径，兼顾流畅与省空间。
-  - **`speed`（全量 / 占空间大）**：100% 全量编译用户应用（约 5–15 分钟、**占 10–20 GB**），仅建议剩余空间 **> 40 GB** 时使用，随时可点**清除 ART 编译**一键恢复。
+- **UFS 4.0 & F2FS 维护**：智能 `read_ahead_kb` (`256 / 128 KB`)、关闭 `iostats`、保留 WriteBooster、FSTRIM + 6 秒安全 F2FS GC、100% 安全缓存/崩溃日志与 `pm art cleanup` 残留清理。
+- **实时温度监控与一键还原**：只读监测温控降频、可选解除 Phantom Procs 限制（适配 Termux/chroot）与原厂快照一键还原。
 
 ---
 
 ## 安装与校验
 
-1. 下载 **[RAM_Storage_Optimizer_v2.4.1_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.4.1/RAM_Storage_Optimizer_v2.4.1_huyzxr.zip)**。
+1. 下载 **[RAM_Storage_Optimizer_v2.5.0_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.5.0/RAM_Storage_Optimizer_v2.5.0_huyzxr.zip)**。
 2. 在 **KernelSU / APatch / Magisk** 中刷入并重启。
-3. 打开 **WebUI**（Magisk 可配合 **WebUI-X**）体验全新 iOS 液态玻璃面板。
+3. 打开 **WebUI**（Magisk 可配合 **WebUI-X**）体验纯净 iOS 液态玻璃面板。
 
 ```text
-SHA-256: f0183f8b0ea9bee8a7730028a7cf34423debbf4ad86836793c46afb16824bb5c
+SHA-256: 0ab09818902930931b64de43132ad0fa943d78406622b9efd15d789e8c6833af
 ```
 
 ---
