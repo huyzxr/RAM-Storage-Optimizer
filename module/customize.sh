@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# customize.sh — RAM & Storage Optimizer v2.5.0 (@huyzxr) · VI / EN / 中文 / RU
+# customize.sh — RAM & Storage Optimizer v2.6.0 (@huyzxr) · VI / EN / 中文 / RU
 
 _loc="$(getprop persist.sys.locale 2>/dev/null)"
 [ -z "$_loc" ] && _loc="$(getprop persist.sys.language 2>/dev/null)"
@@ -21,8 +21,8 @@ t() {
 }
 
 ui_print "================================================"
-ui_print "  RAM & Storage Optimizer v2.5.0 (VI/EN/中文/RU)"
-ui_print "  iOS Liquid Glass UI · Pure RAM & Storage      "
+ui_print "  RAM & Storage Optimizer v2.6.0 (VI/EN/中文/RU)"
+ui_print "  iOS Liquid Glass UI · Zero-Stall RAM & Storage"
 ui_print "================================================"
 
 MODEL="$(getprop ro.product.model 2>/dev/null)"
@@ -91,6 +91,7 @@ PROFILE=balanced
 LANG_UI=auto
 MGLRU=1
 VMA_RA_OFF=1
+OOM_RANKER=1
 PHANTOM_FIX=0
 IO_SCHED=auto
 ZRAM_CUSTOM=0
@@ -98,7 +99,7 @@ ZRAM_SIZE_GB=12
 ZRAM_ALGO=lz4
 PURE_RAM_V25=1
 EOF
-  ui_print "- $(t 'Đã tạo cấu hình mặc định thuần RAM & Bộ nhớ v2.5.0' 'Created pure RAM & Storage v2.5.0 default config' '已创建 v2.5.0 纯净内存与存储默认配置' 'Создана чистая конфигурация RAM и памяти v2.5.0')"
+  ui_print "- $(t 'Đã tạo cấu hình mặc định thuần RAM & Bộ nhớ v2.6.0' 'Created pure RAM & Storage v2.6.0 default config' '已创建 v2.6.0 纯净内存与存储默认配置' 'Создана чистая конфигурация RAM и памяти v2.6.0')"
 else
   # Di chuyển 1 lần từ bản < 2.5.0: gỡ bỏ khóa tăng độ mượt cũ (CPU/GPU/TCP/Anim)
   if ! grep -q '^PURE_RAM_V25=1$' "$CFG" 2>/dev/null; then
@@ -117,15 +118,17 @@ else
     grep -v -E '^(CPU_OPT|GPU_OPT|NET_OPT|ANIM_SCALE|OPT_DEFAULTS_V22|PURE_RAM_V25)=' "$CFG" > "${CFG}.tmp" 2>/dev/null || true
     mv "${CFG}.tmp" "$CFG" 2>/dev/null || true
     echo "PURE_RAM_V25=1" >> "$CFG"
-    ui_print "- $(t 'Đã dọn cấu hình cũ lên v2.5.0 thuần RAM & Bộ nhớ (giữ nguyên Profile/ZRAM/Ngôn ngữ)' 'Migrated existing config to pure RAM & Storage v2.5.0 (preserved Profile/ZRAM/Language)' '已清理旧配置并迁移至 v2.5.0 纯净内存与存储版（保留模式/ZRAM/语言）' 'Конфигурация обновлена до v2.5.0 (сохранены профиль/ZRAM/язык)')"
+    ui_print "- $(t 'Đã dọn cấu hình cũ lên v2.6.0 thuần RAM & Bộ nhớ (giữ nguyên Profile/ZRAM/Ngôn ngữ)' 'Migrated existing config to pure RAM & Storage v2.6.0 (preserved Profile/ZRAM/Language)' '已清理旧配置并迁移至 v2.6.0 纯净内存与存储版（保留模式/ZRAM/语言）' 'Конфигурация обновлена до v2.6.0 (сохранены профиль/ZRAM/язык)')"
   else
-    ui_print "- $(t 'Giữ nguyên cấu hình người dùng hiện tại' 'Preserved your existing v2.5.0+ configuration' '已保留当前自定义配置' 'Текущие настройки сохранены')"
+    ui_print "- $(t 'Giữ nguyên cấu hình người dùng hiện tại' 'Preserved your existing configuration' '已保留当前自定义配置' 'Текущие настройки сохранены')"
   fi
   grep -q '^LANG_UI=' "$CFG" 2>/dev/null || echo "LANG_UI=auto" >> "$CFG"
+  grep -q '^OOM_RANKER=' "$CFG" 2>/dev/null || echo "OOM_RANKER=1" >> "$CFG"
 fi
 
 ui_print ""
-ui_print "=== $(t 'MỚI TRONG v2.5.0' 'NEW IN v2.5.0' 'v2.5.0 更新亮点' 'НОВОЕ В v2.5.0') ==="
-ui_print "+ $(t 'Gỡ bỏ hoàn toàn mục Tăng độ mượt hệ thống (CPU WALT, GPU KGSL, TCP mạng, Animation Scale, Biên dịch ART) — tập trung 100% vào RAM, ZRAM & Bộ nhớ UFS/F2FS' 'Completely removed the System Smoothness suite (CPU WALT, GPU KGSL, TCP network, Animation Scale, ART compiler) — 100% focused on RAM, ZRAM & UFS/F2FS Storage' '彻底移除系统流畅度模块（CPU WALT、GPU KGSL、TCP 网络、动画缩放与 ART 编译），100% 专注内存、ZRAM 与 UFS/F2FS 存储优化' 'Полностью удалён раздел плавности системы (CPU WALT, GPU KGSL, сеть TCP, анимации и компилятор ART) — 100% фокус на RAM, ZRAM и UFS/F2FS')"
-ui_print "+ $(t 'Giữ trọn giám sát Nhiệt độ & Xung nhịp, giám sát RAM mở rộng (UFS WB/ZHP), 4 chế độ tối ưu & Dọn dẹp 1 chạm an toàn 100%' 'Keeps live Thermal & Clock monitor, Extended RAM (UFS WB/ZHP) telemetry, 4 profiles & 100% safe 1-tap cleanup' '保留实时温度与频率监控、内存融合（UFS WB/ZHP）状态、4 种模式与一键安全清理' 'Сохранены мониторинг температуры и частот, контроль Расширения ОЗУ (UFS WB/ZHP), 4 профиля и безопасная очистка')"
+ui_print "=== $(t 'MỚI TRONG v2.6.0' 'NEW IN v2.6.0' 'v2.6.0 更新亮点' 'НОВОЕ В v2.6.0') ==="
+ui_print "+ $(t 'Tối ưu chống khựng mở app toàn diện: compaction_proactiveness=0, swappiness 55 / vfs_cache 50, dm-* read_ahead 256 KB & tự động thích ứng theo dung lượng RAM (6/8/12+ GB)' 'Zero-Stall App-Launch VM tuning: compaction_proactiveness=0, swappiness 55 / vfs_cache 50, dm-* 256 KB read-ahead & automatic RAM-tier scaling (6/8/12+ GB)' '全面消除应用冷启动卡顿：compaction_proactiveness=0、swappiness 55 / vfs_cache 50、dm-* 256 KB 预读及按内存容量自动适配（6/8/12+ GB）' 'Анти-статтер тюнинг запуска: compaction=0, swappiness 55 / vfs 50, dm-* 256 КБ и автоадаптация под объём ОЗУ (6/8/12+ ГБ)')"
+ui_print "+ $(t 'Bật CacheOomRanker (use_oom_re_ranking) & mở rộng max_cached_processes (128/256 trên máy ≥10 GB RAM) giúp tăng mạnh tỷ lệ Hot Start' 'Enables Android CacheOomRanker (use_oom_re_ranking) & expands max_cached_processes (128/256 on 10 GB+ RAM) for faster Hot Starts' '启用 Android CacheOomRanker（use_oom_re_ranking）并提升后台缓存上限（≥10 GB 运存 128/256），显著提高热启动率' 'Включён Android CacheOomRanker и расширен max_cached_processes (128/256 при ≥10 ГБ ОЗУ) для мгновенного горячего старта')"
+ui_print "+ $(t 'Bổ sung thẻ Tác giả GitHub (@huyzxr) với avatar cập nhật thời gian thực & liên kết mã nguồn ngay trong WebUI iOS Liquid Glass' 'Added live GitHub Author card (@huyzxr) with real-time avatar sync & open-source links inside the iOS Liquid Glass WebUI' '在 iOS 液态玻璃 WebUI 中新增 GitHub 作者卡片（@huyzxr 实时头像同步）与开源仓库入口' 'Добавлена карточка автора GitHub (@huyzxr) с аватаром в реальном времени и ссылками на исходный код в WebUI')"
 ui_print "================================================"

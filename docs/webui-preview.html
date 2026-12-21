@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>RAM &amp; Storage Optimizer v2.5.0 — iOS Liquid Glass Live Preview · @huyzxr</title>
+  <title>RAM &amp; Storage Optimizer v2.6.0 — iOS Liquid Glass Live Preview · @huyzxr</title>
   <style>
     /* ============================================================
        iOS 18 / 26 Liquid Glass Design System — Auto / Light / Dark
@@ -653,6 +653,86 @@
     .ic-teal { background: linear-gradient(145deg, #4dd0e1, #00a8c6); }
     .ic-pink { background: linear-gradient(145deg, #ff5578, #ff2d55); }
     .ic-graphite { background: linear-gradient(145deg, #8e8e93, #636366); }
+    .ic-github { background: linear-gradient(145deg, #3a3a40, #1c1c1e); }
+
+    /* Author & Source Card (Real-Time GitHub Avatar) */
+    .author-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 16px;
+      color: inherit;
+      text-decoration: none;
+      position: relative;
+      transition: background 0.16s ease;
+    }
+    .author-link:active { background: var(--glass-bg-sub); }
+    .author-link + .author-link::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 58px;
+      right: 0;
+      height: 0.5px;
+      background: var(--sep);
+    }
+    .author-link.is-profile + .author-link::before { left: 74px; }
+    .author-avatar-wrap {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: linear-gradient(145deg, #0a84ff 0%, #5856d6 55%, #bf5af2 100%);
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      box-shadow: 0 4px 14px rgba(0, 122, 255, 0.25), 0 0 0 1.5px var(--glass-border);
+    }
+    .author-avatar {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.28s ease;
+    }
+    .author-avatar.loaded { opacity: 1; }
+    .avatar-live-dot {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--green);
+      border: 2px solid var(--bg-base);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+    }
+    .author-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .author-pill {
+      font-size: 10.5px;
+      font-weight: 650;
+      padding: 1.5px 7px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+    .row-chev {
+      color: var(--label-3);
+      flex-shrink: 0;
+    }
 
     /* Control Center 2x2 Profile Tiles */
     .profiles {
@@ -1153,7 +1233,7 @@
     <!-- LARGE iOS TITLE & LIVE STATUS CAPSULES -->
     <header class="ios-hero">
       <div class="hero-title-row">
-        <h1 class="large-title">RAM &amp; Storage <span class="ver-pill">v2.5.0</span></h1>
+        <h1 class="large-title">RAM &amp; Storage <span class="ver-pill">v2.6.0</span></h1>
       </div>
       <p id="deviceSub" class="device-sub">… · @huyzxr</p>
       <div class="status-strip">
@@ -1328,7 +1408,7 @@
             <span class="prof-title" data-i18n="pBalanced">Cân bằng</span>
             <span class="rec-tag" data-i18n="recommended">Khuyên dùng</span>
           </div>
-          <span class="prof-desc" data-i18n="pBalancedDesc">MGLRU + VMA RA + UFS 256KB + F2FS. Thuần tối ưu RAM &amp; bộ nhớ, không can thiệp CPU/GPU/mạng, mát máy.</span>
+          <span class="prof-desc" data-i18n="pBalancedDesc">MGLRU + VMA RA + swappiness 55 + vfs 50 + compaction=0 + dm 256KB + CacheOomRanker. Mở app nhanh, 0 khựng, mát máy.</span>
         </button>
 
         <button class="prof-btn" data-profile="multitask" type="button">
@@ -1343,7 +1423,7 @@
           <div class="prof-title-wrap">
             <span class="prof-title" data-i18n="pMultitask">Đa nhiệm tối đa</span>
           </div>
-          <span class="prof-desc" data-i18n="pMultitaskDesc">Giữ tối đa app nền (64 cached), swappiness 130, vfs_cache 65, read_ahead 128KB hạn chế load lại app.</span>
+          <span class="prof-desc" data-i18n="pMultitaskDesc">Giữ tối đa app nền (tới 256 cached + OOM Ranker), swappiness 90, vfs 45, compaction=0, read_ahead 256KB hạn chế load lại.</span>
         </button>
 
         <button class="prof-btn" data-profile="gaming" type="button">
@@ -1358,7 +1438,7 @@
           <div class="prof-title-wrap">
             <span class="prof-title" data-i18n="pGaming">Gaming Ổn định FPS</span>
           </div>
-          <span class="prof-desc" data-i18n="pGamingDesc">Ưu tiên RAM vật lý (swappiness 40), đệm ~110MB, UFS none &amp; compaction=0. Thuần RAM/I/O, giữ máy mát ổn định FPS.</span>
+          <span class="prof-desc" data-i18n="pGamingDesc">Ưu tiên tối đa RAM vật lý (swappiness 30, vfs 60), đệm ~110MB, UFS none 256KB &amp; compaction=0. Giữ máy mát đều FPS.</span>
         </button>
 
         <button class="prof-btn" data-profile="stock" type="button">
@@ -1462,6 +1542,22 @@
           </div>
           <label class="switch">
             <input id="swVmaRa" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="ios-row">
+          <div class="row-lead">
+            <span class="ic-badge ic-teal" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </span>
+            <div class="setting-info">
+              <span class="setting-name" data-i18n="swOomTitle">Ưu tiên giữ app hay dùng (CacheOomRanker)</span>
+              <span class="setting-hint" data-i18n="swOomHint">Xếp hạng thông minh app nền theo tần suất mở, tăng mạnh tốc độ Hot Start và giảm tải lại app.</span>
+            </div>
+          </div>
+          <label class="switch">
+            <input id="swOomRanker" type="checkbox" checked />
             <span class="slider"></span>
           </label>
         </div>
@@ -1589,6 +1685,8 @@
               <div class="kv-item"><span class="kv-k">Direct Reclaim / Stall</span><span class="kv-v" id="kvDirect">--</span></div>
               <div class="kv-item"><span class="kv-k">ZRAM backing_dev / WB</span><span class="kv-v" id="kvZramBd">--</span></div>
               <div class="kv-item"><span class="kv-k">ZRAM ZHP / MComp</span><span class="kv-v" id="kvZramZhp">--</span></div>
+              <div class="kv-item"><span class="kv-k">CacheOomRanker / Cached</span><span class="kv-v" id="kvOomRanker">--</span></div>
+              <div class="kv-item"><span class="kv-k">dirty_ratio / dirty_bg</span><span class="kv-v" id="kvDirty">--</span></div>
             </div>
           </div>
         </details>
@@ -1615,6 +1713,59 @@
             </div>
           </div>
         </details>
+      </div>
+    </section>
+
+    <!-- AUTHOR & OPEN SOURCE (REAL-TIME GITHUB AVATAR) -->
+    <section class="ios-section">
+      <div class="sec-head">
+        <h2 class="sec-title" data-i18n="authorSecTitle">Tác giả &amp; Mã nguồn</h2>
+        <span id="authorSyncBadge" class="sec-meta">GitHub Live</span>
+      </div>
+      <div class="ios-group">
+        <a class="author-link is-profile" href="https://github.com/huyzxr" target="_blank" rel="noopener" data-ext-url="https://github.com/huyzxr">
+          <div class="row-lead">
+            <div class="author-avatar-wrap" aria-hidden="true">
+              <span>H</span>
+              <img id="authorAvatarImg" class="author-avatar" alt="GitHub avatar @huyzxr" referrerpolicy="no-referrer" />
+              <span class="avatar-live-dot"></span>
+            </div>
+            <div class="setting-info">
+              <div class="author-name-row">
+                <span id="authorName" class="setting-name" style="font-weight:680;">@huyzxr</span>
+                <span class="author-pill">GitHub</span>
+              </div>
+              <span class="setting-hint" data-i18n="authorRole">Tác giả · Avatar đồng bộ thời gian thực từ GitHub</span>
+            </div>
+          </div>
+          <svg class="row-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </a>
+
+        <a class="author-link" href="https://github.com/huyzxr/RAM-Storage-Optimizer" target="_blank" rel="noopener" data-ext-url="https://github.com/huyzxr/RAM-Storage-Optimizer">
+          <div class="row-lead">
+            <span class="ic-badge ic-github" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
+            </span>
+            <div class="setting-info">
+              <span class="setting-name" data-i18n="srcTitle">Mã nguồn mở (GitHub)</span>
+              <span class="setting-hint">github.com/huyzxr/RAM-Storage-Optimizer</span>
+            </div>
+          </div>
+          <svg class="row-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </a>
+
+        <a class="author-link" href="https://github.com/huyzxr/RAM-Storage-Optimizer/releases" target="_blank" rel="noopener" data-ext-url="https://github.com/huyzxr/RAM-Storage-Optimizer/releases">
+          <div class="row-lead">
+            <span class="ic-badge ic-teal" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            </span>
+            <div class="setting-info">
+              <span class="setting-name" data-i18n="relTitle">Phiên bản &amp; Giấy phép</span>
+              <span class="setting-hint">v2.6.0 · MIT License · OTA update.json</span>
+            </div>
+          </div>
+          <svg class="row-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </a>
       </div>
     </section>
   </div>
@@ -1655,11 +1806,11 @@
         profileCardTitle: "Chế độ tối ưu toàn diện",
         recommended: "Khuyên dùng",
         pBalanced: "Cân bằng",
-        pBalancedDesc: "MGLRU + VMA RA + UFS 256KB + F2FS. Thuần tối ưu RAM & bộ nhớ, không can thiệp CPU/GPU/mạng, mát máy.",
+        pBalancedDesc: "MGLRU + VMA RA + swappiness 55 + vfs 50 + compaction=0 + dm 256KB + CacheOomRanker. Mở app nhanh, 0 khựng, mát máy.",
         pMultitask: "Đa nhiệm tối đa",
-        pMultitaskDesc: "Giữ tối đa app nền (64 cached), swappiness 130, vfs_cache 65, read_ahead 128KB hạn chế load lại app.",
+        pMultitaskDesc: "Giữ tối đa app nền (tới 256 cached + OOM Ranker), swappiness 90, vfs 45, compaction=0, read_ahead 256KB hạn chế load lại.",
         pGaming: "Gaming Ổn định FPS",
-        pGamingDesc: "Ưu tiên RAM vật lý (swappiness 40), đệm ~110MB, UFS none & compaction=0. Thuần RAM/I/O, giữ máy mát ổn định FPS.",
+        pGamingDesc: "Ưu tiên tối đa RAM vật lý (swappiness 30, vfs 60), đệm ~110MB, UFS none 256KB & compaction=0. Giữ máy mát đều FPS.",
         pStock: "Mặc định gốc",
         pStockDesc: "Khôi phục toàn bộ thông số RAM, MGLRU, UFS và F2FS về nguyên bản máy.",
         cleanCardTitle: "Dọn dẹp & tối ưu 1 chạm (An toàn 100%)",
@@ -1678,6 +1829,8 @@
         swMglruHint: "Quản lý trang RAM thế hệ mới trên Kernel 6.1, giảm giật khi thu hồi bộ nhớ.",
         swVmaTitle: "Tắt Swap VMA Readahead",
         swVmaHint: "Tránh giải nén thừa các trang lân cận khi đọc từ ZRAM, giảm độ trễ CPU.",
+        swOomTitle: "Ưu tiên giữ app hay dùng (CacheOomRanker)",
+        swOomHint: "Xếp hạng thông minh app nền theo tần suất mở, tăng mạnh tốc độ Hot Start và giảm tải lại app.",
         swPhantomTitle: "Chống kill tiến trình nền (Phantom Procs)",
         swPhantomHint: "Tắt giới hạn 32 tiến trình con của Android (hữu ích cho Termux / Linux chroot).",
         schedTitle: "I/O Scheduler ổ cứng UFS",
@@ -1703,6 +1856,10 @@
         logTitle: "Nhật ký hoạt động (Runtime Log)",
         btnReloadLog: "Tải lại nhật ký",
         btnClearLog: "Xóa nhật ký",
+        authorSecTitle: "Tác giả & Mã nguồn",
+        authorRole: "Tác giả · Avatar đồng bộ thời gian thực từ GitHub",
+        srcTitle: "Mã nguồn mở (GitHub)",
+        relTitle: "Phiên bản & Giấy phép",
         profNames: { balanced: "Cân bằng", multitask: "Đa nhiệm", gaming: "Gaming", stock: "Mặc định gốc" },
         themeNames: { auto: "Giao diện: Tự động (theo máy)", light: "Giao diện: iOS Sáng", dark: "Giao diện: iOS Tối" },
         profPrefix: "Chế độ",
@@ -1746,11 +1903,11 @@
         profileCardTitle: "Optimization Profiles",
         recommended: "Recommended",
         pBalanced: "Balanced",
-        pBalancedDesc: "MGLRU + VMA RA + UFS 256KB + F2FS. Pure RAM & storage tuning with zero CPU/GPU/network interference.",
+        pBalancedDesc: "MGLRU + VMA RA + swappiness 55 + vfs 50 + compaction=0 + dm 256KB + CacheOomRanker. Fast launches, zero stall, cool.",
         pMultitask: "Multitask Max",
-        pMultitaskDesc: "Keep max background apps (64 cached), swappiness 130, vfs_cache 65, 128KB read-ahead.",
+        pMultitaskDesc: "Keep max background apps (up to 256 cached + OOM Ranker), swappiness 90, vfs 45, compaction=0, 256KB read-ahead.",
         pGaming: "Gaming Steady FPS",
-        pGamingDesc: "Physical RAM priority (swappiness 40), ~110MB headroom, UFS none & compaction=0. Pure RAM/I/O, cool sustained FPS.",
+        pGamingDesc: "Max physical RAM priority (swappiness 30, vfs 60), ~110MB headroom, UFS none 256KB & compaction=0. Cool steady FPS.",
         pStock: "Stock Defaults",
         pStockDesc: "Restore all RAM, MGLRU, UFS & F2FS parameters to factory snapshot.",
         cleanCardTitle: "1-Tap Maintenance (100% Safe)",
@@ -1769,6 +1926,8 @@
         swMglruHint: "Modern Linux 6.1 page reclamation, cuts direct reclaim stutter.",
         swVmaTitle: "Disable Swap VMA Readahead",
         swVmaHint: "Avoid unnecessary ZRAM decompression overhead on adjacent pages.",
+        swOomTitle: "Smart App Retention (CacheOomRanker)",
+        swOomHint: "Ranks cached apps by usage & footprint to maximize instant Hot Starts and cut reloads.",
         swPhantomTitle: "Disable Phantom Process Killer",
         swPhantomHint: "Lift Android's 32 child-process cap (essential for Termux / Linux chroot).",
         schedTitle: "UFS Storage I/O Scheduler",
@@ -1794,6 +1953,10 @@
         logTitle: "Runtime Log",
         btnReloadLog: "Reload Log",
         btnClearLog: "Clear Log",
+        authorSecTitle: "Author & Source",
+        authorRole: "Author · Real-time avatar synced from GitHub",
+        srcTitle: "Open Source (GitHub)",
+        relTitle: "Releases & License",
         profNames: { balanced: "Balanced", multitask: "Multitask", gaming: "Gaming", stock: "Stock" },
         themeNames: { auto: "Appearance: Auto (System)", light: "Appearance: iOS Light", dark: "Appearance: iOS Dark" },
         profPrefix: "Profile",
@@ -1837,11 +2000,11 @@
         profileCardTitle: "综合优化模式",
         recommended: "推荐",
         pBalanced: "均衡模式",
-        pBalancedDesc: "MGLRU + VMA RA + UFS 256KB + F2FS。纯净内存与存储调优，不触碰 CPU/GPU/网络，清凉稳定。",
+        pBalancedDesc: "MGLRU + VMA RA + swappiness 55 + vfs 50 + compaction=0 + dm 256KB + CacheOomRanker，极速冷热启动零卡顿。",
         pMultitask: "极限多任务",
-        pMultitaskDesc: "保留最多后台（64 缓存），swappiness 130，vfs_cache 65，128KB 预读，大幅减少杀后台。",
+        pMultitaskDesc: "最高保留 256 缓存应用 + OOM Ranker，swappiness 90，vfs 45，compaction=0，256KB 预读大幅减少杀后台。",
         pGaming: "游戏稳帧模式",
-        pGamingDesc: "物理内存优先（swappiness 40），~110MB 突发缓冲，UFS none 与 compaction=0。纯净内存/I/O，低温稳帧。",
+        pGamingDesc: "物理内存极致优先（swappiness 30，vfs 60），~110MB 缓冲，UFS none 256KB 与 compaction=0，低温稳帧。",
         pStock: "恢复系统默认",
         pStockDesc: "依据首次备份还原所有 RAM、MGLRU、UFS 与 F2FS 系统原厂参数。",
         cleanCardTitle: "一键安全清理与维护（100% 安全）",
@@ -1860,6 +2023,8 @@
         swMglruHint: "Linux 6.1 新一代内存页回收机制，显著减少直接回收卡顿。",
         swVmaTitle: "关闭 Swap VMA 预读",
         swVmaHint: "避免读取 ZRAM 时多余解压相邻页面，降低 CPU 延迟。",
+        swOomTitle: "智能保留常用应用 (CacheOomRanker)",
+        swOomHint: "按使用频率智能排序后台缓存，显著提升热启动速度并减少应用重载。",
         swPhantomTitle: "关闭虚幻进程限制 (Phantom Procs)",
         swPhantomHint: "解除 Android 32 个后台子进程限制（适用于 Termux / Linux chroot）。",
         schedTitle: "UFS 闪存 I/O 调度器",
@@ -1885,6 +2050,10 @@
         logTitle: "运行日志 (Runtime Log)",
         btnReloadLog: "刷新日志",
         btnClearLog: "清空日志",
+        authorSecTitle: "作者与源码",
+        authorRole: "作者 · 实时同步 GitHub 头像",
+        srcTitle: "开源仓库 (GitHub)",
+        relTitle: "发行版与许可证",
         profNames: { balanced: "均衡", multitask: "多任务", gaming: "游戏", stock: "系统默认" },
         themeNames: { auto: "外观：跟随系统", light: "外观：iOS 浅色", dark: "外观：iOS 深色" },
         profPrefix: "模式",
@@ -1928,11 +2097,11 @@
         profileCardTitle: "Профили оптимизации",
         recommended: "Рекомендуется",
         pBalanced: "Баланс",
-        pBalancedDesc: "MGLRU + VMA RA + UFS 256КБ + F2FS. Чистая оптимизация RAM и памяти без вмешательства в CPU/GPU/сеть.",
+        pBalancedDesc: "MGLRU + VMA RA + swappiness 55 + vfs 50 + compaction=0 + dm 256КБ + CacheOomRanker. Быстрый старт без фризов.",
         pMultitask: "Макс. многозадачность",
-        pMultitaskDesc: "Удержание до 64 фоновых приложений, swappiness 130, vfs_cache 65, read_ahead 128КБ.",
+        pMultitaskDesc: "До 256 кэш-приложений + OOM Ranker, swappiness 90, vfs 45, compaction=0, read_ahead 256КБ без выгрузок.",
         pGaming: "Игры (Стабильный FPS)",
-        pGamingDesc: "Приоритет физ. ОЗУ (swappiness 40), буфер ~110МБ, UFS none и compaction=0. Без лишнего нагрева.",
+        pGamingDesc: "Макс. приоритет физ. ОЗУ (swappiness 30, vfs 60), буфер ~110МБ, UFS none 256КБ и compaction=0. Стабильный FPS.",
         pStock: "Заводские (Сток)",
         pStockDesc: "Восстановление всех параметров RAM, MGLRU, UFS и F2FS из заводского снимка.",
         cleanCardTitle: "Очистка и оптимизация в 1 клик (100% безопасно)",
@@ -1951,6 +2120,8 @@
         swMglruHint: "Современный механизм управления памятью в ядре 6.1, снижает статтеры при очистке.",
         swVmaTitle: "Отключить Swap VMA Readahead",
         swVmaHint: "Убирает лишнюю распаковку соседних страниц ZRAM и снижает нагрузку на CPU.",
+        swOomTitle: "Умное удержание приложений (CacheOomRanker)",
+        swOomHint: "Ранжирует кэш-процессы по частоте запуска, ускоряя горячий старт и снижая перезагрузки.",
         swPhantomTitle: "Отключить Phantom Process Killer",
         swPhantomHint: "Снимает лимит Android в 32 дочерних процесса (полезно для Termux / Linux chroot).",
         schedTitle: "Планировщик I/O накопителя UFS",
@@ -1976,6 +2147,10 @@
         logTitle: "Журнал работы (Runtime Log)",
         btnReloadLog: "Обновить журнал",
         btnClearLog: "Очистить журнал",
+        authorSecTitle: "Автор и исходный код",
+        authorRole: "Автор · Аватар синхронизируется с GitHub в реальном времени",
+        srcTitle: "Исходный код (GitHub)",
+        relTitle: "Релизы и лицензия",
         profNames: { balanced: "Баланс", multitask: "Многозадачность", gaming: "Игры", stock: "Сток" },
         themeNames: { auto: "Тема: Авто (система)", light: "Тема: iOS Светлая", dark: "Тема: iOS Тёмная" },
         profPrefix: "Профиль",
@@ -2084,20 +2259,20 @@
       if (state && label) showResult(label, "ok");
     }
 
-    // Interactive Browser Simulator (100% faithful to ramopt.sh v2.5.0 KV protocol)
+    // Interactive Browser Simulator (100% faithful to ramopt.sh v2.6.0 KV protocol)
     const SIM = {
       profile: "balanced",
-      mglru: "1", vmaRa: "1", phantom: "0", sched: "auto",
+      mglru: "1", vmaRa: "1", oomRanker: "1", phantom: "0", sched: "auto",
       zramCustom: "0", zramSize: "12", zramAlgo: "lz4",
       zramBd: "none", zramWbWritten: 0, zramWbRead: 0, zramWbCur: 0,
       zramZhp: "1", zramMcomp: "N",
       memUsed: 5620000, cached: 4412000, swapUsed: 1885952,
       dataUsed: 142383140, dirtySegs: 44434, freeSegs: 14951,
-      lastApply: "2026-12-20 22:35:00",
+      lastApply: "2026-12-22 01:25:00",
       logs: [
-        "[2026-12-20 22:30:02] Boot service started — RAM & Storage Optimizer v2.5.0",
-        "[2026-12-20 22:30:03] Snapshot verified (OriginOS 6 · SM8635 · GKI 6.1.145)",
-        "[2026-12-20 22:30:04] Applied profile=balanced (MGLRU=1, VMA_RA_OFF=1, PHANTOM=0, SCHED=vkyber)"
+        "[2026-12-22 01:20:02] Boot service started — RAM & Storage Optimizer v2.6.0",
+        "[2026-12-22 01:20:03] Snapshot verified (OriginOS 6 · SM8635 · GKI 6.1.145)",
+        "[2026-12-22 01:20:04] Applied profile=balanced (12GB tier: swap=55, vfs=50, compact=0, dm_ra=256, cached=128, oom_rank=1, MGLRU=1, SCHED=vkyber)"
       ]
     };
 
@@ -2116,10 +2291,10 @@
       const p = SIM.profile;
       const isStock = p === "stock";
       const profMap = {
-        balanced:  { swap: 80,  vfs: 80,  minf: 24576, wm: 64, comp: 10, ttl: 1000, sched: "vkyber", ra: 256, dmRa: 128, bat: 362, cpu: 52, shell: 368, gMax: 1100 },
-        multitask: { swap: 130, vfs: 65,  minf: 16384, wm: 48, comp: 15, ttl: 1500, sched: "vkyber", ra: 128, dmRa: 128, bat: 368, cpu: 55, shell: 374, gMax: 1100 },
-        gaming:    { swap: 40,  vfs: 100, minf: 32768, wm: 96, comp: 0,  ttl: 500,  sched: "none",   ra: 128, dmRa: 128, bat: 382, cpu: 64, shell: 388, gMax: 1100 },
-        stock:     { swap: 100, vfs: 100, minf: 16384, wm: 48, comp: 0,  ttl: 0,    sched: "vkyber", ra: 1024,dmRa: 256, bat: 365, cpu: 54, shell: 372, gMax: 1100 }
+        balanced:  { swap: 55,  vfs: 50,  dirty: 15, dbg: 3, minf: 24576, wm: 64, comp: 0, ttl: 1000, sched: "vkyber", ra: 256, dmRa: 256, cached: "128", bat: 360, cpu: 51, shell: 366, gMax: 1100 },
+        multitask: { swap: 90,  vfs: 45,  dirty: 15, dbg: 3, minf: 16384, wm: 48, comp: 0, ttl: 1500, sched: "vkyber", ra: 256, dmRa: 256, cached: "256", bat: 365, cpu: 54, shell: 371, gMax: 1100 },
+        gaming:    { swap: 30,  vfs: 60,  dirty: 20, dbg: 5, minf: 32768, wm: 96, comp: 0, ttl: 1000, sched: "none",   ra: 256, dmRa: 256, cached: "48",  bat: 379, cpu: 62, shell: 385, gMax: 1100 },
+        stock:     { swap: 100, vfs: 100, dirty: 20, dbg: 5, minf: 16384, wm: 48, comp: 0, ttl: 0,    sched: "vkyber", ra: 1024,dmRa: 256, cached: "",    bat: 365, cpu: 54, shell: 372, gMax: 1100 }
       }[p];
 
       const jitter = Math.round((Math.random() - 0.5) * 90000);
@@ -2132,7 +2307,7 @@
       const comprB = Math.round(origB / ratio);
 
       return [
-        "MOD_VER=2.5.0",
+        "MOD_VER=2.6.0",
         "DEVICE_BRAND=iQOO", "DEVICE_MODEL=PD2352", "SOC_NAME=CLIFFS", "KERNEL_VER=6.1.145-android14-11",
         `MEM_TOTAL_KB=${memTot}`, `MEM_USED_KB=${memUsed}`, `MEM_AVAIL_KB=${memTot - memUsed}`,
         `MEM_CACHED_KB=${SIM.cached}`, "MEM_SLAB_RECLAIM_KB=325000", "MEM_SLAB_UNRECLAIM_KB=498000", "MEM_VITAL_KB=767668",
@@ -2149,15 +2324,17 @@
         "MGLRU_AVAIL=1", `MGLRU_ENABLED=${(!isStock && SIM.mglru === "1") ? "0x0007" : "0x0000"}`,
         `MGLRU_MIN_TTL_MS=${(!isStock && SIM.mglru === "1") ? profMap.ttl : 0}`,
         `VM_SWAPPINESS=${profMap.swap}`, `VM_VFS_CACHE=${profMap.vfs}`,
+        `VM_DIRTY_RATIO=${profMap.dirty}`, `VM_DIRTY_BG_RATIO=${profMap.dbg}`,
         `VM_MIN_FREE_KB=${profMap.minf}`, `VM_WATERMARK_SCALE=${profMap.wm}`, `VM_COMPACT_PROACT=${profMap.comp}`,
         `SWAP_VMA_RA=${(!isStock && SIM.vmaRa === "1") ? "false" : "true"}`,
         `DM_DATA_RA_KB=${profMap.dmRa}`, `UFS_IOSTATS=${isStock ? "1" : "0"}`, `F2FS_IOSTAT=${isStock ? "1" : "0"}`,
-        "VM_PGSCAN_KSWAPD=412800", "VM_PGSTEAL_KSWAPD=389500", "VM_PGSCAN_DIRECT=124", "VM_COMPACT_STALL=2",
+        "VM_PGSCAN_KSWAPD=412800", "VM_PGSTEAL_KSWAPD=389500", "VM_PGSCAN_DIRECT=42", "VM_COMPACT_STALL=0",
+        `AM_MAX_CACHED=${profMap.cached}`, `AM_OOM_RERANK=${(!isStock && SIM.oomRanker === "1") ? "true" : ""}`,
         `GPU_MAX_MHZ=${profMap.gMax}`, "GPU_HWMAX_MHZ=1100",
         `THERM_BAT_C10=${profMap.bat}`, `THERM_CPU_C=${profMap.cpu}`, `THERM_SHELL_C10=${profMap.shell}`,
         "CPU_P7_MAX_MHZ=3014", "CPU_P7_HWMAX_MHZ=3014",
         `CFG_PROFILE=${SIM.profile}`, `CFG_LANG_UI=${curLang}`, `SYS_LANG=${curLang}`,
-        `CFG_MGLRU=${SIM.mglru}`, `CFG_VMA_RA_OFF=${SIM.vmaRa}`, `CFG_PHANTOM_FIX=${SIM.phantom}`,
+        `CFG_MGLRU=${SIM.mglru}`, `CFG_VMA_RA_OFF=${SIM.vmaRa}`, `CFG_OOM_RANKER=${SIM.oomRanker}`, `CFG_PHANTOM_FIX=${SIM.phantom}`,
         `CFG_IO_SCHED=${SIM.sched}`, `CFG_ZRAM_CUSTOM=${SIM.zramCustom}`, `CFG_ZRAM_SIZE_GB=${SIM.zramSize}`, `CFG_ZRAM_ALGO=${SIM.zramAlgo}`,
         `LAST_APPLY_TIME=${SIM.lastApply}`
       ].join("\n");
@@ -2181,7 +2358,7 @@
           }
           if (cmd === "set_config") {
             const k = parts[1], v = parts[2];
-            const map = { MGLRU: "mglru", VMA_RA_OFF: "vmaRa", PHANTOM_FIX: "phantom", IO_SCHED: "sched", ZRAM_CUSTOM: "zramCustom", ZRAM_SIZE_GB: "zramSize", ZRAM_ALGO: "zramAlgo" };
+            const map = { MGLRU: "mglru", VMA_RA_OFF: "vmaRa", OOM_RANKER: "oomRanker", PHANTOM_FIX: "phantom", IO_SCHED: "sched", ZRAM_CUSTOM: "zramCustom", ZRAM_SIZE_GB: "zramSize", ZRAM_ALGO: "zramAlgo" };
             if (map[k]) SIM[map[k]] = v;
             SIM.lastApply = simNow();
             simLog(`Updated ${k}=${v}`);
@@ -2449,6 +2626,7 @@
       document.querySelectorAll(".prof-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.profile === prof));
       document.getElementById("swMglru").checked = m.CFG_MGLRU !== "0";
       document.getElementById("swVmaRa").checked = m.CFG_VMA_RA_OFF !== "0";
+      document.getElementById("swOomRanker").checked = m.CFG_OOM_RANKER !== "0";
       document.getElementById("swPhantom").checked = m.CFG_PHANTOM_FIX === "1";
 
       const selSched = document.getElementById("selSched");
@@ -2479,6 +2657,12 @@
       document.getElementById("kvZramBd").textContent = bdLabel;
       document.getElementById("kvZramZhp").textContent =
         `ZHP=${zhpVal || "N/A"} · MComp=${mcompVal || "N/A"}`;
+      const oomR = (m.AM_OOM_RERANK || "").trim();
+      const maxC = (m.AM_MAX_CACHED || "").trim();
+      document.getElementById("kvOomRanker").textContent =
+        `${oomR === "true" ? d.onWord : (oomR === "false" ? d.offWord : "stock")} / ${maxC || "stock"}`;
+      document.getElementById("kvDirty").textContent =
+        `${m.VM_DIRTY_RATIO || "--"}% / ${m.VM_DIRTY_BG_RATIO || "--"}%`;
     }
 
     async function refreshStatus(silent) {
@@ -2500,12 +2684,14 @@
             DATA_TOTAL_KB: 233905740, DATA_USED_KB: 142383140, DATA_AVAIL_KB: 91391528, DATA_USE_PCT: 61,
             F2FS_DIRTY_SEGS: 44434, F2FS_FREE_SEGS: 14951, UFS_SCHED: "vkyber", UFS_RA_KB: 256,
             UFS_WB_ON: "1", UFS_WB_AVAIL_HEX: "0x0A", MGLRU_AVAIL: "1", MGLRU_ENABLED: "0x0007",
-            MGLRU_MIN_TTL_MS: "1000", VM_SWAPPINESS: "80", VM_VFS_CACHE: "80",
-            VM_MIN_FREE_KB: "24576", VM_WATERMARK_SCALE: "64", VM_COMPACT_PROACT: "10",
-            SWAP_VMA_RA: "false", DM_DATA_RA_KB: "128", UFS_IOSTATS: "0", F2FS_IOSTAT: "0",
+            MGLRU_MIN_TTL_MS: "1000", VM_SWAPPINESS: "55", VM_VFS_CACHE: "50",
+            VM_DIRTY_RATIO: "15", VM_DIRTY_BG_RATIO: "3",
+            VM_MIN_FREE_KB: "24576", VM_WATERMARK_SCALE: "64", VM_COMPACT_PROACT: "0",
+            SWAP_VMA_RA: "false", DM_DATA_RA_KB: "256", UFS_IOSTATS: "0", F2FS_IOSTAT: "0",
+            AM_MAX_CACHED: "128", AM_OOM_RERANK: "true",
             GPU_MAX_MHZ: "1100", GPU_HWMAX_MHZ: "1100", THERM_BAT_C10: "365", THERM_CPU_C: "54", THERM_SHELL_C10: "372",
             CPU_P7_MAX_MHZ: "2918", CPU_P7_HWMAX_MHZ: "3014",
-            CFG_PROFILE: "balanced", CFG_MGLRU: "1", CFG_VMA_RA_OFF: "1", CFG_PHANTOM_FIX: "0",
+            CFG_PROFILE: "balanced", CFG_MGLRU: "1", CFG_VMA_RA_OFF: "1", CFG_OOM_RANKER: "1", CFG_PHANTOM_FIX: "0",
             CFG_IO_SCHED: "auto", CFG_ZRAM_CUSTOM: "0", CFG_ZRAM_SIZE_GB: "12", CFG_ZRAM_ALGO: "lz4"
           }, true);
         }
@@ -2624,6 +2810,7 @@
 
     document.getElementById("swMglru").addEventListener("change", e => updateCfg("MGLRU", e.target.checked ? "1" : "0"));
     document.getElementById("swVmaRa").addEventListener("change", e => updateCfg("VMA_RA_OFF", e.target.checked ? "1" : "0"));
+    document.getElementById("swOomRanker").addEventListener("change", e => updateCfg("OOM_RANKER", e.target.checked ? "1" : "0"));
     document.getElementById("swPhantom").addEventListener("change", e => updateCfg("PHANTOM_FIX", e.target.checked ? "1" : "0"));
     document.getElementById("selSched").addEventListener("change", e => updateCfg("IO_SCHED", e.target.value));
 
@@ -2650,6 +2837,7 @@
     document.getElementById("btnRefresh").addEventListener("click", async () => {
       const ico = document.getElementById("refreshIco");
       ico.classList.add("spin");
+      syncGitHubAuthor();
       await refreshStatus(false);
       setTimeout(() => ico.classList.remove("spin"), 500);
       showToast(L().refreshed);
@@ -2667,6 +2855,63 @@
       catch (e) { showToast(L().noKsu); }
     });
 
+    // Real-time GitHub Author & Avatar Sync (@huyzxr)
+    const GITHUB_USER = "huyzxr";
+    const ALLOWED_EXT_URLS = new Set([
+      "https://github.com/huyzxr",
+      "https://github.com/huyzxr/RAM-Storage-Optimizer",
+      "https://github.com/huyzxr/RAM-Storage-Optimizer/releases"
+    ]);
+
+    function setAuthorAvatarUrl(url) {
+      const img = document.getElementById("authorAvatarImg");
+      if (!img || !url) return;
+      const sep = url.includes("?") ? "&" : "?";
+      const freshUrl = `${url}${sep}s=160&t=${Date.now()}`;
+      const pre = new Image();
+      pre.referrerPolicy = "no-referrer";
+      pre.onload = () => {
+        img.src = freshUrl;
+        img.classList.add("loaded");
+      };
+      pre.src = freshUrl;
+    }
+
+    async function syncGitHubAuthor() {
+      const fallbackUrl = `https://avatars.githubusercontent.com/${GITHUB_USER}`;
+      try {
+        const res = await fetch(`https://api.github.com/users/${GITHUB_USER}`, {
+          cache: "no-store",
+          headers: { Accept: "application/vnd.github+json" }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const nameEl = document.getElementById("authorName");
+          if (nameEl && data.login) {
+            nameEl.textContent = (data.name && data.name.toLowerCase() !== data.login.toLowerCase())
+              ? `${data.name} (@${data.login})`
+              : `@${data.login}`;
+          }
+          setAuthorAvatarUrl(data.avatar_url || fallbackUrl);
+          return;
+        }
+      } catch (e) {}
+      setAuthorAvatarUrl(fallbackUrl);
+    }
+
+    document.querySelectorAll("a[data-ext-url]").forEach(link => {
+      link.addEventListener("click", ev => {
+        const url = link.dataset.extUrl;
+        if (!ALLOWED_EXT_URLS.has(url)) return;
+        if (typeof ksu !== "undefined" && typeof ksu.exec === "function") {
+          ev.preventDefault();
+          execShell(`am start --user 0 -a android.intent.action.VIEW -d "${url}"`).catch(() => {
+            window.open(url, "_blank", "noopener");
+          });
+        }
+      });
+    });
+
     function setupTimer() {
       if (refreshTimer) clearInterval(refreshTimer);
       if (autoRefresh) {
@@ -2676,6 +2921,7 @@
 
     applyTheme(curTheme, false);
     applyI18n();
+    syncGitHubAuthor();
     refreshStatus(false);
     setupTimer();
   </script>

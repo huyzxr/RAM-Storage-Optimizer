@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.5.0 iOS Liquid Glass Banner" width="100%" />
+  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.6.0 iOS Liquid Glass Banner" width="100%" />
 
   <br/><br/>
 
@@ -16,7 +16,7 @@
   <br/>
 
   **[🌐 Страница проекта и демо iOS WebUI](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
-  **[⬇️ Скачать v2.5.0 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.5.0/RAM_Storage_Optimizer_v2.5.0_huyzxr.zip)** ·
+  **[⬇️ Скачать v2.6.0 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.0/RAM_Storage_Optimizer_v2.6.0_huyzxr.zip)** ·
   **[📜 История изменений](CHANGELOG.md)**
 
 </div>
@@ -25,7 +25,7 @@
 
 ## Описание
 
-**RAM & Storage Optimizer v2.5.0** — мультиязычный (**VI · EN · 中文 · RU**) root-модуль для **KernelSU / APatch / Magisk** с **WebUI в стиле iOS 18 / 26 Liquid Glass (Авто / Светлая / Тёмная тема)** и **100% чистой оптимизацией ядра Linux `GKI 6.1+` только для RAM (MGLRU, ZRAM, мониторинг UFS WB/ZHP) и накопителя (UFS 4.0, F2FS GC/TRIM, безопасная очистка)**.
+**RAM & Storage Optimizer v2.6.0** — мультиязычный (**VI · EN · 中文 · RU**) root-модуль для **KernelSU / APatch / Magisk** с **WebUI в стиле iOS 18 / 26 Liquid Glass (Авто / Светлая / Тёмная тема)** и **100% чистой оптимизацией ядра Linux `GKI 6.1+` только для RAM (MGLRU, Zero-Stall VM, CacheOomRanker, ZRAM, мониторинг UFS WB/ZHP) и накопителя (UFS 4.0 256КБ, F2FS GC/TRIM, безопасная очистка)**.
 
 - **Только RAM и память**: Не трогает CPU WALT, GPU KGSL, сеть TCP, скорость анимаций и компиляцию ART — никакого лишнего нагрева, расхода батареи и конфликтов.
 - **Zero Daemon**: Применяет параметры при старте и завершается — **0 фоновых процессов**.
@@ -33,14 +33,15 @@
 
 ---
 
-## Новое в v2.5.0 — Чистая редакция RAM и памяти
+## Новое в v2.6.0 — Анти-статтер запуска приложений, адаптация ОЗУ и карточка автора GitHub
 
-- **Полностью удалён блок «Плавность системы»**: Удалены CPU WALT Touch Boost и uclamp, `sched_schedstats`, тюнинг GPU Adreno KGSL, TCP `fq_codel`, Animation Scale и компилятор/менеджер ART из ядра и WebUI (размер ZIP уменьшился с ~67 КБ до **47 КБ**).
-- **Безопасная миграция при обновлении**: При обновлении с `< 2.5.0` автоматически очищаются старые ключи (`CPU_OPT`, `GPU_OPT`, `NET_OPT`, `ANIM_SCALE`), возвращается стоковая скорость анимаций и сохраняются выбранный профиль, ZRAM и язык.
-- **Сохранены все ключевые функции и мониторинг**:
-  - **Адаптивные темы (Авто / Светлая / Тёмная)** и **3 круговых виджета Apple** для **RAM**, **ZRAM** и **`/data` F2FS**.
-  - **Мониторинг Расширения ОЗУ на карточке ZRAM**: Отображение **`UFS WB`**, **`ZHP`** и **`Сжат. фона`** (`zram_mcomp`) + приоритет `lz4m` при ручном ZRAM.
-  - **Мониторинг температуры и частот (только чтение)**: Отображение температуры батареи / CPU / корпуса и лимитов GPU Max / CPU X4 без вмешательства в частоты.
+- **Устранение фризов запуска и автоадаптация под объём ОЗУ (`6 / 8 / ≥10 ГБ`)**:
+  - `vm.compaction_proactiveness=0` во всех профилях исключает фоновые блокировки `kcompactd` при запуске и переключении приложений.
+  - В режиме Баланс настроены **`swappiness=55` *(≥10 ГБ)* / `vfs_cache_pressure=50` / `dirty=15/3%`**, а `dm-* read_ahead_kb` повышен до **`256 КБ`** для быстрого холодного старта.
+- **Android `CacheOomRanker` и современный `max_cached_processes`**:
+  - Расширен лимит кэшированных приложений до **`128`** *(Баланс)* / **`256`** *(Многозадачность, ≥10 ГБ ОЗУ)* + включён `use_oom_re_ranking=true` для мгновенного горячего старта.
+- **Карточка автора GitHub и исходного кода в WebUI**:
+  - Отображает **живой аватар `@huyzxr` из GitHub в реальном времени**, профиль автора, ссылку на репозиторий и MIT License на всех 4 языках.
 
 ---
 
@@ -54,16 +55,29 @@
 
 ## Установка и контрольная сумма
 
-1. Скачайте **[RAM_Storage_Optimizer_v2.5.0_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.5.0/RAM_Storage_Optimizer_v2.5.0_huyzxr.zip)**.
+1. Скачайте **[RAM_Storage_Optimizer_v2.6.0_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.0/RAM_Storage_Optimizer_v2.6.0_huyzxr.zip)**.
 2. Установите через **KernelSU / APatch / Magisk** и перезагрузите смартфон.
 3. Откройте **WebUI** (в Magisk используйте **WebUI-X**) и оцените чистый интерфейс iOS Liquid Glass.
 
 ```text
-SHA-256: 0ab09818902930931b64de43132ad0fa943d78406622b9efd15d789e8c6833af
+SHA-256: c49dc4097d0e9af828b15616a3cc90f39d1ed23556a5c35d5b3e59bd253f86e8
 ```
 
 ---
 
-## Автор и лицензия
+## Автор и исходный код
 
-- Разработано **[@huyzxr](https://github.com/huyzxr)** · Лицензия **[MIT License](LICENSE)**.
+<table>
+  <tr>
+    <td align="center" width="110">
+      <a href="https://github.com/huyzxr">
+        <img src="https://github.com/huyzxr.png?size=160" width="84" height="84" alt="Avatar @huyzxr" />
+      </a>
+    </td>
+    <td>
+      <strong>Автор:</strong> <a href="https://github.com/huyzxr"><strong>@huyzxr</strong></a> <em>(аватар обновляется в реальном времени с GitHub)</em><br/>
+      <strong>Исходный код:</strong> <a href="https://github.com/huyzxr/RAM-Storage-Optimizer">github.com/huyzxr/RAM-Storage-Optimizer</a><br/>
+      <strong>Лицензия:</strong> <a href="LICENSE">MIT License</a> · <strong>OTA:</strong> <a href="update.json"><code>update.json</code></a>
+    </td>
+  </tr>
+</table>

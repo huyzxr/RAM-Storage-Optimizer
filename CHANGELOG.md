@@ -1,5 +1,19 @@
 # Changelog — RAM & Storage Optimizer
 
+## v2.6.0 (2026-12-22) — Zero-Stall App Launch, Smart RAM-Tier Scaling & Live GitHub Author Card
+- **Tối ưu sâu bộ nhớ RAM & I/O chống khựng mở ứng dụng (giữ nguyên triết lý Thuần RAM & Bộ nhớ — Zero Daemon)**:
+  - **Tắt hoàn toàn nén phân mảnh chủ động (`vm.compaction_proactiveness=0`)** trên cả 3 chế độ (`Cân bằng`, `Đa nhiệm`, `Gaming`): loại bỏ tình trạng `kcompactd` tự chạy ngầm giữ khóa bộ nhớ gây khựng đúng khoảnh khắc mở app hoặc vuốt đa nhiệm.
+  - **Tự động thích ứng theo dung lượng RAM thực tế (`6 GB / 8 GB / ≥10 GB`)**:
+    - **`Cân bằng`**: `swappiness=55` *(≥10 GB)* / `65` *(8 GB)* / `75` *(<8 GB)*, `vfs_cache_pressure=50`, `dirty_ratio=15 / dirty_background_ratio=3` → giữ app nóng trực tiếp trên RAM vật lý, hạn chế xả cache APK/DEX và chống dồn ghi bẩn đột ngột.
+    - **`Đa nhiệm tối đa`**: `swappiness=90` *(≥10 GB)* / `105` *(8 GB)* / `115` *(<8 GB)*, `vfs_cache_pressure=45`, giữ tối đa tới **`256`** ứng dụng nền (`160` trên 8 GB / `96` trên 6 GB).
+    - **`Gaming Ổn định FPS`**: `swappiness=30`, `vfs_cache_pressure=60`, `MGLRU min_ttl_ms=1000 ms`, `UFS none` & `dm-* 256 KB` → bảo vệ tài nguyên game trên RAM vật lý và tải map nhanh không khựng.
+  - **Mở rộng `max_cached_processes` hợp chuẩn Android 14–16** (`128` cho Cân bằng, `256` cho Đa nhiệm, `48` cho Gaming trên máy ≥10 GB RAM — thay vì bị ép trần thấp 48/64/32 ở bản cũ gây giết app sớm).
+  - **Bổ sung công tắc `CacheOomRanker` (`use_oom_re_ranking=true`, bật mặc định)**: xếp hạng thông minh tiến trình nền theo tần suất mở và mức RAM chiếm dụng giúp tăng mạnh tỷ lệ **Hot Start**; tự khôi phục sạch khi chuyển về `Mặc định gốc` hoặc gỡ module.
+  - **Nâng `dm-* read_ahead_kb` lên `256 KB` & tắt `add_random=0`** trên toàn bộ phân vùng `/data` & system `dm-*` giúp tăng tốc đọc tuần tự `.apk`/`.odex`/`.so` khi Cold Start.
+- **Nâng cấp WebUI iOS 18/26 Liquid Glass & Trang giới thiệu (đủ 4 ngôn ngữ `VI / EN / 中文 / RU`)**:
+  - **Bổ sung thẻ "Tác giả & Mã nguồn" (Author & Source)** ngay trong WebUI và GitHub Pages với **avatar GitHub `@huyzxr` tự động đồng bộ thời gian thực** (hỗ trợ chống cache, tự fallback khi offline) kèm liên kết trực tiếp tới hồ sơ GitHub, kho mã nguồn mở và trang Releases / MIT License (tự mở trình duyệt mượt trong KernelSU WebView).
+  - **Mở rộng Kernel Inspector**: hiển thị trực tiếp **`CacheOomRanker / Cached`** và **`dirty_ratio / dirty_bg`**.
+
 ## v2.5.0 (2026-12-20) — Pure RAM & Storage Edition (Removed System Smoothness Suite)
 - **Gỡ bỏ hoàn toàn toàn bộ mục "Tăng độ mượt hệ thống" khỏi cả lõi engine (`ramopt.sh`) lẫn WebUI (`webroot/index.html`) và trang GitHub Pages**:
   - Xóa hoàn toàn các tinh chỉnh không thuộc phạm vi RAM/Bộ nhớ: **CPU WALT Touch Boost & uclamp**, **`sched_schedstats`**, **GPU Adreno KGSL (`idle_timer` / `bus_split`)**, **Giảm độ trễ mạng TCP (`fq_codel`, TFO, slow_start)**, **Tốc độ hoạt ảnh giao diện (Animation Scale)** và **Bộ công cụ Biên dịch / Quản lý ART (`speed-profile`, `speed`, danh sách app ART)**.

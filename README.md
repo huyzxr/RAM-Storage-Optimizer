@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.5.0 iOS Liquid Glass Banner" width="100%" />
+  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.6.0 iOS Liquid Glass Banner" width="100%" />
 
   <br/><br/>
 
@@ -15,8 +15,8 @@
 
   <br/>
 
-  **[🌐 Trang Giới Thiệu & Demo WebUI iOS v2.5.0](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
-  **[⬇️ Tải Module (.zip) v2.5.0](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.5.0/RAM_Storage_Optimizer_v2.5.0_huyzxr.zip)** ·
+  **[🌐 Trang Giới Thiệu & Demo WebUI iOS v2.6.0](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
+  **[⬇️ Tải Module (.zip) v2.6.0](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.0/RAM_Storage_Optimizer_v2.6.0_huyzxr.zip)** ·
   **[📜 Changelog](CHANGELOG.md)**
 
 </div>
@@ -25,7 +25,7 @@
 
 ## Giới thiệu
 
-**RAM & Storage Optimizer v2.5.0** là module root đa ngôn ngữ (**Tiếng Việt · English · 简体中文 · Русский**) dành cho **KernelSU / KernelSU Next / APatch / Magisk**, trang bị **WebUI phong cách iOS 18 / 26 Liquid Glass (hỗ trợ cả Sáng & Tối tự động)** và tập trung **100% thuần tối ưu RAM (MGLRU, ZRAM, giám sát RAM mở rộng UFS WB/ZHP)** cùng **Bộ nhớ lưu trữ (UFS 4.0, F2FS GC/TRIM, dọn rác an toàn)** ở cấp độ nhân Linux (`GKI 6.1+`).
+**RAM & Storage Optimizer v2.6.0** là module root đa ngôn ngữ (**Tiếng Việt · English · 简体中文 · Русский**) dành cho **KernelSU / KernelSU Next / APatch / Magisk**, trang bị **WebUI phong cách iOS 18 / 26 Liquid Glass (hỗ trợ cả Sáng & Tối tự động)** và tập trung **100% thuần tối ưu RAM (MGLRU, Zero-Stall VM, CacheOomRanker, ZRAM, giám sát RAM mở rộng UFS WB/ZHP)** cùng **Bộ nhớ lưu trữ (UFS 4.0, F2FS GC/TRIM, dọn rác an toàn)** ở cấp độ nhân Linux (`GKI 6.1+`).
 
 - **Thuần RAM & Bộ nhớ — 0 can thiệp ngoài phạm vi**: Không chạm vào CPU WALT, GPU KGSL, TCP mạng, Animation Scale hay biên dịch ART — tuyệt đối không gây nóng máy, hao pin hay xung đột ROM.
 - **Zero Daemon**: Ghi thông số lúc khởi động rồi thoát sạch, **0 tiến trình chạy nền**.
@@ -33,14 +33,16 @@
 
 ---
 
-## Mới trong v2.5.0 — Phiên bản tinh gọn thuần RAM & Bộ nhớ
+## Mới trong v2.6.0 — Chống Khựng Mở App, Thích Ứng Dung Lượng RAM & Thẻ Tác Giả Trực Tuyến
 
-- **Gỡ bỏ hoàn toàn mục "Tăng độ mượt hệ thống"**: Xóa sạch CPU WALT Touch Boost & uclamp, `sched_schedstats`, GPU Adreno KGSL, TCP `fq_codel`, Animation Scale và bộ công cụ Biên dịch / Quản lý ART khỏi cả lõi engine lẫn WebUI (giảm dung lượng gói `.zip` từ ~67 KB xuống **47 KB**).
-- **Tự động dọn cấu hình cũ khi nâng cấp**: Nếu nâng cấp từ bản `< 2.5.0`, trình cài đặt tự xóa các khóa cũ (`CPU_OPT`, `GPU_OPT`, `NET_OPT`, `ANIM_SCALE`), hoàn nguyên hoạt ảnh về mặc định gốc nếu từng chỉnh, đồng thời giữ trọn Profile, ZRAM và ngôn ngữ của bạn.
-- **Giữ nguyên các tính năng cốt lõi mạnh nhất**:
-  - **Tự động Sáng / Tối (`Auto / Light / Dark`)** & **3 Vòng tròn giám sát kiểu Apple Widget** cho **RAM vật lý**, **ZRAM nén**, **Bộ nhớ `/data` F2FS**.
-  - **Giám sát trực tiếp RAM mở rộng trên thẻ ZRAM**: Hiển thị chip **`UFS WB`** (trạng thái ghi xuống UFS + dung lượng thực tế hoặc `Tắt (Thuần RAM)`), **`ZHP`** và **`Nén nền` (`zram_mcomp`)** cùng `lz4m` priority khi bật Ghi đè ZRAM.
-  - **Giám sát Nhiệt độ & Trạng thái xung nhịp (chỉ đọc cảm biến)**: Hiển thị trực tiếp nhiệt độ Pin / CPU / Vỏ máy, xung trần GPU và CPU X4 để theo dõi thermal throttling.
+- **Loại bỏ khựng mở app & tự động thích ứng bậc RAM (`6 / 8 / ≥10 GB`)**:
+  - Đặt **`vm.compaction_proactiveness=0`** trên mọi chế độ để chặn `kcompactd` khóa bộ nhớ đột ngột lúc mở app hoặc vuốt đa nhiệm.
+  - Tinh chỉnh **`swappiness=55` *(≥10 GB)* / `vfs_cache_pressure=50` / `dirty=15/3%`** ở chế độ `Cân bằng` giúp giữ app nóng trực tiếp trên RAM vật lý và giữ nguyên cache APK/DEX.
+  - Nâng **`dm-* read_ahead_kb=256 KB`** + tắt `add_random=0` tăng tốc Cold Start các ứng dụng nặng trên phân vùng `/data` mã hóa.
+- **Bật `CacheOomRanker` (`use_oom_re_ranking=true`) & mở rộng `max_cached_processes` chuẩn Android 14–16**:
+  - Mở rộng giới hạn app nền lên **`128`** *(Cân bằng)* / **`256`** *(Đa nhiệm)* trên máy ≥10 GB RAM (thay vì trần 48/64 cũ), kết hợp `CacheOomRanker` giữ đúng các app hay dùng để tăng mạnh tỷ lệ **Hot Start**.
+- **Thẻ Tác giả GitHub (`@huyzxr`) & Mã nguồn ngay trong WebUI**:
+  - Hiển thị **avatar GitHub đồng bộ thời gian thực**, hồ sơ tác giả `@huyzxr`, kho mã nguồn mở và phiên bản / giấy phép MIT ngay trong giao diện iOS Liquid Glass (đủ 4 ngôn ngữ `VI / EN / 中文 / RU`) cùng dòng theo dõi `CacheOomRanker` trong Kernel Inspector.
 
 ---
 
@@ -69,14 +71,17 @@
 
 | Tham số Kernel / Hệ thống | Cân bằng *(Mặc định)* | Đa nhiệm tối đa | Gaming Ổn định FPS | Mặc định gốc |
 | :--- | :---: | :---: | :---: | :---: |
-| **MGLRU (`lru_gen`)** | `0x0007 · 1000 ms` | `0x0007 · 1500 ms` | `0x0007 · 500 ms` | Theo máy gốc |
-| **`vm.swappiness` / `vfs_cache`** | `80 / 80` | `130 / 65` | `40 / 100` | Theo máy gốc |
+| **MGLRU (`lru_gen`)** | `0x0007 · 1000 ms` | `0x0007 · 1500 ms` | `0x0007 · 1000 ms` | Theo máy gốc |
+| **`vm.swappiness` *(≥10G / 8G / <8G)*** | `55 / 65 / 75` | `90 / 105 / 115` | `30` | Theo máy gốc |
+| **`vm.vfs_cache_pressure`** | `50` | `45` | `60` | Theo máy gốc |
+| **`dirty_ratio` / `dirty_bg`** | `15% / 3%` | `15% / 3%` | `20% / 5%` | Theo máy gốc |
 | **`min_free` / `wm_scale`** | `24 MB / 64` | `16 MB / 48` | `32 MB / 96` | Theo máy gốc |
-| **`compaction_proactiveness`** | `10` | `15` | `0` | Theo máy gốc |
+| **`compaction_proactiveness`** | **`0`** | **`0`** | **`0`** | Theo máy gốc |
 | **Swap VMA Readahead** | `false` *(Tắt)* | `false` *(Tắt)* | `false` *(Tắt)* | Theo máy gốc |
-| **UFS Scheduler / Read-Ahead** | `vkyber · 256 KB` | `vkyber · 128 KB` | `none · 128 KB` | Theo máy gốc |
+| **UFS Sched / UFS RA / `dm-*` RA** | `vkyber · 256 / 256 KB` | `vkyber · 256 / 256 KB` | `none · 256 / 256 KB` | Theo máy gốc |
 | **F2FS `ram_thresh` / `iostats`** | `1 / 0` | `2 / 0` | `1 / 0` | Theo máy gốc |
-| **`max_cached_processes`** | `48` | `64` | `32` | Xóa ghi đè |
+| **`max_cached_processes` *(≥10G / 8G)*** | `128 / 96` | `256 / 160` | `48 / 32` | Xóa ghi đè |
+| **`CacheOomRanker`** | `true` *(Bật)* | `true` *(Bật)* | `true` *(Bật)* | Xóa ghi đè |
 
 ---
 
@@ -90,16 +95,29 @@
 
 ## Cài đặt & Xác thực (Checksum)
 
-1. Tải **[RAM_Storage_Optimizer_v2.5.0_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.5.0/RAM_Storage_Optimizer_v2.5.0_huyzxr.zip)**.
+1. Tải **[RAM_Storage_Optimizer_v2.6.0_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.0/RAM_Storage_Optimizer_v2.6.0_huyzxr.zip)**.
 2. Flash trực tiếp trong **KernelSU / APatch / Magisk** rồi khởi động lại máy.
 3. Mở **WebUI** để điều khiển bằng giao diện iOS Liquid Glass (trên Magisk dùng kèm **WebUI-X**).
 
 ```text
-SHA-256: 0ab09818902930931b64de43132ad0fa943d78406622b9efd15d789e8c6833af
+SHA-256: c49dc4097d0e9af828b15616a3cc90f39d1ed23556a5c35d5b3e59bd253f86e8
 ```
 
 ---
 
-## Tác giả & Giấy phép
+## Tác giả & Mã nguồn
 
-- Phát triển bởi **[@huyzxr](https://github.com/huyzxr)** · Phát hành theo giấy phép **[MIT License](LICENSE)**.
+<table>
+  <tr>
+    <td align="center" width="110">
+      <a href="https://github.com/huyzxr">
+        <img src="https://github.com/huyzxr.png?size=160" width="84" height="84" alt="Avatar @huyzxr" />
+      </a>
+    </td>
+    <td>
+      <strong>Tác giả:</strong> <a href="https://github.com/huyzxr"><strong>@huyzxr</strong></a> <em>(avatar đồng bộ trực tiếp từ GitHub)</em><br/>
+      <strong>Mã nguồn mở:</strong> <a href="https://github.com/huyzxr/RAM-Storage-Optimizer">github.com/huyzxr/RAM-Storage-Optimizer</a><br/>
+      <strong>Giấy phép:</strong> <a href="LICENSE">MIT License</a> · <strong>OTA:</strong> <a href="update.json"><code>update.json</code></a>
+    </td>
+  </tr>
+</table>

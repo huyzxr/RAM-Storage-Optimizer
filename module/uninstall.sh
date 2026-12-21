@@ -11,6 +11,7 @@ fi
 
 # Khôi phục các thiết lập device_config / settings an toàn
 cmd device_config delete activity_manager max_cached_processes >/dev/null 2>&1 || true
+cmd device_config delete activity_manager use_oom_re_ranking >/dev/null 2>&1 || true
 cmd device_config delete activity_manager max_phantom_processes >/dev/null 2>&1 || true
 settings delete global settings_enable_monitor_phantom_procs >/dev/null 2>&1 || true
 

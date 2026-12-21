@@ -1,8 +1,8 @@
 #!/system/bin/sh
-# ramopt.sh — Core engine cho RAM & Storage Optimizer v2.5.0 (@huyzxr)
+# ramopt.sh — Core engine cho RAM & Storage Optimizer v2.6.0 (@huyzxr)
 # Tương thích POSIX /system/bin/sh (mksh 32-bit, toybox, busybox, Magisk, KernelSU, APatch)
 
-MOD_VER="2.5.0"
+MOD_VER="2.6.0"
 DATA_DIR="/data/adb/ram_storage_opt"
 CFG_FILE="$DATA_DIR/config.conf"
 SNAP_FILE="$DATA_DIR/stock_snapshot.conf"
@@ -25,6 +25,7 @@ PROFILE="balanced"
 LANG_UI="auto"
 MGLRU="1"
 VMA_RA_OFF="1"
+OOM_RANKER="1"
 PHANTOM_FIX="0"
 IO_SCHED="auto"
 ZRAM_CUSTOM="0"
@@ -94,6 +95,7 @@ load_config() {
         LANG_UI) LANG_UI="$_v" ;;
         MGLRU) MGLRU="$_v" ;;
         VMA_RA_OFF) VMA_RA_OFF="$_v" ;;
+        OOM_RANKER) OOM_RANKER="$_v" ;;
         PHANTOM_FIX) PHANTOM_FIX="$_v" ;;
         IO_SCHED) IO_SCHED="$_v" ;;
         ZRAM_CUSTOM) ZRAM_CUSTOM="$_v" ;;
@@ -120,6 +122,7 @@ PROFILE=$PROFILE
 LANG_UI=$LANG_UI
 MGLRU=$MGLRU
 VMA_RA_OFF=$VMA_RA_OFF
+OOM_RANKER=$OOM_RANKER
 PHANTOM_FIX=$PHANTOM_FIX
 IO_SCHED=$IO_SCHED
 ZRAM_CUSTOM=$ZRAM_CUSTOM
@@ -452,7 +455,7 @@ load_snapshot() {
 }
 
 # =========================================================
-# 2. ÁP DỤNG CHẾ ĐỘ TỐI ƯU RAM & BỘ NHỚ (v2.5.0)
+# 2. ÁP DỤNG CHẾ ĐỘ TỐI ƯU RAM & BỘ NHỚ (v2.6.0 — Zero-Stall)
 # =========================================================
 cmd_apply() {
   load_config
@@ -517,6 +520,7 @@ cmd_apply() {
     fi
 
     cmd device_config delete activity_manager max_cached_processes >/dev/null 2>&1 || true
+    cmd device_config delete activity_manager use_oom_re_ranking >/dev/null 2>&1 || true
     cmd device_config delete activity_manager max_phantom_processes >/dev/null 2>&1 || true
     settings delete global settings_enable_monitor_phantom_procs >/dev/null 2>&1 || true
 
@@ -527,27 +531,51 @@ cmd_apply() {
     return 0
   fi
 
-  # Tham số thuần RAM & Bộ nhớ theo từng chế độ
+  # Tự động nhận diện bậc dung lượng RAM để tinh chỉnh swappiness & max_cached tối ưu nhất
+  read_meminfo
+  _ram_gb=$(( (MEM_TOTAL_KB + 524288) / 1048576 ))
+  [ "$_ram_gb" -lt 4 ] && _ram_gb=8
+
+  # Tham số thuần RAM & Bộ nhớ v2.6.0 (Zero-Stall compaction=0, dm-* 256KB RA, RAM-adaptive)
   case "$PROFILE" in
     multitask)
-      P_SWAP=130; P_VFS=65; P_DIRTY=15; P_DIRTY_BG=5; P_EXPIRE=300; P_WB=500
-      P_MINFREE=16384; P_WMSCALE=48; P_COMPACT=15; P_STAT=5; P_TTL=1500
-      P_SCHED="vkyber"; P_UFS_RA=128; P_UFS_NR=128; P_DM_RA=128
-      P_F2FS_RAM=2; P_MAX_CACHED=64
+      if [ "$_ram_gb" -ge 10 ]; then
+        P_SWAP=90; P_MAX_CACHED=256
+      elif [ "$_ram_gb" -ge 8 ]; then
+        P_SWAP=105; P_MAX_CACHED=160
+      else
+        P_SWAP=115; P_MAX_CACHED=96
+      fi
+      P_VFS=45; P_DIRTY=15; P_DIRTY_BG=3; P_EXPIRE=300; P_WB=500
+      P_MINFREE=16384; P_WMSCALE=48; P_COMPACT=0; P_STAT=5; P_TTL=1500
+      P_SCHED="vkyber"; P_UFS_RA=256; P_UFS_NR=128; P_DM_RA=256
+      P_F2FS_RAM=2
       ;;
     gaming)
-      # Gaming thuần RAM & I/O: ưu tiên RAM vật lý, đệm ~110MB, UFS none & không nén đột ngột giữa trận
-      P_SWAP=40; P_VFS=100; P_DIRTY=30; P_DIRTY_BG=10; P_EXPIRE=500; P_WB=1000
-      P_MINFREE=32768; P_WMSCALE=96; P_COMPACT=0; P_STAT=10; P_TTL=500
-      P_SCHED="none"; P_UFS_RA=128; P_UFS_NR=256; P_DM_RA=128
-      P_F2FS_RAM=1; P_MAX_CACHED=32
+      # Gaming thuần RAM & I/O: ưu tiên tối đa RAM vật lý, đệm ~110MB, UFS none & 0 nén đột ngột giữa trận
+      if [ "$_ram_gb" -ge 10 ]; then
+        P_MAX_CACHED=48
+      else
+        P_MAX_CACHED=32
+      fi
+      P_SWAP=30; P_VFS=60; P_DIRTY=20; P_DIRTY_BG=5; P_EXPIRE=500; P_WB=1000
+      P_MINFREE=32768; P_WMSCALE=96; P_COMPACT=0; P_STAT=10; P_TTL=1000
+      P_SCHED="none"; P_UFS_RA=256; P_UFS_NR=256; P_DM_RA=256
+      P_F2FS_RAM=1
       ;;
     *) # balanced
       PROFILE="balanced"
-      P_SWAP=80; P_VFS=80; P_DIRTY=20; P_DIRTY_BG=5; P_EXPIRE=300; P_WB=500
-      P_MINFREE=24576; P_WMSCALE=64; P_COMPACT=10; P_STAT=5; P_TTL=1000
-      P_SCHED="vkyber"; P_UFS_RA=256; P_UFS_NR=128; P_DM_RA=128
-      P_F2FS_RAM=1; P_MAX_CACHED=48
+      if [ "$_ram_gb" -ge 10 ]; then
+        P_SWAP=55; P_MAX_CACHED=128
+      elif [ "$_ram_gb" -ge 8 ]; then
+        P_SWAP=65; P_MAX_CACHED=96
+      else
+        P_SWAP=75; P_MAX_CACHED=64
+      fi
+      P_VFS=50; P_DIRTY=15; P_DIRTY_BG=3; P_EXPIRE=300; P_WB=500
+      P_MINFREE=24576; P_WMSCALE=64; P_COMPACT=0; P_STAT=5; P_TTL=1000
+      P_SCHED="vkyber"; P_UFS_RA=256; P_UFS_NR=128; P_DM_RA=256
+      P_F2FS_RAM=1
       ;;
   esac
 
@@ -606,6 +634,7 @@ cmd_apply() {
     [ -d "$_dm/queue" ] || continue
     write_node "$_dm/queue/read_ahead_kb" "$P_DM_RA"
     write_node "$_dm/queue/iostats" 0
+    write_node "$_dm/queue/add_random" 0
   done
 
   _ufshc="$(detect_ufshc)"
@@ -622,6 +651,11 @@ cmd_apply() {
 
   # --- C. ANDROID ACTIVITY MANAGER ---
   cmd device_config put activity_manager max_cached_processes "$P_MAX_CACHED" >/dev/null 2>&1 || true
+  if [ "$OOM_RANKER" = "1" ]; then
+    cmd device_config put activity_manager use_oom_re_ranking true >/dev/null 2>&1 || true
+  else
+    cmd device_config delete activity_manager use_oom_re_ranking >/dev/null 2>&1 || true
+  fi
   if [ "$PHANTOM_FIX" = "1" ]; then
     settings put global settings_enable_monitor_phantom_procs false >/dev/null 2>&1 || true
     cmd device_config put activity_manager max_phantom_processes 2147483647 >/dev/null 2>&1 || true
@@ -632,7 +666,7 @@ cmd_apply() {
 
   LAST_APPLY_TIME="$(now_str)"
   save_state
-  [ "$_silent" = "0" ] && log_msg "Applied profile=$PROFILE (MGLRU=$MGLRU, VMA_RA_OFF=$VMA_RA_OFF, PHANTOM=$PHANTOM_FIX, SCHED=$_target_sched)."
+  [ "$_silent" = "0" ] && log_msg "Applied profile=$PROFILE (${_ram_gb}GB tier: swap=$P_SWAP, vfs=$P_VFS, compact=$P_COMPACT, dm_ra=$P_DM_RA, cached=$P_MAX_CACHED, oom_rank=$OOM_RANKER, MGLRU=$MGLRU, SCHED=$_target_sched)."
   [ "$_silent" = "0" ] && echo "OK=$(t "Đã áp dụng chế độ $PROFILE thành công." "Applied profile '$PROFILE' successfully." "已成功应用模式：$PROFILE。" "Профиль «$PROFILE» успешно применён.")"
   return 0
 }
@@ -655,6 +689,8 @@ cmd_set_config() {
       case "$_v" in 0|1) MGLRU="$_v" ;; *) echo "ERROR=MGLRU phải là 0 hoặc 1"; return 1 ;; esac ;;
     VMA_RA_OFF)
       case "$_v" in 0|1) VMA_RA_OFF="$_v" ;; *) echo "ERROR=VMA_RA_OFF phải là 0 hoặc 1"; return 1 ;; esac ;;
+    OOM_RANKER)
+      case "$_v" in 0|1) OOM_RANKER="$_v" ;; *) echo "ERROR=OOM_RANKER phải là 0 hoặc 1"; return 1 ;; esac ;;
     PHANTOM_FIX)
       case "$_v" in 0|1) PHANTOM_FIX="$_v" ;; *) echo "ERROR=PHANTOM_FIX phải là 0 hoặc 1"; return 1 ;; esac ;;
     IO_SCHED)
@@ -1124,6 +1160,11 @@ cmd_status() {
   _p3_max_mhz=$((_p3_max_khz / 1000)); _p3_hw_mhz=$((_p3_hw_khz / 1000))
   _p7_max_mhz=$((_p7_max_khz / 1000)); _p7_hw_mhz=$((_p7_hw_khz / 1000))
 
+  _am_cached="$(cmd device_config get activity_manager max_cached_processes 2>/dev/null | tr -d '\r\n')"
+  [ "$_am_cached" = "null" ] && _am_cached=""
+  _am_ranker="$(cmd device_config get activity_manager use_oom_re_ranking 2>/dev/null | tr -d '\r\n')"
+  [ "$_am_ranker" = "null" ] && _am_ranker=""
+
   cat <<EOF
 MOD_VER=$MOD_VER
 DEVICE_BRAND=$_brand
@@ -1217,7 +1258,10 @@ CFG_LANG_UI=$LANG_UI
 SYS_LANG=$(detect_sys_lang)
 CFG_MGLRU=$MGLRU
 CFG_VMA_RA_OFF=$VMA_RA_OFF
+CFG_OOM_RANKER=$OOM_RANKER
 CFG_PHANTOM_FIX=$PHANTOM_FIX
+AM_MAX_CACHED=$_am_cached
+AM_OOM_RERANK=$_am_ranker
 CFG_IO_SCHED=$IO_SCHED
 CFG_ZRAM_CUSTOM=$ZRAM_CUSTOM
 CFG_ZRAM_SIZE_GB=$ZRAM_SIZE_GB

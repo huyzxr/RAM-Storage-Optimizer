@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.5.0 iOS Liquid Glass Banner" width="100%" />
+  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.6.0 iOS Liquid Glass Banner" width="100%" />
 
   <br/><br/>
 
@@ -16,7 +16,7 @@
   <br/>
 
   **[🌐 Landing Page & Interactive iOS WebUI Demo](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
-  **[⬇️ Download v2.5.0 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.5.0/RAM_Storage_Optimizer_v2.5.0_huyzxr.zip)** ·
+  **[⬇️ Download v2.6.0 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.0/RAM_Storage_Optimizer_v2.6.0_huyzxr.zip)** ·
   **[📜 Changelog](CHANGELOG.md)**
 
 </div>
@@ -25,7 +25,7 @@
 
 ## Overview
 
-**RAM & Storage Optimizer v2.5.0** is a 4-language (**VI · EN · 中文 · RU**) root module for **KernelSU / KernelSU Next / APatch / Magisk**, featuring an **iOS 18 / 26 Liquid Glass WebUI (Auto Light / Dark)** and **100% pure Linux `GKI 6.1+` kernel tuning for RAM (MGLRU, ZRAM, live UFS WB/ZHP monitor) and Storage (UFS 4.0, F2FS GC/TRIM, safe cache cleanup)**.
+**RAM & Storage Optimizer v2.6.0** is a 4-language (**VI · EN · 中文 · RU**) root module for **KernelSU / KernelSU Next / APatch / Magisk**, featuring an **iOS 18 / 26 Liquid Glass WebUI (Auto Light / Dark)** and **100% pure Linux `GKI 6.1+` kernel tuning for RAM (MGLRU, Zero-Stall VM, CacheOomRanker, ZRAM, live UFS WB/ZHP monitor) and Storage (UFS 4.0, F2FS GC/TRIM, safe cache cleanup)**.
 
 - **Pure RAM & Storage — Zero Out-of-Scope Tweaks**: Never touches CPU WALT, GPU KGSL, TCP network, Animation Scale, or ART app compilation — zero extra heat, zero battery penalty, zero ROM conflicts.
 - **Zero Daemon**: Applies parameters on boot and exits cleanly — **0 background processes**.
@@ -33,14 +33,16 @@
 
 ---
 
-## What's New in v2.5.0 — Pure RAM & Storage Edition
+## What's New in v2.6.0 — Zero-Stall App Launch, RAM-Tier Scaling & Live GitHub Author Card
 
-- **Completely Removed System Smoothness Suite**: Removed CPU WALT Touch Boost & uclamp, `sched_schedstats`, Adreno GPU KGSL tweaks, TCP `fq_codel`, Animation Scale, and the ART Compiler/Apps Manager from both the engine and WebUI — cutting module ZIP size from ~67 KB down to **47 KB**.
-- **Clean Automatic Upgrade Migration**: Upgrading from `< 2.5.0` strips obsolete config keys (`CPU_OPT`, `GPU_OPT`, `NET_OPT`, `ANIM_SCALE`), restores stock animation scales if previously modified, and preserves your Profile, ZRAM, and Language settings.
-- **All Core RAM, Storage & Monitoring Features Retained**:
-  - **Adaptive Auto / Light / Dark iOS Liquid Glass UI** with **3 Apple-Widget Telemetry Rings** (RAM, ZRAM, `/data` F2FS).
-  - **Live Extended RAM Telemetry on ZRAM Card**: Displays live **`UFS WB`** (`backing_dev` written MB or `OFF (In-RAM)`), **`ZHP`**, and **`App Comp`** (`zram_mcomp`) chips plus `lz4m` priority when overriding ZRAM.
-  - **Read-Only Live Thermal & Clock Throttling Monitor**: Displays Battery / CPU / Skin temperatures and GPU Max / CPU X4 caps without modifying clocks.
+- **Zero-Stall App Launch & RAM-Tier Adaptive VM (`6 / 8 / 10+ GB`)**:
+  - Sets **`vm.compaction_proactiveness=0`** across all profiles to eliminate background `kcompactd` memory-lock stalls during app opens and switches.
+  - Tunes Balanced to **`swappiness=55` *(≥10 GB)*, `vfs_cache_pressure=50`, `dirty=15/3%`** to keep hot apps uncompressed in physical RAM and preserve APK/DEX caches.
+  - Raises **`dm-* read_ahead_kb=256 KB`** + `add_random=0` to accelerate Cold Start sequential reads on encrypted `/data`.
+- **Android `CacheOomRanker` (`use_oom_re_ranking=true`) & Modern `max_cached_processes`**:
+  - Expands cached process headroom to **`128`** *(Balanced)* / **`256`** *(Multitask)* on 10 GB+ RAM devices and enables `CacheOomRanker` to boost instant **Hot Starts**.
+- **Real-Time GitHub Author & Open Source Card in WebUI**:
+  - Adds a dedicated **Author & Source** card inside the iOS Liquid Glass WebUI & GitHub Pages with a **live-synced `@huyzxr` GitHub avatar**, profile link, source repository link, and Releases/MIT License entry across all 4 languages.
 
 ---
 
@@ -56,29 +58,45 @@
 
 | Kernel Parameter | Balanced *(Default)* | Multitask Max | Gaming Steady FPS | Stock Defaults |
 | :--- | :---: | :---: | :---: | :---: |
-| **MGLRU (`lru_gen`)** | `0x0007 · 1000 ms` | `0x0007 · 1500 ms` | `0x0007 · 500 ms` | Factory Snapshot |
-| **`vm.swappiness` / `vfs_cache`** | `80 / 80` | `130 / 65` | `40 / 100` | Factory Snapshot |
+| **MGLRU (`lru_gen`)** | `0x0007 · 1000 ms` | `0x0007 · 1500 ms` | `0x0007 · 1000 ms` | Factory Snapshot |
+| **`vm.swappiness` *(≥10G / 8G / <8G)*** | `55 / 65 / 75` | `90 / 105 / 115` | `30` | Factory Snapshot |
+| **`vm.vfs_cache_pressure`** | `50` | `45` | `60` | Factory Snapshot |
+| **`dirty_ratio` / `dirty_bg`** | `15% / 3%` | `15% / 3%` | `20% / 5%` | Factory Snapshot |
 | **`min_free` / `wm_scale`** | `24 MB / 64` | `16 MB / 48` | `32 MB / 96` | Factory Snapshot |
-| **`compaction_proactiveness`** | `10` | `15` | `0` | Factory Snapshot |
+| **`compaction_proactiveness`** | **`0`** | **`0`** | **`0`** | Factory Snapshot |
 | **Swap VMA Readahead** | `false` *(OFF)* | `false` *(OFF)* | `false` *(OFF)* | Factory Snapshot |
-| **UFS Scheduler / Read-Ahead** | `vkyber · 256 KB` | `vkyber · 128 KB` | `none · 128 KB` | Factory Snapshot |
+| **UFS Sched / UFS RA / `dm-*` RA** | `vkyber · 256 / 256 KB` | `vkyber · 256 / 256 KB` | `none · 256 / 256 KB` | Factory Snapshot |
 | **F2FS `ram_thresh` / `iostats`** | `1 / 0` | `2 / 0` | `1 / 0` | Factory Snapshot |
-| **`max_cached_processes`** | `48` | `64` | `32` | Cleared |
+| **`max_cached_processes` *(≥10G / 8G)*** | `128 / 96` | `256 / 160` | `48 / 32` | Cleared |
+| **`CacheOomRanker`** | `true` *(ON)* | `true` *(ON)* | `true` *(ON)* | Cleared |
 
 ---
 
 ## Installation & Checksum
 
-1. Download **[RAM_Storage_Optimizer_v2.5.0_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.5.0/RAM_Storage_Optimizer_v2.5.0_huyzxr.zip)**.
+1. Download **[RAM_Storage_Optimizer_v2.6.0_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.0/RAM_Storage_Optimizer_v2.6.0_huyzxr.zip)**.
 2. Flash in **KernelSU / APatch / Magisk** and reboot.
 3. Open **WebUI** (use **WebUI-X** on Magisk) to enjoy the iOS Liquid Glass interface and OTA `update.json` notifications.
 
 ```text
-SHA-256: 0ab09818902930931b64de43132ad0fa943d78406622b9efd15d789e8c6833af
+SHA-256: c49dc4097d0e9af828b15616a3cc90f39d1ed23556a5c35d5b3e59bd253f86e8
 ```
 
 ---
 
-## Author & License
+## Author & Source
 
-- Built by **[@huyzxr](https://github.com/huyzxr)** · Released under the **[MIT License](LICENSE)**.
+<table>
+  <tr>
+    <td align="center" width="110">
+      <a href="https://github.com/huyzxr">
+        <img src="https://github.com/huyzxr.png?size=160" width="84" height="84" alt="Avatar @huyzxr" />
+      </a>
+    </td>
+    <td>
+      <strong>Author:</strong> <a href="https://github.com/huyzxr"><strong>@huyzxr</strong></a> <em>(live avatar synced from GitHub)</em><br/>
+      <strong>Source Code:</strong> <a href="https://github.com/huyzxr/RAM-Storage-Optimizer">github.com/huyzxr/RAM-Storage-Optimizer</a><br/>
+      <strong>License:</strong> <a href="LICENSE">MIT License</a> · <strong>OTA:</strong> <a href="update.json"><code>update.json</code></a>
+    </td>
+  </tr>
+</table>
