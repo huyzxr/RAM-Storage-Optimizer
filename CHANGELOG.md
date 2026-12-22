@@ -1,5 +1,14 @@
 # Changelog — RAM & Storage Optimizer
 
+## v2.6.1 (2026-12-22) — Low-Churn RAM Tuning & Non-Destructive Boost
+- **Giảm swap liên tục (đo thực tế trên máy 12 GB: ~325 GB swap-out / 38 giờ ở v2.6.0)**:
+  - `Đa nhiệm`: `swappiness 90/105/115 → 70/85/100` *(≥10 / 8 / <8 GB)*, `max_cached_processes 256/160 → 160/128`. ZRAM bớt nén/giải nén liên tục → đỡ tốn CPU & pin, vẫn giữ nhiều app nền (CacheOomRanker giữ đúng app hay dùng).
+  - `Gaming`: `swappiness 30 → 60` *(≥10 GB)* / `50` — không còn ưu tiên xả page cache texture/asset của game trước (giảm load lại map, giảm refault).
+- **`dm-*` read_ahead `256 → 128 KB`** cho `Cân bằng` & `Đa nhiệm` (mở app chủ yếu đọc ngẫu nhiên; tránh nạp thừa page cache khi RAM căng). `Gaming` giữ 256 KB cho tải asset tuần tự.
+- **Boost RAM không còn phản tác dụng**: bỏ `drop_caches=3` (xóa page cache vốn đã tính trong MemAvailable → app mở lại phải đọc lại UFS) và `compact_memory=1` (dồn bộ nhớ đồng bộ gây khựng, trái triết lý Zero-Stall); bỏ lệnh `recompress type=idle` vô tác dụng (không có trang nào được đánh dấu idle). Nay chỉ `recompress type=huge` (khi kernel có thuật toán phụ) + `zram compact`.
+- **Smart Trim**: `pm trim-caches` chỉ chạy khi `/data` trống < 10% và chỉ dọn đủ tới 15% trống — thay vì `trim-caches 999999999999` xóa sạch cache nội bộ của mọi app (app phải tạo lại, tốn ghi UFS).
+- Cập nhật mô tả chế độ & nút Boost trong WebUI, GitHub Pages và 4 README (VI / EN / 中文 / RU).
+
 ## v2.6.0 (2026-12-22) — Zero-Stall App Launch, Smart RAM-Tier Scaling & Live GitHub Author Card
 - **Tối ưu sâu bộ nhớ RAM & I/O chống khựng mở ứng dụng (giữ nguyên triết lý Thuần RAM & Bộ nhớ — Zero Daemon)**:
   - **Tắt hoàn toàn nén phân mảnh chủ động (`vm.compaction_proactiveness=0`)** trên cả 3 chế độ (`Cân bằng`, `Đa nhiệm`, `Gaming`): loại bỏ tình trạng `kcompactd` tự chạy ngầm giữ khóa bộ nhớ gây khựng đúng khoảnh khắc mở app hoặc vuốt đa nhiệm.

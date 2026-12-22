@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.6.0 iOS Liquid Glass Banner" width="100%" />
+  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.6.1 iOS Liquid Glass Banner" width="100%" />
 
   <br/><br/>
 
@@ -16,7 +16,7 @@
   <br/>
 
   **[🌐 Страница проекта и демо iOS WebUI](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
-  **[⬇️ Скачать v2.6.0 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.0/RAM_Storage_Optimizer_v2.6.0_huyzxr.zip)** ·
+  **[⬇️ Скачать v2.6.1 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.1/RAM_Storage_Optimizer_v2.6.1_huyzxr.zip)** ·
   **[📜 История изменений](CHANGELOG.md)**
 
 </div>
@@ -25,13 +25,21 @@
 
 ## Описание
 
-**RAM & Storage Optimizer v2.6.0** — мультиязычный (**VI · EN · 中文 · RU**) root-модуль для **KernelSU / APatch / Magisk** с **WebUI в стиле iOS 18 / 26 Liquid Glass (Авто / Светлая / Тёмная тема)** и **100% чистой оптимизацией ядра Linux `GKI 6.1+` только для RAM (MGLRU, Zero-Stall VM, CacheOomRanker, ZRAM, мониторинг UFS WB/ZHP) и накопителя (UFS 4.0 256КБ, F2FS GC/TRIM, безопасная очистка)**.
+**RAM & Storage Optimizer v2.6.1** — мультиязычный (**VI · EN · 中文 · RU**) root-модуль для **KernelSU / APatch / Magisk** с **WebUI в стиле iOS 18 / 26 Liquid Glass (Авто / Светлая / Тёмная тема)** и **100% чистой оптимизацией ядра Linux `GKI 6.1+` только для RAM (MGLRU, Zero-Stall VM, CacheOomRanker, ZRAM, мониторинг UFS WB/ZHP) и накопителя (UFS 4.0 256КБ, F2FS GC/TRIM, безопасная очистка)**.
 
 - **Только RAM и память**: Не трогает CPU WALT, GPU KGSL, сеть TCP, скорость анимаций и компиляцию ART — никакого лишнего нагрева, расхода батареи и конфликтов.
 - **Zero Daemon**: Применяет параметры при старте и завершается — **0 фоновых процессов**.
 - **0% конфликтов**: Полностью совместим с парным модулем **[@huyzxr/Snapdragon-Perf-Engine](https://github.com/huyzxr/Snapdragon-Perf-Engine)**.
 
 ---
+
+## Новое в v2.6.1 — Low-Churn: меньше постоянного свопа, безопасный Boost RAM
+
+- **Многозадачность (≥10 / 8 / <8 ГБ)**: `swappiness 90/105/115 → 70/85/100`, `max_cached 256/160 → 160/128` — ZRAM больше не сжимает/распаковывает непрерывно, экономия CPU и батареи.
+- **Gaming**: `swappiness 30 → 60` *(≥10 ГБ)* / `50` — кэш текстур игры не вытесняется первым.
+- **`dm-*` read-ahead `256 → 128 КБ`** для Баланса и Многозадачности. Gaming сохраняет 256 КБ.
+- **Boost RAM**: убраны `drop_caches=3` и `compact_memory=1` (замедляли перезапуск приложений и вызывали фризы). Теперь только пересжатие huge-страниц ZRAM + `zram compact`.
+- **Smart Trim**: `pm trim-caches` только при < 10% свободного места на `/data` и лишь до 15%.
 
 ## Новое в v2.6.0 — Анти-статтер запуска приложений, адаптация ОЗУ и карточка автора GitHub
 
@@ -55,12 +63,12 @@
 
 ## Установка и контрольная сумма
 
-1. Скачайте **[RAM_Storage_Optimizer_v2.6.0_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.0/RAM_Storage_Optimizer_v2.6.0_huyzxr.zip)**.
+1. Скачайте **[RAM_Storage_Optimizer_v2.6.1_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.1/RAM_Storage_Optimizer_v2.6.1_huyzxr.zip)**.
 2. Установите через **KernelSU / APatch / Magisk** и перезагрузите смартфон.
 3. Откройте **WebUI** (в Magisk используйте **WebUI-X**) и оцените чистый интерфейс iOS Liquid Glass.
 
 ```text
-SHA-256: c49dc4097d0e9af828b15616a3cc90f39d1ed23556a5c35d5b3e59bd253f86e8
+SHA-256: 6239aa7d6fc9c8a4545a0c0b4cb4a31723e78554158257183a0fe356c76a939d
 ```
 
 ---

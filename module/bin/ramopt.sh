@@ -1,8 +1,8 @@
 #!/system/bin/sh
-# ramopt.sh — Core engine cho RAM & Storage Optimizer v2.6.0 (@huyzxr)
+# ramopt.sh — Core engine cho RAM & Storage Optimizer v2.6.1 (@huyzxr)
 # Tương thích POSIX /system/bin/sh (mksh 32-bit, toybox, busybox, Magisk, KernelSU, APatch)
 
-MOD_VER="2.6.0"
+MOD_VER="2.6.1"
 DATA_DIR="/data/adb/ram_storage_opt"
 CFG_FILE="$DATA_DIR/config.conf"
 SNAP_FILE="$DATA_DIR/stock_snapshot.conf"
@@ -455,7 +455,7 @@ load_snapshot() {
 }
 
 # =========================================================
-# 2. ÁP DỤNG CHẾ ĐỘ TỐI ƯU RAM & BỘ NHỚ (v2.6.0 — Zero-Stall)
+# 2. ÁP DỤNG CHẾ ĐỘ TỐI ƯU RAM & BỘ NHỚ (v2.6.1 — Zero-Stall, Low-Churn)
 # =========================================================
 cmd_apply() {
   load_config
@@ -536,29 +536,31 @@ cmd_apply() {
   _ram_gb=$(( (MEM_TOTAL_KB + 524288) / 1048576 ))
   [ "$_ram_gb" -lt 4 ] && _ram_gb=8
 
-  # Tham số thuần RAM & Bộ nhớ v2.6.0 (Zero-Stall compaction=0, dm-* 256KB RA, RAM-adaptive)
+  # Tham số thuần RAM & Bộ nhớ v2.6.1 (Low-Churn: giảm swap liên tục, dm-* 128KB RA cho đọc ngẫu nhiên)
   case "$PROFILE" in
     multitask)
+      # v2.6.1: hạ swappiness & số app cached để ZRAM không nén/giải nén liên tục (đỡ tốn CPU & pin)
       if [ "$_ram_gb" -ge 10 ]; then
-        P_SWAP=90; P_MAX_CACHED=256
+        P_SWAP=70; P_MAX_CACHED=160
       elif [ "$_ram_gb" -ge 8 ]; then
-        P_SWAP=105; P_MAX_CACHED=160
+        P_SWAP=85; P_MAX_CACHED=128
       else
-        P_SWAP=115; P_MAX_CACHED=96
+        P_SWAP=100; P_MAX_CACHED=96
       fi
       P_VFS=45; P_DIRTY=15; P_DIRTY_BG=3; P_EXPIRE=300; P_WB=500
       P_MINFREE=16384; P_WMSCALE=48; P_COMPACT=0; P_STAT=5; P_TTL=1500
-      P_SCHED="vkyber"; P_UFS_RA=256; P_UFS_NR=128; P_DM_RA=256
+      P_SCHED="vkyber"; P_UFS_RA=256; P_UFS_NR=128; P_DM_RA=128
       P_F2FS_RAM=2
       ;;
     gaming)
-      # Gaming thuần RAM & I/O: ưu tiên tối đa RAM vật lý, đệm ~110MB, UFS none & 0 nén đột ngột giữa trận
+      # Gaming thuần RAM & I/O: đệm ~110MB, UFS none & 0 nén đột ngột giữa trận.
+      # v2.6.1: swappiness 50/60 thay vì 30 để không xả cache texture/asset của game trước (tránh load lại map)
       if [ "$_ram_gb" -ge 10 ]; then
-        P_MAX_CACHED=48
+        P_MAX_CACHED=48; P_SWAP=60
       else
-        P_MAX_CACHED=32
+        P_MAX_CACHED=32; P_SWAP=50
       fi
-      P_SWAP=30; P_VFS=60; P_DIRTY=20; P_DIRTY_BG=5; P_EXPIRE=500; P_WB=1000
+      P_VFS=60; P_DIRTY=20; P_DIRTY_BG=5; P_EXPIRE=500; P_WB=1000
       P_MINFREE=32768; P_WMSCALE=96; P_COMPACT=0; P_STAT=10; P_TTL=1000
       P_SCHED="none"; P_UFS_RA=256; P_UFS_NR=256; P_DM_RA=256
       P_F2FS_RAM=1
@@ -574,7 +576,7 @@ cmd_apply() {
       fi
       P_VFS=50; P_DIRTY=15; P_DIRTY_BG=3; P_EXPIRE=300; P_WB=500
       P_MINFREE=24576; P_WMSCALE=64; P_COMPACT=0; P_STAT=5; P_TTL=1000
-      P_SCHED="vkyber"; P_UFS_RA=256; P_UFS_NR=128; P_DM_RA=256
+      P_SCHED="vkyber"; P_UFS_RA=256; P_UFS_NR=128; P_DM_RA=128
       P_F2FS_RAM=1
       ;;
   esac
@@ -828,14 +830,13 @@ cmd_boost_ram() {
   _zram_mem_kb_before="$(bytes_to_kb "$ZRAM_MEM_USED_BYTES")"
   _huge_before="$ZRAM_HUGE_PAGES"
 
-  sync
-  write_node /proc/sys/vm/drop_caches 3
-  write_node /proc/sys/vm/compact_memory 1
-
+  # v2.6.1: bỏ drop_caches=3 & compact_memory=1.
+  # - drop_caches xóa page cache (vốn đã tính trong MemAvailable) → app mở lại phải đọc lại từ UFS, chậm hơn.
+  # - compact_memory ép dồn bộ nhớ đồng bộ → khựng, trái với triết lý Zero-Stall (compaction=0).
+  # Chỉ thu gọn phần ZRAM: nén lại trang "huge" (không nén được bằng lz4) bằng thuật toán phụ + zsmalloc compact.
   _recomp_ok=0
-  if [ -w /sys/block/zram0/recompress ]; then
+  if [ -w /sys/block/zram0/recompress ] && [ -n "$(read_node /sys/block/zram0/recomp_algorithm)" ]; then
     write_node /sys/block/zram0/recompress "type=huge" && _recomp_ok=1
-    write_node /sys/block/zram0/recompress "type=idle" || true
   fi
   _compact_ok=0
   if [ -w /sys/block/zram0/compact ]; then
@@ -875,8 +876,17 @@ cmd_clean_cache() {
   _log_files=0
   _ext_dirs=0
 
-  if command -v pm >/dev/null 2>&1; then
-    pm trim-caches 999999999999 >/dev/null 2>&1 || true
+  # v2.6.1: Smart trim — chỉ gọi pm trim-caches khi /data trống < 10%, và chỉ xóa cache app vừa đủ
+  # để đạt 15% trống (thay vì xóa sạch cache nội bộ của mọi app → app phải tạo lại, tốn ghi UFS).
+  _trim_note=0
+  _tot_kb="$1"; _fre_kb="$3"
+  case "$_tot_kb$_fre_kb" in ''|*[!0-9]*) _tot_kb=0; _fre_kb=0 ;; esac
+  if [ "$_tot_kb" -gt 0 ] && command -v pm >/dev/null 2>&1; then
+    _low_kb=$((_tot_kb / 100 * 10))
+    if [ "$_fre_kb" -lt "$_low_kb" ]; then
+      _tgt_kb=$((_tot_kb / 100 * 15))
+      pm trim-caches "${_tgt_kb}K" >/dev/null 2>&1 && _trim_note=1
+    fi
   fi
 
   _ext_base=""
@@ -917,7 +927,7 @@ cmd_clean_cache() {
 
   LAST_CLEAN_TIME="$(now_str)"
   save_state
-  log_msg "Safe cache & crash log clean: freed ~${_freed_mb} MB (${_ext_dirs} ext cache dirs, ${_log_files} crash/log files)."
+  log_msg "Safe cache & crash log clean: freed ~${_freed_mb} MB (${_ext_dirs} ext cache dirs, ${_log_files} crash/log files, smart_trim=${_trim_note})."
   echo "OK=$(t "Đã dọn an toàn ~${_freed_mb} MB trống thêm · ${_ext_dirs} app cache ngoài · ${_log_files} file crash/log hệ thống." "Safely freed ~${_freed_mb} MB · ${_ext_dirs} external cache dirs · ${_log_files} crash/log files." "已安全释放约 ${_freed_mb} MB · ${_ext_dirs} 个外部缓存目录 · ${_log_files} 个崩溃/日志文件。" "Безопасно очищено ~${_freed_mb} МБ · ${_ext_dirs} внешн. кэшей · ${_log_files} логов/крашей.")"
 }
 

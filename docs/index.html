@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>RAM &amp; Storage Optimizer v2.6.0 — iOS Liquid Glass · @huyzxr</title>
+  <title>RAM &amp; Storage Optimizer v2.6.1 — iOS Liquid Glass · @huyzxr</title>
   <meta name="description" content="iOS 18/26 Liquid Glass WebUI (Auto Light/Dark) · RAM-adaptive Zero-Stall VM (MGLRU, compaction=0, CacheOomRanker), Safe ZRAM, UFS 4.0 256KB RA & F2FS GC/TRIM Magisk/KernelSU/APatch module by @huyzxr." />
   <style>
     /* ============================================================
@@ -873,9 +873,9 @@
           <button class="lang-btn" data-lang="ru" type="button">RU</button>
         </div>
         <button id="btnTheme" class="icon-pill-btn" type="button" aria-label="Theme"></button>
-        <a class="nav-dl" href="https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.0/RAM_Storage_Optimizer_v2.6.0_huyzxr.zip">
+        <a class="nav-dl" href="https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.1/RAM_Storage_Optimizer_v2.6.1_huyzxr.zip">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>v2.6.0</span>
+          <span>v2.6.1</span>
         </a>
       </div>
     </nav>
@@ -886,7 +886,7 @@
     <section class="hero">
       <div class="hero-eyebrow">
         <span class="eyebrow-dot"></span>
-        <span data-i18n="eyebrow">v2.6.0 · Zero-Stall RAM &amp; Bộ nhớ · iOS 18/26 Liquid Glass · Kernel 6.1+ GKI</span>
+        <span data-i18n="eyebrow">v2.6.1 · Zero-Stall RAM &amp; Bộ nhớ · iOS 18/26 Liquid Glass · Kernel 6.1+ GKI</span>
       </div>
       <h1>
         <span data-i18n="heroTitle1">Tối ưu RAM &amp; Bộ nhớ</span><br />
@@ -896,9 +896,9 @@
         Module Magisk / KernelSU / APatch tinh gọn bậc nhất cho Android 14–16 (GKI 6.1+): tự động thích ứng theo dung lượng RAM, tắt compaction ngầm gây khựng, bật CacheOomRanker tăng Hot Start, tối ưu MGLRU, ZRAM, UFS 4.0 256KB RA &amp; F2FS trong WebUI iOS 18/26 Liquid Glass.
       </p>
       <div class="hero-actions">
-        <a class="btn-apple primary" href="https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.0/RAM_Storage_Optimizer_v2.6.0_huyzxr.zip">
+        <a class="btn-apple primary" href="https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.1/RAM_Storage_Optimizer_v2.6.1_huyzxr.zip">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span data-i18n="ctaDownload">Tải xuống v2.6.0 (.zip · 51 KB)</span>
+          <span data-i18n="ctaDownload">Tải xuống v2.6.1 (.zip · 52 KB)</span>
         </a>
         <a class="btn-apple glass" href="#preview" data-i18n="ctaPreview">Trải nghiệm WebUI iOS trực tiếp</a>
         <a class="btn-apple glass" href="https://github.com/huyzxr/RAM-Storage-Optimizer" target="_blank" rel="noopener">GitHub Repo ↗</a>
@@ -1046,8 +1046,8 @@
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
           </span>
           <h3 data-i18n="f5T">Dọn Cache, Log &amp; ODEX Thừa 100% An Toàn</h3>
-          <p data-i18n="f5D">Giải phóng RAM/ZRAM tức thì, chạy pm trim-caches, dọn cache ngoài, xóa crash log (tombstones/ANR/dropbox) và pm art cleanup — tuyệt đối không chạm dữ liệu cá nhân.</p>
-          <div class="bento-tags"><span class="bento-tag">pm trim-caches</span><span class="bento-tag">100% Safe</span></div>
+          <p data-i18n="f5D">Giải phóng RAM/ZRAM tức thì, Smart Trim (chỉ khi /data &lt; 10% trống), dọn cache ngoài, xóa crash log (tombstones/ANR/dropbox) và pm art cleanup — tuyệt đối không chạm dữ liệu cá nhân.</p>
+          <div class="bento-tags"><span class="bento-tag">Smart Trim</span><span class="bento-tag">100% Safe</span></div>
         </article>
 
         <article class="bento-card">
@@ -1094,8 +1094,8 @@
       <div class="steps-grid">
         <div class="glass-panel">
           <div class="step-num">1</div>
-          <h3 style="margin:0 0 6px;font-size:16px;" data-i18n="s1T">Tải file module v2.6.0</h3>
-          <p style="margin:0;font-size:13.5px;color:var(--label-2);" data-i18n="s1D">Tải gói RAM_Storage_Optimizer_v2.6.0_huyzxr.zip từ GitHub Releases và đối chiếu SHA-256 bên dưới.</p>
+          <h3 style="margin:0 0 6px;font-size:16px;" data-i18n="s1T">Tải file module v2.6.1</h3>
+          <p style="margin:0;font-size:13.5px;color:var(--label-2);" data-i18n="s1D">Tải gói RAM_Storage_Optimizer_v2.6.1_huyzxr.zip từ GitHub Releases và đối chiếu SHA-256 bên dưới.</p>
         </div>
         <div class="glass-panel">
           <div class="step-num">2</div>
@@ -1111,8 +1111,8 @@
 
       <div class="glass-panel sha-bar">
         <div>
-          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--label-2);margin-bottom:3px;">SHA-256 · RAM_Storage_Optimizer_v2.6.0_huyzxr.zip</div>
-          <div id="shaText" class="sha-code">c49dc4097d0e9af828b15616a3cc90f39d1ed23556a5c35d5b3e59bd253f86e8</div>
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--label-2);margin-bottom:3px;">SHA-256 · RAM_Storage_Optimizer_v2.6.1_huyzxr.zip</div>
+          <div id="shaText" class="sha-code">6239aa7d6fc9c8a4545a0c0b4cb4a31723e78554158257183a0fe356c76a939d</div>
         </div>
         <button id="btnCopySha" class="copy-btn" type="button" data-i18n="copySha">Sao chép SHA-256</button>
       </div>
@@ -1151,11 +1151,11 @@
 
     <footer>
       <div class="foot-row">
-        <div>© 2026 <strong>@huyzxr</strong> · RAM &amp; Storage Optimizer v2.6.0 · MIT License</div>
+        <div>© 2026 <strong>@huyzxr</strong> · RAM &amp; Storage Optimizer v2.6.1 · MIT License</div>
         <div class="foot-links">
           <a href="https://github.com/huyzxr" target="_blank" rel="noopener">@huyzxr</a>
           <a href="https://github.com/huyzxr/RAM-Storage-Optimizer" target="_blank" rel="noopener">GitHub Source</a>
-          <a href="https://github.com/huyzxr/RAM-Storage-Optimizer/releases/tag/v2.6.0" target="_blank" rel="noopener">Release v2.6.0</a>
+          <a href="https://github.com/huyzxr/RAM-Storage-Optimizer/releases/tag/v2.6.1" target="_blank" rel="noopener">Release v2.6.1</a>
           <a href="https://github.com/huyzxr/RAM-Storage-Optimizer/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
           <a href="https://raw.githubusercontent.com/huyzxr/RAM-Storage-Optimizer/main/update.json" target="_blank" rel="noopener">update.json</a>
         </div>
@@ -1167,11 +1167,11 @@
     const I18N = {
       vi: {
         navPreview: "WebUI iOS", navFeatures: "Tính năng", navProfiles: "Chế độ", navInstall: "Cài đặt",
-        eyebrow: "v2.6.0 · Zero-Stall RAM & Bộ nhớ · iOS 18/26 Liquid Glass · Kernel 6.1+ GKI",
+        eyebrow: "v2.6.1 · Zero-Stall RAM & Bộ nhớ · iOS 18/26 Liquid Glass · Kernel 6.1+ GKI",
         heroTitle1: "Tối ưu RAM & Bộ nhớ",
         heroTitle2: "chuẩn Liquid Glass iOS.",
         heroSub: "Module Magisk / KernelSU / APatch tinh gọn bậc nhất cho Android 14–16 (GKI 6.1+): tự động thích ứng theo dung lượng RAM, tắt compaction ngầm gây khựng, bật CacheOomRanker tăng Hot Start, tối ưu MGLRU, ZRAM, UFS 4.0 256KB RA & F2FS trong WebUI iOS 18/26 Liquid Glass.",
-        ctaDownload: "Tải xuống v2.6.0 (.zip · 51 KB)",
+        ctaDownload: "Tải xuống v2.6.1 (.zip · 52 KB)",
         ctaPreview: "Trải nghiệm WebUI iOS trực tiếp",
         st1: "Giao diện Liquid Glass tự động theo Sáng / Tối hệ thống",
         st2: "Zero Daemon — không chạy nền hao pin, không can thiệp CPU/GPU/mạng",
@@ -1202,7 +1202,7 @@
         f4T: "ZRAM An Toàn & Giám Sát RAM Mở Rộng",
         f4D: "Hiển thị trực tiếp trạng thái UFS WB (backing_dev), ZHP & zram_mcomp; tùy chỉnh ZRAM 4–16 GB (lz4/zstd, ưu tiên tái nén lz4m) có kiểm tra RAM trống an toàn.",
         f5T: "Dọn Cache, Log & ODEX Thừa 100% An Toàn",
-        f5D: "Giải phóng RAM/ZRAM tức thì, chạy pm trim-caches, dọn cache ngoài, xóa crash log (tombstones/ANR/dropbox) và pm art cleanup — tuyệt đối không chạm dữ liệu cá nhân.",
+        f5D: "Giải phóng RAM/ZRAM tức thì, Smart Trim (chỉ khi /data < 10% trống), dọn cache ngoài, xóa crash log (tombstones/ANR/dropbox) và pm art cleanup — tuyệt đối không chạm dữ liệu cá nhân.",
         f6T: "Zero Daemon & Khôi phục gốc 1 chạm",
         f6D: "Ghi thông số lúc khởi động rồi thoát hoàn toàn — 0 tiến trình chạy ngầm. Chụp sẵn toàn bộ thông số gốc ngay lần đầu chạy để hoàn nguyên 100% khi cần.",
         profKicker: "4 CHẾ ĐỘ LINH HOẠT",
@@ -1210,8 +1210,8 @@
         tabBal: "Cân bằng ★", tabMulti: "Đa nhiệm", tabGame: "Gaming FPS", tabStock: "Mặc định gốc",
         instKicker: "CÀI ĐẶT TRONG 30 GIÂY",
         instTitle: "Sẵn sàng cho KernelSU, APatch & Magisk",
-        s1T: "Tải file module v2.6.0",
-        s1D: "Tải gói RAM_Storage_Optimizer_v2.6.0_huyzxr.zip từ GitHub Releases và đối chiếu SHA-256 bên dưới.",
+        s1T: "Tải file module v2.6.1",
+        s1D: "Tải gói RAM_Storage_Optimizer_v2.6.1_huyzxr.zip từ GitHub Releases và đối chiếu SHA-256 bên dưới.",
         s2T: "Flash & Khởi động lại",
         s2D: "Cài trực tiếp trong KernelSU / APatch / Magisk Manager. Cấu hình cũ của bạn được giữ nguyên tự động.",
         s3T: "Mở WebUI iOS Liquid Glass",
@@ -1226,7 +1226,7 @@
         profiles: {
           balanced: {
             name: "Cân bằng (Khuyên dùng hằng ngày)",
-            summary: "Tự động thích ứng theo dung lượng RAM, tắt compaction ngầm gây khựng, bật CacheOomRanker & nâng dm-data lên 256 KB giúp mở app siêu nhanh và mát máy.",
+            summary: "Tự động thích ứng theo dung lượng RAM, tắt compaction ngầm gây khựng, bật CacheOomRanker & đặt dm-data 128 KB giúp mở app siêu nhanh và mát máy.",
             specs: [
               ["vm.swappiness / vfs", "55 / 50 (≥10G)"], ["MGLRU / min_ttl_ms", "0x0007 · 1000 ms"], ["Compaction / dirty", "0 · 15% / 3%"],
               ["UFS / dm-* RA", "vkyber · 256 / 256 KB"], ["CacheOomRanker", "Bật (Hot Start)"], ["max_cached_processes", "128 (≥10G) / 96 (8G)"]
@@ -1234,7 +1234,7 @@
           },
           multitask: {
             name: "Đa nhiệm tối đa (Giữ tối đa app nền)",
-            summary: "Mở rộng tới 256 tiến trình đệm cùng CacheOomRanker, vfs_cache 45 & compaction=0 giúp chuyển qua lại hàng chục app mượt mà không load lại.",
+            summary: "Giữ tới 160 tiến trình đệm cùng CacheOomRanker, swappiness 70, vfs_cache 45 & compaction=0 — đa nhiệm mượt mà ít swap liên tục, đỡ hao pin.",
             specs: [
               ["vm.swappiness / vfs", "90 / 45 (≥10G)"], ["MGLRU / min_ttl_ms", "0x0007 · 1500 ms"], ["max_cached_processes", "256 (≥10G) / 160 (8G)"],
               ["UFS / dm-* RA", "vkyber · 256 / 256 KB"], ["F2FS ram_thresh", "2 (ưu tiên cache)"], ["Compaction", "0 (0 khựng mở app)"]
@@ -1242,7 +1242,7 @@
           },
           gaming: {
             name: "Gaming Ổn định FPS (Thuần RAM & I/O)",
-            summary: "Giữ tối đa tài nguyên game trên RAM vật lý (swappiness=30), mở đệm ~110 MB, UFS none 256 KB & compaction=0 — không làm nóng CPU/GPU.",
+            summary: "Giữ tối đa tài nguyên game trên RAM vật lý (swappiness=60), mở đệm ~110 MB, UFS none 256 KB & compaction=0 — không làm nóng CPU/GPU.",
             specs: [
               ["vm.swappiness / vfs", "30 / 60"], ["MGLRU / min_ttl_ms", "0x0007 · 1000 ms"], ["RAM đệm (min_free)", "32 MB · wm=96"],
               ["UFS / dm-* RA", "none · 256 / 256 KB"], ["Compaction", "0 (0 khựng giữa trận)"], ["max_cached_processes", "48 (≥10G) / 32"]
@@ -1260,11 +1260,11 @@
       },
       en: {
         navPreview: "iOS WebUI", navFeatures: "Features", navProfiles: "Profiles", navInstall: "Install",
-        eyebrow: "v2.6.0 · Zero-Stall RAM & Storage · iOS 18/26 Liquid Glass · Kernel 6.1+ GKI",
+        eyebrow: "v2.6.1 · Zero-Stall RAM & Storage · iOS 18/26 Liquid Glass · Kernel 6.1+ GKI",
         heroTitle1: "RAM & Storage Tuning,",
         heroTitle2: "crafted in iOS Liquid Glass.",
         heroSub: "Pure, zero-bloat kernel optimizer for Android 14–16 (GKI 6.1+) via Magisk / KernelSU / APatch: RAM-adaptive Zero-Stall VM (compaction=0, swappiness 55, vfs 50), Android CacheOomRanker, MGLRU, UFS 4.0 256KB RA & F2FS in an adaptive iOS 18/26 WebUI.",
-        ctaDownload: "Download v2.6.0 (.zip · 51 KB)",
+        ctaDownload: "Download v2.6.1 (.zip · 52 KB)",
         ctaPreview: "Try Interactive iOS WebUI",
         st1: "iOS 18/26 Liquid Glass UI with Auto, Light & Dark themes",
         st2: "Zero Daemon — 0% background drain, never touches CPU/GPU/network",
@@ -1295,7 +1295,7 @@
         f4T: "Safe ZRAM & Extended RAM Monitor",
         f4D: "Displays live UFS WB (backing_dev), ZHP & zram_mcomp telemetry; optional 4–16 GB ZRAM customizer (lz4/zstd, lz4m recomp priority) with built-in free-RAM safety checks.",
         f5T: "100% Safe Cache, Log & ODEX Cleaner",
-        f5D: "1-tap RAM/ZRAM compaction, pm trim-caches, external cache sweep, crash-log removal (tombstones/ANR/dropbox) and pm art cleanup — never touches personal data.",
+        f5D: "1-tap ZRAM recompress/compaction, Smart Trim (only when /data < 10% free), external cache sweep, crash-log removal (tombstones/ANR/dropbox) and pm art cleanup — never touches personal data.",
         f6T: "Zero Daemon & 1-Tap Stock Restore",
         f6D: "Applies kernel settings on boot and exits cleanly — 0 background processes. Snapshots factory defaults on first run for instant 100% rollback.",
         profKicker: "4 INSTANT PROFILES",
@@ -1303,8 +1303,8 @@
         tabBal: "Balanced ★", tabMulti: "Multitask", tabGame: "Gaming FPS", tabStock: "Stock",
         instKicker: "30-SECOND SETUP",
         instTitle: "Ready for KernelSU, APatch & Magisk",
-        s1T: "Download v2.6.0 ZIP",
-        s1D: "Grab RAM_Storage_Optimizer_v2.6.0_huyzxr.zip from GitHub Releases and verify its SHA-256 below.",
+        s1T: "Download v2.6.1 ZIP",
+        s1D: "Grab RAM_Storage_Optimizer_v2.6.1_huyzxr.zip from GitHub Releases and verify its SHA-256 below.",
         s2T: "Flash & Reboot",
         s2D: "Install via KernelSU, APatch, or Magisk Manager. Your existing configuration is preserved automatically.",
         s3T: "Open iOS Liquid Glass WebUI",
@@ -1319,7 +1319,7 @@
         profiles: {
           balanced: {
             name: "Balanced (Daily Recommended)",
-            summary: "RAM-tier adaptive tuning with compaction=0, CacheOomRanker, and 256 KB dm-data read-ahead for snappy app launches and cool thermals.",
+            summary: "RAM-tier adaptive tuning with compaction=0, CacheOomRanker, and 128 KB dm-data read-ahead for snappy app launches and cool thermals.",
             specs: [
               ["vm.swappiness / vfs", "55 / 50 (≥10G)"], ["MGLRU / min_ttl_ms", "0x0007 · 1000 ms"], ["Compaction / dirty", "0 · 15% / 3%"],
               ["UFS / dm-* RA", "vkyber · 256 / 256 KB"], ["CacheOomRanker", "ON (Hot Start)"], ["max_cached_processes", "128 (≥10G) / 96 (8G)"]
@@ -1327,7 +1327,7 @@
           },
           multitask: {
             name: "Multitask Max (Keep Background Apps)",
-            summary: "Expands cached background limit up to 256 processes with CacheOomRanker, vfs_cache 45 & compaction=0 so switching apps stays instant.",
+            summary: "Keeps up to 160 cached background processes with CacheOomRanker, swappiness 70, vfs_cache 45 & compaction=0 — smooth multitasking with low swap churn.",
             specs: [
               ["vm.swappiness / vfs", "90 / 45 (≥10G)"], ["MGLRU / min_ttl_ms", "0x0007 · 1500 ms"], ["max_cached_processes", "256 (≥10G) / 160 (8G)"],
               ["UFS / dm-* RA", "vkyber · 256 / 256 KB"], ["F2FS ram_thresh", "2 (cache priority)"], ["Compaction", "0 (zero launch stall)"]
@@ -1335,7 +1335,7 @@
           },
           gaming: {
             name: "Gaming Steady FPS (Pure RAM & I/O)",
-            summary: "Maximizes physical RAM retention (swappiness=30), opens ~110 MB burst headroom, uses UFS none 256 KB & compaction=0 — zero thermal penalty.",
+            summary: "Maximizes physical RAM retention (swappiness=60), opens ~110 MB burst headroom, uses UFS none 256 KB & compaction=0 — zero thermal penalty.",
             specs: [
               ["vm.swappiness / vfs", "30 / 60"], ["MGLRU / min_ttl_ms", "0x0007 · 1000 ms"], ["Headroom (min_free)", "32 MB · wm=96"],
               ["UFS / dm-* RA", "none · 256 / 256 KB"], ["Compaction", "0 (no mid-match stall)"], ["max_cached_processes", "48 (≥10G) / 32"]
@@ -1353,11 +1353,11 @@
       },
       zh: {
         navPreview: "iOS 界面", navFeatures: "特性", navProfiles: "模式", navInstall: "安装",
-        eyebrow: "v2.6.0 · 零卡顿内存与存储 · iOS 18/26 液态玻璃 · Kernel 6.1+ GKI",
+        eyebrow: "v2.6.1 · 零卡顿内存与存储 · iOS 18/26 液态玻璃 · Kernel 6.1+ GKI",
         heroTitle1: "内存与存储深度优化",
         heroTitle2: "焕新 iOS 液态玻璃体验。",
         heroSub: "专为 Android 14–16 (GKI 6.1+) 打造的 Magisk / KernelSU / APatch 纯净精简内核模块：按运存自动分级调优、关闭主动内存整理卡顿、启用 CacheOomRanker、MGLRU 与 UFS 4.0 256KB 预读，配备 iOS 18/26 液态玻璃 WebUI。",
-        ctaDownload: "下载 v2.6.0 (.zip · 51 KB)",
+        ctaDownload: "下载 v2.6.1 (.zip · 52 KB)",
         ctaPreview: "在线体验 iOS WebUI",
         st1: "iOS 18/26 液态玻璃界面，支持跟随系统自动切换浅色/深色",
         st2: "Zero Daemon 零后台驻留，不触碰 CPU/GPU/网络参数",
@@ -1388,7 +1388,7 @@
         f4T: "安全 ZRAM 与内存融合实时监控",
         f4D: "实时展示 UFS 写回 (backing_dev)、ZHP 与 zram_mcomp 状态；支持 4–16 GB 安全自定义 ZRAM（lz4/zstd，优先 lz4m 重压缩）。",
         f5T: "100% 安全缓存、日志与残留清理",
-        f5D: "一键释放与重压缩内存、执行 pm trim-caches、清理外部缓存、崩溃日志（tombstones/ANR/dropbox）及 pm art cleanup，绝不误删个人数据。",
+        f5D: "一键释放与重压缩内存、智能 Trim（仅 /data 剩余 < 10% 时）、清理外部缓存、崩溃日志（tombstones/ANR/dropbox）及 pm art cleanup，绝不误删个人数据。",
         f6T: "零常驻后台 & 一键恢复出厂",
         f6D: "开机写入参数后即退出，0 常驻进程；首次运行自动快照原厂值，随时 100% 无损还原。",
         profKicker: "4 种场景模式",
@@ -1396,8 +1396,8 @@
         tabBal: "均衡模式 ★", tabMulti: "极限多任务", tabGame: "游戏稳帧", tabStock: "恢复默认",
         instKicker: "30 秒快速安装",
         instTitle: "完美支持 KernelSU、APatch 与 Magisk",
-        s1T: "下载 v2.6.0 安装包",
-        s1D: "从 GitHub Releases 下载 RAM_Storage_Optimizer_v2.6.0_huyzxr.zip 并核对下方 SHA-256。",
+        s1T: "下载 v2.6.1 安装包",
+        s1D: "从 GitHub Releases 下载 RAM_Storage_Optimizer_v2.6.1_huyzxr.zip 并核对下方 SHA-256。",
         s2T: "刷入并重启",
         s2D: "在 KernelSU / APatch / Magisk 管理器中直接刷入，原有自定义配置将自动保留。",
         s3T: "打开 iOS 液态玻璃 WebUI",
@@ -1412,7 +1412,7 @@
         profiles: {
           balanced: {
             name: "均衡模式（日常推荐）",
-            summary: "按运存容量自动分级、关闭主动内存整理卡顿、启用 CacheOomRanker 并提升 dm-data 预读至 256 KB，冷热启动全面提速。",
+            summary: "按运存容量自动分级、关闭主动内存整理卡顿、启用 CacheOomRanker 并将 dm-data 预读设为 128 KB，冷热启动全面提速。",
             specs: [
               ["vm.swappiness / vfs", "55 / 50 (≥10G)"], ["MGLRU / min_ttl_ms", "0x0007 · 1000 ms"], ["整理 / 脏页比例", "0 · 15% / 3%"],
               ["UFS / dm-* 预读", "vkyber · 256 / 256 KB"], ["CacheOomRanker", "开启（热启动）"], ["max_cached_processes", "128 (≥10G) / 96 (8G)"]
@@ -1420,7 +1420,7 @@
           },
           multitask: {
             name: "极限多任务（后台留存最大化）",
-            summary: "将后台缓存进程上限提升至最高 256 个并配合 CacheOomRanker、vfs 45 与 compaction=0，多应用切回极少重载。",
+            summary: "后台缓存进程上限最高 160 个并配合 CacheOomRanker、swappiness 70、vfs 45 与 compaction=0，多任务流畅且换页更少、更省电。",
             specs: [
               ["vm.swappiness / vfs", "90 / 45 (≥10G)"], ["MGLRU / min_ttl_ms", "0x0007 · 1500 ms"], ["max_cached_processes", "256 (≥10G) / 160 (8G)"],
               ["UFS / dm-* 预读", "vkyber · 256 / 256 KB"], ["F2FS ram_thresh", "2（缓存优先）"], ["内存整理", "0（零启动卡顿）"]
@@ -1428,7 +1428,7 @@
           },
           gaming: {
             name: "游戏稳帧模式（纯净 RAM 与 I/O）",
-            summary: "极致优先保留游戏数据在物理内存 (swappiness=30)，预留 ~110 MB 缓冲、UFS none 256 KB 与 compaction=0，低温稳帧。",
+            summary: "极致优先保留游戏数据在物理内存 (swappiness=60)，预留 ~110 MB 缓冲、UFS none 256 KB 与 compaction=0，低温稳帧。",
             specs: [
               ["vm.swappiness / vfs", "30 / 60"], ["MGLRU / min_ttl_ms", "0x0007 · 1000 ms"], ["内存缓冲 (min_free)", "32 MB · wm=96"],
               ["UFS / dm-* 预读", "none · 256 / 256 KB"], ["内存整理", "0（避免团战卡顿）"], ["max_cached_processes", "48 (≥10G) / 32"]
@@ -1446,11 +1446,11 @@
       },
       ru: {
         navPreview: "iOS WebUI", navFeatures: "Функции", navProfiles: "Профили", navInstall: "Установка",
-        eyebrow: "v2.6.0 · Zero-Stall RAM и память · iOS 18/26 Liquid Glass · Kernel 6.1+ GKI",
+        eyebrow: "v2.6.1 · Zero-Stall RAM и память · iOS 18/26 Liquid Glass · Kernel 6.1+ GKI",
         heroTitle1: "Оптимизация RAM и памяти",
         heroTitle2: "в стиле iOS Liquid Glass.",
         heroSub: "Чистый и лёгкий модуль Magisk / KernelSU / APatch для Android 14–16 (GKI 6.1+): адаптация под объём ОЗУ, compaction=0 без фризов, CacheOomRanker, MGLRU, UFS 4.0 256КБ и F2FS в адаптивном iOS 18/26 WebUI.",
-        ctaDownload: "Скачать v2.6.0 (.zip · 51 КБ)",
+        ctaDownload: "Скачать v2.6.1 (.zip · 52 КБ)",
         ctaPreview: "Интерактивное демо iOS WebUI",
         st1: "Стиль iOS 18/26 Liquid Glass с темами Авто / Светлая / Тёмная",
         st2: "Zero Daemon — 0% расхода батареи в фоне, не трогает CPU/GPU/сеть",
@@ -1481,7 +1481,7 @@
         f4T: "Безопасный ZRAM и Расширение ОЗУ",
         f4D: "Живые показатели UFS WB (backing_dev), ZHP и zram_mcomp; опциональная настройка ZRAM 4–16 ГБ (lz4/zstd, приоритет lz4m) с проверкой свободной ОЗУ.",
         f5T: "100% безопасная очистка кэша и логов",
-        f5D: "Мгновенное сжатие RAM/ZRAM, pm trim-caches, очистка внешнего кэша, краш-логов (tombstones/ANR/dropbox) и pm art cleanup без риска для личных данных.",
+        f5D: "Сжатие ZRAM, умный Trim (только при < 10% свободно), очистка внешнего кэша, краш-логов (tombstones/ANR/dropbox) и pm art cleanup без риска для личных данных.",
         f6T: "Zero Daemon и откат в 1 клик",
         f6D: "Применяет параметры при загрузке и завершается — 0 фоновых процессов. При первом запуске делает снимок заводских настроек.",
         profKicker: "4 МГНОВЕННЫХ ПРОФИЛЯ",
@@ -1489,8 +1489,8 @@
         tabBal: "Баланс ★", tabMulti: "Многозадачн.", tabGame: "Игры FPS", tabStock: "Сток",
         instKicker: "УСТАНОВКА ЗА 30 СЕКУНД",
         instTitle: "Готово для KernelSU, APatch и Magisk",
-        s1T: "Скачайте ZIP v2.6.0",
-        s1D: "Загрузите RAM_Storage_Optimizer_v2.6.0_huyzxr.zip из GitHub Releases и проверьте SHA-256 ниже.",
+        s1T: "Скачайте ZIP v2.6.1",
+        s1D: "Загрузите RAM_Storage_Optimizer_v2.6.1_huyzxr.zip из GitHub Releases и проверьте SHA-256 ниже.",
         s2T: "Установите и перезагрузите",
         s2D: "Прошейте модуль в KernelSU, APatch или Magisk Manager. Ваши прежние настройки сохранятся автоматически.",
         s3T: "Откройте WebUI iOS Liquid Glass",
@@ -1505,7 +1505,7 @@
         profiles: {
           balanced: {
             name: "Баланс (Рекомендуется на каждый день)",
-            summary: "Автоадаптация под объём ОЗУ, compaction=0 без фризов, CacheOomRanker и 256 КБ read-ahead для /data ради мгновенного старта приложений.",
+            summary: "Автоадаптация под объём ОЗУ, compaction=0 без фризов, CacheOomRanker и 128 КБ read-ahead для /data ради мгновенного старта приложений.",
             specs: [
               ["vm.swappiness / vfs", "55 / 50 (≥10Г)"], ["MGLRU / min_ttl_ms", "0x0007 · 1000 мс"], ["Compaction / dirty", "0 · 15% / 3%"],
               ["UFS / dm-* RA", "vkyber · 256 / 256 КБ"], ["CacheOomRanker", "ВКЛ (Hot Start)"], ["max_cached_processes", "128 (≥10Г) / 96 (8Г)"]
@@ -1513,7 +1513,7 @@
           },
           multitask: {
             name: "Макс. многозадачность",
-            summary: "Удерживает до 256 кэш-приложений с CacheOomRanker, vfs 45 и compaction=0, практически исключая перезагрузки программ.",
+            summary: "Удерживает до 160 кэш-приложений с CacheOomRanker, swappiness 70, vfs 45 и compaction=0 — плавная многозадачность с минимумом свопа.",
             specs: [
               ["vm.swappiness / vfs", "90 / 45 (≥10Г)"], ["MGLRU / min_ttl_ms", "0x0007 · 1500 мс"], ["max_cached_processes", "256 (≥10Г) / 160 (8Г)"],
               ["UFS / dm-* RA", "vkyber · 256 / 256 КБ"], ["F2FS ram_thresh", "2 (приор. кэша)"], ["Compaction", "0 (без фризов)"]
@@ -1521,7 +1521,7 @@
           },
           gaming: {
             name: "Игры · Стабильный FPS (RAM и I/O)",
-            summary: "Максимум данных игры в физ. ОЗУ (swappiness=30), резерв ~110 МБ, UFS none 256 КБ и compaction=0 без лишнего нагрева.",
+            summary: "Максимум данных игры в физ. ОЗУ (swappiness=60), резерв ~110 МБ, UFS none 256 КБ и compaction=0 без лишнего нагрева.",
             specs: [
               ["vm.swappiness / vfs", "30 / 60"], ["MGLRU / min_ttl_ms", "0x0007 · 1000 мс"], ["Резерв ОЗУ (min_free)", "32 МБ · wm=96"],
               ["UFS / dm-* RA", "none · 256 / 256 КБ"], ["Compaction", "0 (без фризов)"], ["max_cached_processes", "48 (≥10Г) / 32"]

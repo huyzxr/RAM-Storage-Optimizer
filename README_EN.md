@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.6.0 iOS Liquid Glass Banner" width="100%" />
+  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.6.1 iOS Liquid Glass Banner" width="100%" />
 
   <br/><br/>
 
@@ -16,7 +16,7 @@
   <br/>
 
   **[🌐 Landing Page & Interactive iOS WebUI Demo](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
-  **[⬇️ Download v2.6.0 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.0/RAM_Storage_Optimizer_v2.6.0_huyzxr.zip)** ·
+  **[⬇️ Download v2.6.1 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.1/RAM_Storage_Optimizer_v2.6.1_huyzxr.zip)** ·
   **[📜 Changelog](CHANGELOG.md)**
 
 </div>
@@ -25,13 +25,21 @@
 
 ## Overview
 
-**RAM & Storage Optimizer v2.6.0** is a 4-language (**VI · EN · 中文 · RU**) root module for **KernelSU / KernelSU Next / APatch / Magisk**, featuring an **iOS 18 / 26 Liquid Glass WebUI (Auto Light / Dark)** and **100% pure Linux `GKI 6.1+` kernel tuning for RAM (MGLRU, Zero-Stall VM, CacheOomRanker, ZRAM, live UFS WB/ZHP monitor) and Storage (UFS 4.0, F2FS GC/TRIM, safe cache cleanup)**.
+**RAM & Storage Optimizer v2.6.1** is a 4-language (**VI · EN · 中文 · RU**) root module for **KernelSU / KernelSU Next / APatch / Magisk**, featuring an **iOS 18 / 26 Liquid Glass WebUI (Auto Light / Dark)** and **100% pure Linux `GKI 6.1+` kernel tuning for RAM (MGLRU, Zero-Stall VM, CacheOomRanker, ZRAM, live UFS WB/ZHP monitor) and Storage (UFS 4.0, F2FS GC/TRIM, safe cache cleanup)**.
 
 - **Pure RAM & Storage — Zero Out-of-Scope Tweaks**: Never touches CPU WALT, GPU KGSL, TCP network, Animation Scale, or ART app compilation — zero extra heat, zero battery penalty, zero ROM conflicts.
 - **Zero Daemon**: Applies parameters on boot and exits cleanly — **0 background processes**.
 - **0% Conflict Companion**: Pairs seamlessly with **[@huyzxr/Snapdragon-Perf-Engine](https://github.com/huyzxr/Snapdragon-Perf-Engine)**.
 
 ---
+
+## What's New in v2.6.1 — Low-Churn: Less Constant Swapping, Non-Destructive RAM Boost
+
+- **Multitask (≥10 / 8 / <8 GB)**: `swappiness 90/105/115 → 70/85/100`, `max_cached 256/160 → 160/128` — stops constant ZRAM compress/decompress churn (measured ~2.5 MB/s non-stop swap-out on v2.6.0), saving CPU & battery.
+- **Gaming**: `swappiness 30 → 60` *(≥10 GB)* / `50` — no longer evicts game texture/asset file cache first.
+- **`dm-*` read-ahead `256 → 128 KB`** for Balanced & Multitask (app launches are mostly random reads). Gaming keeps 256 KB.
+- **Boost RAM**: removed `drop_caches=3` (wipes page cache already counted in MemAvailable → slower relaunches) and `compact_memory=1` (causes stalls). Now only ZRAM huge-page recompress + `zram compact`.
+- **Smart Trim**: `pm trim-caches` runs only when `/data` has < 10% free and trims just enough to reach 15%, instead of wiping every app's internal cache.
 
 ## What's New in v2.6.0 — Zero-Stall App Launch, RAM-Tier Scaling & Live GitHub Author Card
 
@@ -59,27 +67,27 @@
 | Kernel Parameter | Balanced *(Default)* | Multitask Max | Gaming Steady FPS | Stock Defaults |
 | :--- | :---: | :---: | :---: | :---: |
 | **MGLRU (`lru_gen`)** | `0x0007 · 1000 ms` | `0x0007 · 1500 ms` | `0x0007 · 1000 ms` | Factory Snapshot |
-| **`vm.swappiness` *(≥10G / 8G / <8G)*** | `55 / 65 / 75` | `90 / 105 / 115` | `30` | Factory Snapshot |
+| **`vm.swappiness` *(≥10G / 8G / <8G)*** | `55 / 65 / 75` | `70 / 85 / 100` | `60 / 50` | Factory Snapshot |
 | **`vm.vfs_cache_pressure`** | `50` | `45` | `60` | Factory Snapshot |
 | **`dirty_ratio` / `dirty_bg`** | `15% / 3%` | `15% / 3%` | `20% / 5%` | Factory Snapshot |
 | **`min_free` / `wm_scale`** | `24 MB / 64` | `16 MB / 48` | `32 MB / 96` | Factory Snapshot |
 | **`compaction_proactiveness`** | **`0`** | **`0`** | **`0`** | Factory Snapshot |
 | **Swap VMA Readahead** | `false` *(OFF)* | `false` *(OFF)* | `false` *(OFF)* | Factory Snapshot |
-| **UFS Sched / UFS RA / `dm-*` RA** | `vkyber · 256 / 256 KB` | `vkyber · 256 / 256 KB` | `none · 256 / 256 KB` | Factory Snapshot |
+| **UFS Sched / UFS RA / `dm-*` RA** | `vkyber · 256 / 128 KB` | `vkyber · 256 / 128 KB` | `none · 256 / 256 KB` | Factory Snapshot |
 | **F2FS `ram_thresh` / `iostats`** | `1 / 0` | `2 / 0` | `1 / 0` | Factory Snapshot |
-| **`max_cached_processes` *(≥10G / 8G)*** | `128 / 96` | `256 / 160` | `48 / 32` | Cleared |
+| **`max_cached_processes` *(≥10G / 8G)*** | `128 / 96` | `160 / 128` | `48 / 32` | Cleared |
 | **`CacheOomRanker`** | `true` *(ON)* | `true` *(ON)* | `true` *(ON)* | Cleared |
 
 ---
 
 ## Installation & Checksum
 
-1. Download **[RAM_Storage_Optimizer_v2.6.0_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.0/RAM_Storage_Optimizer_v2.6.0_huyzxr.zip)**.
+1. Download **[RAM_Storage_Optimizer_v2.6.1_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.1/RAM_Storage_Optimizer_v2.6.1_huyzxr.zip)**.
 2. Flash in **KernelSU / APatch / Magisk** and reboot.
 3. Open **WebUI** (use **WebUI-X** on Magisk) to enjoy the iOS Liquid Glass interface and OTA `update.json` notifications.
 
 ```text
-SHA-256: c49dc4097d0e9af828b15616a3cc90f39d1ed23556a5c35d5b3e59bd253f86e8
+SHA-256: 6239aa7d6fc9c8a4545a0c0b4cb4a31723e78554158257183a0fe356c76a939d
 ```
 
 ---

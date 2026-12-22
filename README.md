@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.6.0 iOS Liquid Glass Banner" width="100%" />
+  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.6.1 iOS Liquid Glass Banner" width="100%" />
 
   <br/><br/>
 
@@ -15,8 +15,8 @@
 
   <br/>
 
-  **[🌐 Trang Giới Thiệu & Demo WebUI iOS v2.6.0](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
-  **[⬇️ Tải Module (.zip) v2.6.0](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.0/RAM_Storage_Optimizer_v2.6.0_huyzxr.zip)** ·
+  **[🌐 Trang Giới Thiệu & Demo WebUI iOS v2.6.1](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
+  **[⬇️ Tải Module (.zip) v2.6.1](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.1/RAM_Storage_Optimizer_v2.6.1_huyzxr.zip)** ·
   **[📜 Changelog](CHANGELOG.md)**
 
 </div>
@@ -25,13 +25,21 @@
 
 ## Giới thiệu
 
-**RAM & Storage Optimizer v2.6.0** là module root đa ngôn ngữ (**Tiếng Việt · English · 简体中文 · Русский**) dành cho **KernelSU / KernelSU Next / APatch / Magisk**, trang bị **WebUI phong cách iOS 18 / 26 Liquid Glass (hỗ trợ cả Sáng & Tối tự động)** và tập trung **100% thuần tối ưu RAM (MGLRU, Zero-Stall VM, CacheOomRanker, ZRAM, giám sát RAM mở rộng UFS WB/ZHP)** cùng **Bộ nhớ lưu trữ (UFS 4.0, F2FS GC/TRIM, dọn rác an toàn)** ở cấp độ nhân Linux (`GKI 6.1+`).
+**RAM & Storage Optimizer v2.6.1** là module root đa ngôn ngữ (**Tiếng Việt · English · 简体中文 · Русский**) dành cho **KernelSU / KernelSU Next / APatch / Magisk**, trang bị **WebUI phong cách iOS 18 / 26 Liquid Glass (hỗ trợ cả Sáng & Tối tự động)** và tập trung **100% thuần tối ưu RAM (MGLRU, Zero-Stall VM, CacheOomRanker, ZRAM, giám sát RAM mở rộng UFS WB/ZHP)** cùng **Bộ nhớ lưu trữ (UFS 4.0, F2FS GC/TRIM, dọn rác an toàn)** ở cấp độ nhân Linux (`GKI 6.1+`).
 
 - **Thuần RAM & Bộ nhớ — 0 can thiệp ngoài phạm vi**: Không chạm vào CPU WALT, GPU KGSL, TCP mạng, Animation Scale hay biên dịch ART — tuyệt đối không gây nóng máy, hao pin hay xung đột ROM.
 - **Zero Daemon**: Ghi thông số lúc khởi động rồi thoát sạch, **0 tiến trình chạy nền**.
 - **0% xung đột** khi dùng song song với module hiệu năng **[Snapdragon Perf & Game Engine](https://github.com/huyzxr/Snapdragon-Perf-Engine)** của `@huyzxr`.
 
 ---
+
+## Mới trong v2.6.1 — Low-Churn: Ít Swap Liên Tục, Boost RAM Không Phản Tác Dụng
+
+- **Đa nhiệm (≥10 / 8 / <8 GB)**: `swappiness 90/105/115 → 70/85/100`, `max_cached 256/160 → 160/128` — ZRAM không còn nén/giải nén liên tục (đo thực tế: ~2,5 MB/s swap-out không nghỉ ở v2.6.0), đỡ tốn CPU & pin mà vẫn giữ nhiều app nền.
+- **Gaming**: `swappiness 30 → 60` *(≥10 GB)* / `50` — không ưu tiên xả cache texture/asset của game, giảm load lại map.
+- **`dm-*` read-ahead `256 → 128 KB`** cho Cân bằng & Đa nhiệm (mở app chủ yếu là đọc ngẫu nhiên, tránh nạp thừa page cache khi RAM căng). Gaming giữ 256 KB.
+- **Boost RAM**: bỏ `drop_caches=3` (xóa page cache vốn đã tính trong MemAvailable → app mở lại chậm hơn) và `compact_memory=1` (gây khựng). Nay chỉ nén lại trang huge của ZRAM + `zram compact`.
+- **Smart Trim**: chỉ gọi `pm trim-caches` khi `/data` trống < 10% và chỉ dọn đủ tới 15% trống, thay vì xóa sạch cache nội bộ của mọi app.
 
 ## Mới trong v2.6.0 — Chống Khựng Mở App, Thích Ứng Dung Lượng RAM & Thẻ Tác Giả Trực Tuyến
 
@@ -51,14 +59,14 @@
 ### 1. Tối ưu RAM & ZRAM thực thụ ở cấp Kernel
 - **MGLRU (`lru_gen=0x0007`) + `min_ttl_ms`**: Thu hồi trang RAM thông minh trên Kernel 6.1, giảm khựng Direct Reclaim.
 - **Tắt Swap VMA Readahead (`vma_ra_enabled=false`)**: Tránh giải nén thừa các trang lân cận khi đọc từ ZRAM.
-- **Giải phóng & nén RAM 1 chạm (Zero-Downtime)**: `drop_caches=3` → `compact_memory=1` → `zram0/recompress` → `zram0/compact=1`.
+- **Giải phóng & nén RAM 1 chạm (Zero-Downtime)**: `zram0/recompress type=huge` → `zram0/compact=1` (v2.6.1: không còn `drop_caches` / `compact_memory` gây chậm & khựng).
 - **Tùy chỉnh ZRAM an toàn (Tùy chọn)**: Mặc định giữ ZRAM gốc & ZHP/Memory Fusion của hãng; nếu bật tùy chỉnh (`4–16 GB`, `lz4` / `zstd` / `lzo-rle`), tự kiểm tra RAM trống an toàn trước khi thao tác và ưu tiên tái nén `lz4m` nhẹ CPU.
   > **Lưu ý cho máy RAM ≥ 12 GB (OriginOS / Memory Fusion):** Nên giữ **TẮT** *Nén bộ nhớ ứng dụng* (`zram_mcomp`). Nếu ưu tiên **Gaming đều FPS & thuần RAM**, có thể **TẮT** *RAM mở rộng* trong Cài đặt máy (rồi khởi động lại); nếu giữ **BẬT** *RAM mở rộng* để đa nhiệm 15–20 app / Linux chroot, hãy giữ **`Ghi đè ZRAM = TẮT`** trong module để không ngắt file đệm UFS `backing_dev`.
 
 ### 2. Bộ nhớ lưu trữ UFS 4.0 & F2FS + Dọn rác an toàn 100%
 - Tinh chỉnh `read_ahead_kb` thông minh (`256 / 128 KB`), tắt `iostats` giảm tải CPU, giữ nguyên **UFS WriteBooster**.
 - **FSTRIM & F2FS GC burst 6 giây** an toàn (luôn tự trả `gc_urgent=0` qua `trap`).
-- **Dọn cache, log rác & tệp ODEX thừa an toàn**: Chỉ chạy `pm trim-caches`, dọn nội dung `Android/data/*/cache/`, xóa crash log (`tombstones`, `anr`, `dropbox`) và `pm art cleanup`. Tuyệt đối không xóa ảnh, video, đăng nhập, `code_cache` hay `Android/obb`.
+- **Dọn cache, log rác & tệp ODEX thừa an toàn**: Smart Trim (`pm trim-caches` chỉ khi `/data` < 10% trống), dọn nội dung `Android/data/*/cache/`, xóa crash log (`tombstones`, `anr`, `dropbox`) và `pm art cleanup`. Tuyệt đối không xóa ảnh, video, đăng nhập, `code_cache` hay `Android/obb`.
 
 ### 3. Giám sát trực tiếp & Khôi phục 1 chạm
 - **Giám sát Nhiệt độ & Xung nhịp**: Chỉ đọc cảm biến Pin / CPU / Vỏ máy, GPU Max và CPU X4 — hoàn toàn không can thiệp tần số.
@@ -72,15 +80,15 @@
 | Tham số Kernel / Hệ thống | Cân bằng *(Mặc định)* | Đa nhiệm tối đa | Gaming Ổn định FPS | Mặc định gốc |
 | :--- | :---: | :---: | :---: | :---: |
 | **MGLRU (`lru_gen`)** | `0x0007 · 1000 ms` | `0x0007 · 1500 ms` | `0x0007 · 1000 ms` | Theo máy gốc |
-| **`vm.swappiness` *(≥10G / 8G / <8G)*** | `55 / 65 / 75` | `90 / 105 / 115` | `30` | Theo máy gốc |
+| **`vm.swappiness` *(≥10G / 8G / <8G)*** | `55 / 65 / 75` | `70 / 85 / 100` | `60 / 50` | Theo máy gốc |
 | **`vm.vfs_cache_pressure`** | `50` | `45` | `60` | Theo máy gốc |
 | **`dirty_ratio` / `dirty_bg`** | `15% / 3%` | `15% / 3%` | `20% / 5%` | Theo máy gốc |
 | **`min_free` / `wm_scale`** | `24 MB / 64` | `16 MB / 48` | `32 MB / 96` | Theo máy gốc |
 | **`compaction_proactiveness`** | **`0`** | **`0`** | **`0`** | Theo máy gốc |
 | **Swap VMA Readahead** | `false` *(Tắt)* | `false` *(Tắt)* | `false` *(Tắt)* | Theo máy gốc |
-| **UFS Sched / UFS RA / `dm-*` RA** | `vkyber · 256 / 256 KB` | `vkyber · 256 / 256 KB` | `none · 256 / 256 KB` | Theo máy gốc |
+| **UFS Sched / UFS RA / `dm-*` RA** | `vkyber · 256 / 128 KB` | `vkyber · 256 / 128 KB` | `none · 256 / 256 KB` | Theo máy gốc |
 | **F2FS `ram_thresh` / `iostats`** | `1 / 0` | `2 / 0` | `1 / 0` | Theo máy gốc |
-| **`max_cached_processes` *(≥10G / 8G)*** | `128 / 96` | `256 / 160` | `48 / 32` | Xóa ghi đè |
+| **`max_cached_processes` *(≥10G / 8G)*** | `128 / 96` | `160 / 128` | `48 / 32` | Xóa ghi đè |
 | **`CacheOomRanker`** | `true` *(Bật)* | `true` *(Bật)* | `true` *(Bật)* | Xóa ghi đè |
 
 ---
@@ -95,12 +103,12 @@
 
 ## Cài đặt & Xác thực (Checksum)
 
-1. Tải **[RAM_Storage_Optimizer_v2.6.0_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.0/RAM_Storage_Optimizer_v2.6.0_huyzxr.zip)**.
+1. Tải **[RAM_Storage_Optimizer_v2.6.1_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.1/RAM_Storage_Optimizer_v2.6.1_huyzxr.zip)**.
 2. Flash trực tiếp trong **KernelSU / APatch / Magisk** rồi khởi động lại máy.
 3. Mở **WebUI** để điều khiển bằng giao diện iOS Liquid Glass (trên Magisk dùng kèm **WebUI-X**).
 
 ```text
-SHA-256: c49dc4097d0e9af828b15616a3cc90f39d1ed23556a5c35d5b3e59bd253f86e8
+SHA-256: 6239aa7d6fc9c8a4545a0c0b4cb4a31723e78554158257183a0fe356c76a939d
 ```
 
 ---

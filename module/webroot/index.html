@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>RAM &amp; Storage Optimizer v2.6.0 · @huyzxr</title>
+  <title>RAM &amp; Storage Optimizer v2.6.1 · @huyzxr</title>
   <style>
     /* ============================================================
        iOS 18 / 26 Liquid Glass Design System — Auto / Light / Dark
@@ -1233,7 +1233,7 @@
     <!-- LARGE iOS TITLE & LIVE STATUS CAPSULES -->
     <header class="ios-hero">
       <div class="hero-title-row">
-        <h1 class="large-title">RAM &amp; Storage <span class="ver-pill">v2.6.0</span></h1>
+        <h1 class="large-title">RAM &amp; Storage <span class="ver-pill">v2.6.1</span></h1>
       </div>
       <p id="deviceSub" class="device-sub">… · @huyzxr</p>
       <div class="status-strip">
@@ -1408,7 +1408,7 @@
             <span class="prof-title" data-i18n="pBalanced">Cân bằng</span>
             <span class="rec-tag" data-i18n="recommended">Khuyên dùng</span>
           </div>
-          <span class="prof-desc" data-i18n="pBalancedDesc">MGLRU + VMA RA + swappiness 55 + vfs 50 + compaction=0 + dm 256KB + CacheOomRanker. Mở app nhanh, 0 khựng, mát máy.</span>
+          <span class="prof-desc" data-i18n="pBalancedDesc">MGLRU + VMA RA + swappiness 55 + vfs 50 + compaction=0 + dm 128KB + CacheOomRanker. Mở app nhanh, 0 khựng, mát máy.</span>
         </button>
 
         <button class="prof-btn" data-profile="multitask" type="button">
@@ -1423,7 +1423,7 @@
           <div class="prof-title-wrap">
             <span class="prof-title" data-i18n="pMultitask">Đa nhiệm tối đa</span>
           </div>
-          <span class="prof-desc" data-i18n="pMultitaskDesc">Giữ tối đa app nền (tới 256 cached + OOM Ranker), swappiness 90, vfs 45, compaction=0, read_ahead 256KB hạn chế load lại.</span>
+          <span class="prof-desc" data-i18n="pMultitaskDesc">Giữ nhiều app nền (tới 160 cached + OOM Ranker), swappiness 70, vfs 45, compaction=0, dm 128KB — ít swap liên tục, đỡ hao pin.</span>
         </button>
 
         <button class="prof-btn" data-profile="gaming" type="button">
@@ -1438,7 +1438,7 @@
           <div class="prof-title-wrap">
             <span class="prof-title" data-i18n="pGaming">Gaming Ổn định FPS</span>
           </div>
-          <span class="prof-desc" data-i18n="pGamingDesc">Ưu tiên tối đa RAM vật lý (swappiness 30, vfs 60), đệm ~110MB, UFS none 256KB &amp; compaction=0. Giữ máy mát đều FPS.</span>
+          <span class="prof-desc" data-i18n="pGamingDesc">Ưu tiên tối đa RAM vật lý (swappiness 60, vfs 60), đệm ~110MB, UFS none 256KB &amp; compaction=0. Giữ máy mát đều FPS.</span>
         </button>
 
         <button class="prof-btn" data-profile="stock" type="button">
@@ -1474,7 +1474,7 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
             </span>
             <span class="t-main" data-i18n="btnBoost">Giải phóng &amp; nén RAM</span>
-            <span class="t-sub" data-i18n="btnBoostSub">Drop Caches · Compact RAM · ZRAM Recompress</span>
+            <span class="t-sub" data-i18n="btnBoostSub">ZRAM Recompress · ZRAM Compact · 0 Stall</span>
           </button>
 
           <button id="btnCleanCache" class="tool-btn" type="button">
@@ -1761,7 +1761,7 @@
             </span>
             <div class="setting-info">
               <span class="setting-name" data-i18n="relTitle">Phiên bản &amp; Giấy phép</span>
-              <span class="setting-hint">v2.6.0 · MIT License · OTA update.json</span>
+              <span class="setting-hint">v2.6.1 · MIT License · OTA update.json</span>
             </div>
           </div>
           <svg class="row-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -1806,17 +1806,17 @@
         profileCardTitle: "Chế độ tối ưu toàn diện",
         recommended: "Khuyên dùng",
         pBalanced: "Cân bằng",
-        pBalancedDesc: "MGLRU + VMA RA + swappiness 55 + vfs 50 + compaction=0 + dm 256KB + CacheOomRanker. Mở app nhanh, 0 khựng, mát máy.",
+        pBalancedDesc: "MGLRU + VMA RA + swappiness 55 + vfs 50 + compaction=0 + dm 128KB + CacheOomRanker. Mở app nhanh, 0 khựng, mát máy.",
         pMultitask: "Đa nhiệm tối đa",
-        pMultitaskDesc: "Giữ tối đa app nền (tới 256 cached + OOM Ranker), swappiness 90, vfs 45, compaction=0, read_ahead 256KB hạn chế load lại.",
+        pMultitaskDesc: "Giữ nhiều app nền (tới 160 cached + OOM Ranker), swappiness 70, vfs 45, compaction=0, dm 128KB — ít swap liên tục, đỡ hao pin.",
         pGaming: "Gaming Ổn định FPS",
-        pGamingDesc: "Ưu tiên tối đa RAM vật lý (swappiness 30, vfs 60), đệm ~110MB, UFS none 256KB & compaction=0. Giữ máy mát đều FPS.",
+        pGamingDesc: "Ưu tiên tối đa RAM vật lý (swappiness 60, vfs 60), đệm ~110MB, UFS none 256KB & compaction=0. Giữ máy mát đều FPS.",
         pStock: "Mặc định gốc",
         pStockDesc: "Khôi phục toàn bộ thông số RAM, MGLRU, UFS và F2FS về nguyên bản máy.",
         cleanCardTitle: "Dọn dẹp & tối ưu 1 chạm (An toàn 100%)",
         btnQuickAll: "Tối ưu nhanh toàn diện (RAM + Cache + TRIM/F2FS)",
         btnBoost: "Giải phóng & nén RAM",
-        btnBoostSub: "Drop Caches · Compact RAM · ZRAM Recompress",
+        btnBoostSub: "ZRAM Recompress · ZRAM Compact · 0 Stall",
         btnClean: "Dọn cache & log rác",
         btnCleanSub: "Trim cache app · Xóa tombstones/ANR/dropbox",
         btnTrim: "FSTRIM & F2FS GC",
@@ -1867,7 +1867,7 @@
         onWord: "Bật", offWord: "Tắt", noneWord: "không",
         busyApply: "Đang áp dụng chế độ",
         busyQuick: "Đang chạy tối ưu toàn diện (Kernel + RAM + Cache + FSTRIM & F2FS GC)…",
-        busyBoost: "Đang giải phóng cache sạch, nén RAM & ZRAM Recompress…",
+        busyBoost: "Đang nén lại & thu gọn ZRAM (giữ nguyên cache app)…",
         busyClean: "Đang dọn cache ứng dụng & log crash hệ thống an toàn…",
         busyTrim: "Đang chạy FSTRIM và gom phân mảnh F2FS (khoảng 7 giây)…",
         busyArtClean: "Đang dọn các tệp biên dịch ART thừa…",
@@ -1903,17 +1903,17 @@
         profileCardTitle: "Optimization Profiles",
         recommended: "Recommended",
         pBalanced: "Balanced",
-        pBalancedDesc: "MGLRU + VMA RA + swappiness 55 + vfs 50 + compaction=0 + dm 256KB + CacheOomRanker. Fast launches, zero stall, cool.",
+        pBalancedDesc: "MGLRU + VMA RA + swappiness 55 + vfs 50 + compaction=0 + dm 128KB + CacheOomRanker. Fast launches, zero stall, cool.",
         pMultitask: "Multitask Max",
-        pMultitaskDesc: "Keep max background apps (up to 256 cached + OOM Ranker), swappiness 90, vfs 45, compaction=0, 256KB read-ahead.",
+        pMultitaskDesc: "Keep many background apps (up to 160 cached + OOM Ranker), swappiness 70, vfs 45, compaction=0, dm 128KB — low swap churn.",
         pGaming: "Gaming Steady FPS",
-        pGamingDesc: "Max physical RAM priority (swappiness 30, vfs 60), ~110MB headroom, UFS none 256KB & compaction=0. Cool steady FPS.",
+        pGamingDesc: "Max physical RAM priority (swappiness 60, vfs 60), ~110MB headroom, UFS none 256KB & compaction=0. Cool steady FPS.",
         pStock: "Stock Defaults",
         pStockDesc: "Restore all RAM, MGLRU, UFS & F2FS parameters to factory snapshot.",
         cleanCardTitle: "1-Tap Maintenance (100% Safe)",
         btnQuickAll: "Quick All-in-One Optimize (RAM + Cache + TRIM/F2FS)",
         btnBoost: "Boost & Compact RAM",
-        btnBoostSub: "Drop Caches · Compact RAM · ZRAM Recompress",
+        btnBoostSub: "ZRAM Recompress · ZRAM Compact · 0 Stall",
         btnClean: "Clean Cache & Logs",
         btnCleanSub: "Trim app caches · Delete tombstones/ANR/dropbox",
         btnTrim: "FSTRIM & F2FS GC",
@@ -1964,7 +1964,7 @@
         onWord: "ON", offWord: "OFF", noneWord: "none",
         busyApply: "Applying profile",
         busyQuick: "Running all-in-one optimization (Kernel + RAM + Cache + TRIM/GC)…",
-        busyBoost: "Dropping clean caches, compacting RAM & ZRAM recompress…",
+        busyBoost: "Recompressing & compacting ZRAM (keeping app caches)…",
         busyClean: "Cleaning app caches & crash logs safely…",
         busyTrim: "Running FSTRIM & 6s F2FS GC burst…",
         busyArtClean: "Cleaning orphaned ART files…",
@@ -2000,17 +2000,17 @@
         profileCardTitle: "综合优化模式",
         recommended: "推荐",
         pBalanced: "均衡模式",
-        pBalancedDesc: "MGLRU + VMA RA + swappiness 55 + vfs 50 + compaction=0 + dm 256KB + CacheOomRanker，极速冷热启动零卡顿。",
+        pBalancedDesc: "MGLRU + VMA RA + swappiness 55 + vfs 50 + compaction=0 + dm 128KB + CacheOomRanker，极速冷热启动零卡顿。",
         pMultitask: "极限多任务",
-        pMultitaskDesc: "最高保留 256 缓存应用 + OOM Ranker，swappiness 90，vfs 45，compaction=0，256KB 预读大幅减少杀后台。",
+        pMultitaskDesc: "最高保留 160 缓存应用 + OOM Ranker，swappiness 70，vfs 45，compaction=0，dm 128KB，减少持续换页、更省电。",
         pGaming: "游戏稳帧模式",
-        pGamingDesc: "物理内存极致优先（swappiness 30，vfs 60），~110MB 缓冲，UFS none 256KB 与 compaction=0，低温稳帧。",
+        pGamingDesc: "物理内存极致优先（swappiness 60，vfs 60），~110MB 缓冲，UFS none 256KB 与 compaction=0，低温稳帧。",
         pStock: "恢复系统默认",
         pStockDesc: "依据首次备份还原所有 RAM、MGLRU、UFS 与 F2FS 系统原厂参数。",
         cleanCardTitle: "一键安全清理与维护（100% 安全）",
         btnQuickAll: "一键全面优化（内存 + 缓存 + TRIM/F2FS）",
         btnBoost: "释放并压缩内存",
-        btnBoostSub: "释放缓存 · 整理内存碎片 · ZRAM 重压缩",
+        btnBoostSub: "ZRAM 重压缩 · ZRAM 整理 · 零卡顿",
         btnClean: "清理缓存与崩溃日志",
         btnCleanSub: "安全裁剪应用缓存 · 清理 tombstones/ANR/dropbox",
         btnTrim: "FSTRIM 与 F2FS GC",
@@ -2061,7 +2061,7 @@
         onWord: "开", offWord: "关", noneWord: "无",
         busyApply: "正在应用模式",
         busyQuick: "正在执行一键全面优化（内核 + 内存 + 缓存 + TRIM/GC）…",
-        busyBoost: "正在释放缓存、整理内存并重压缩 ZRAM…",
+        busyBoost: "正在重压缩并整理 ZRAM（保留应用缓存）…",
         busyClean: "正在安全清理应用缓存与崩溃日志…",
         busyTrim: "正在执行 FSTRIM 与 6 秒 F2FS 垃圾回收…",
         busyArtClean: "正在清理残留 ART 编译文件…",
@@ -2097,17 +2097,17 @@
         profileCardTitle: "Профили оптимизации",
         recommended: "Рекомендуется",
         pBalanced: "Баланс",
-        pBalancedDesc: "MGLRU + VMA RA + swappiness 55 + vfs 50 + compaction=0 + dm 256КБ + CacheOomRanker. Быстрый старт без фризов.",
+        pBalancedDesc: "MGLRU + VMA RA + swappiness 55 + vfs 50 + compaction=0 + dm 128КБ + CacheOomRanker. Быстрый старт без фризов.",
         pMultitask: "Макс. многозадачность",
-        pMultitaskDesc: "До 256 кэш-приложений + OOM Ranker, swappiness 90, vfs 45, compaction=0, read_ahead 256КБ без выгрузок.",
+        pMultitaskDesc: "До 160 кэш-приложений + OOM Ranker, swappiness 70, vfs 45, compaction=0, dm 128КБ — меньше постоянного свопа.",
         pGaming: "Игры (Стабильный FPS)",
-        pGamingDesc: "Макс. приоритет физ. ОЗУ (swappiness 30, vfs 60), буфер ~110МБ, UFS none 256КБ и compaction=0. Стабильный FPS.",
+        pGamingDesc: "Макс. приоритет физ. ОЗУ (swappiness 60, vfs 60), буфер ~110МБ, UFS none 256КБ и compaction=0. Стабильный FPS.",
         pStock: "Заводские (Сток)",
         pStockDesc: "Восстановление всех параметров RAM, MGLRU, UFS и F2FS из заводского снимка.",
         cleanCardTitle: "Очистка и оптимизация в 1 клик (100% безопасно)",
         btnQuickAll: "Быстрая комплексная оптимизация (RAM + Кэш + TRIM/F2FS)",
         btnBoost: "Очистка и сжатие ОЗУ",
-        btnBoostSub: "Drop Caches · Compact RAM · ZRAM Recompress",
+        btnBoostSub: "ZRAM Recompress · ZRAM Compact · 0 Stall",
         btnClean: "Очистка кэша и логов",
         btnCleanSub: "Trim кэша приложений · tombstones/ANR/dropbox",
         btnTrim: "FSTRIM и F2FS GC",
@@ -2158,7 +2158,7 @@
         onWord: "ВКЛ", offWord: "ВЫКЛ", noneWord: "нет",
         busyApply: "Применение профиля",
         busyQuick: "Комплексная оптимизация (Ядро + ОЗУ + Кэш + TRIM/GC)…",
-        busyBoost: "Очистка кэша, сжатие ОЗУ и ZRAM Recompress…",
+        busyBoost: "Пересжатие и уплотнение ZRAM (кэш приложений сохраняется)…",
         busyClean: "Безопасная очистка кэша приложений и краш-логов…",
         busyTrim: "Выполнение FSTRIM и 6с цикла F2FS GC…",
         busyArtClean: "Очистка лишних файлов ART…",
