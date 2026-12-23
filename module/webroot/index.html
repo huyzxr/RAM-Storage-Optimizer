@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>RAM &amp; Storage Optimizer v2.6.1 · @huyzxr</title>
+  <title>RAM &amp; Storage Optimizer v2.6.3 · @huyzxr</title>
   <style>
     /* ============================================================
        iOS 18 / 26 Liquid Glass Design System — Auto / Light / Dark
@@ -26,7 +26,7 @@
       --glass-outer: rgba(0, 0, 0, 0.06);
       --glass-rim: rgba(255, 255, 255, 0.92);
       --glass-shadow: 0 8px 28px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-      --nav-bg: rgba(249, 249, 253, 0.72);
+      --nav-bg: rgb(249, 249, 253);
 
       --label: #000000;
       --label-2: rgba(60, 60, 67, 0.68);
@@ -54,7 +54,7 @@
       --pink: #ff2d55;
       --graphite: #636366;
 
-      --toast-bg: rgba(28, 28, 30, 0.88);
+      --toast-bg: rgba(28, 28, 30, 0.97);
       --toast-fg: #ffffff;
     }
 
@@ -72,7 +72,7 @@
         --glass-outer: rgba(0, 0, 0, 0.42);
         --glass-rim: rgba(255, 255, 255, 0.18);
         --glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.52), 0 1px 2px rgba(0, 0, 0, 0.35);
-        --nav-bg: rgba(22, 22, 26, 0.74);
+        --nav-bg: rgb(24, 24, 29);
 
         --label: #ffffff;
         --label-2: rgba(235, 235, 245, 0.68);
@@ -100,7 +100,7 @@
         --pink: #ff375f;
         --graphite: #8e8e93;
 
-        --toast-bg: rgba(44, 44, 48, 0.90);
+        --toast-bg: rgba(44, 44, 48, 0.98);
         --toast-fg: #ffffff;
       }
     }
@@ -119,7 +119,7 @@
       --glass-outer: rgba(0, 0, 0, 0.42);
       --glass-rim: rgba(255, 255, 255, 0.18);
       --glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.52), 0 1px 2px rgba(0, 0, 0, 0.35);
-      --nav-bg: rgba(22, 22, 26, 0.74);
+      --nav-bg: rgb(24, 24, 29);
 
       --label: #ffffff;
       --label-2: rgba(235, 235, 245, 0.68);
@@ -147,7 +147,7 @@
       --pink: #ff375f;
       --graphite: #8e8e93;
 
-      --toast-bg: rgba(44, 44, 48, 0.90);
+      --toast-bg: rgba(44, 44, 48, 0.98);
       --toast-fg: #ffffff;
     }
 
@@ -163,18 +163,26 @@
       margin: 0;
       min-height: 100vh;
       padding: calc(10px + env(safe-area-inset-top, 0px)) 16px calc(44px + env(safe-area-inset-bottom, 0px));
-      background-color: var(--bg-base);
-      background-image:
-        radial-gradient(620px 420px at 12% -6%, var(--bg-mesh-1), transparent 68%),
-        radial-gradient(520px 380px at 92% 10%, var(--bg-mesh-2), transparent 66%),
-        radial-gradient(560px 420px at 50% 98%, var(--bg-mesh-3), transparent 72%);
-      background-attachment: fixed;
       color: var(--label);
       font-family: var(--font-sans);
       font-size: 15px;
       line-height: 1.42;
       -webkit-font-smoothing: antialiased;
-      transition: background-color 0.28s ease, color 0.22s ease;
+    }
+
+    /* Nền gradient nằm ở lớp GPU riêng: cuộn trang không phải vẽ lại nền
+       (background-attachment: fixed buộc vẽ lại toàn trang mỗi khung hình) */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      will-change: transform;
+      background-image:
+        radial-gradient(620px 420px at 12% -6%, var(--bg-mesh-1), transparent 68%),
+        radial-gradient(520px 380px at 92% 10%, var(--bg-mesh-2), transparent 66%),
+        radial-gradient(560px 420px at 50% 98%, var(--bg-mesh-3), transparent 72%);
     }
 
     .wrap {
@@ -197,8 +205,6 @@
       padding: 7px 9px;
       border-radius: 999px;
       background: var(--nav-bg);
-      backdrop-filter: blur(28px) saturate(190%);
-      -webkit-backdrop-filter: blur(28px) saturate(190%);
       border: 0.5px solid var(--glass-border);
       box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-rim);
     }
@@ -345,8 +351,6 @@
       font-weight: 600;
       letter-spacing: -0.01em;
       white-space: nowrap;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
     }
     .pill::before {
       content: "";
@@ -378,8 +382,6 @@
       border-radius: 999px;
       border: 0.5px solid var(--glass-border);
       background: var(--glass-bg);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
       box-shadow: inset 0 1px 0 var(--glass-rim), 0 2px 10px rgba(0, 0, 0, 0.04);
       color: var(--label);
       font-family: inherit;
@@ -450,8 +452,6 @@
     /* Liquid Glass Surface */
     .glass-card {
       background: var(--glass-bg);
-      backdrop-filter: blur(28px) saturate(185%);
-      -webkit-backdrop-filter: blur(28px) saturate(185%);
       border: 0.5px solid var(--glass-border);
       border-radius: 24px;
       box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-rim);
@@ -474,8 +474,6 @@
 
     .ring-tile {
       background: var(--glass-bg);
-      backdrop-filter: blur(28px) saturate(185%);
-      -webkit-backdrop-filter: blur(28px) saturate(185%);
       border: 0.5px solid var(--glass-border);
       border-radius: 22px;
       box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-rim);
@@ -543,8 +541,6 @@
     /* Grouped Telemetry List */
     .ios-group {
       background: var(--glass-bg);
-      backdrop-filter: blur(28px) saturate(185%);
-      -webkit-backdrop-filter: blur(28px) saturate(185%);
       border: 0.5px solid var(--glass-border);
       border-radius: 24px;
       box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-rim);
@@ -751,8 +747,6 @@
       border-radius: 22px;
       border: 0.5px solid var(--glass-border);
       background: var(--glass-bg);
-      backdrop-filter: blur(28px) saturate(185%);
-      -webkit-backdrop-filter: blur(28px) saturate(185%);
       box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-rim);
       color: var(--label);
       font-family: inherit;
@@ -1176,8 +1170,6 @@
       transform: translateX(-50%) translateY(20px) scale(0.95);
       background: var(--toast-bg);
       color: var(--toast-fg);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
       border: 0.5px solid rgba(255, 255, 255, 0.14);
       padding: 10px 18px;
       border-radius: 999px;
@@ -1233,7 +1225,7 @@
     <!-- LARGE iOS TITLE & LIVE STATUS CAPSULES -->
     <header class="ios-hero">
       <div class="hero-title-row">
-        <h1 class="large-title">RAM &amp; Storage <span class="ver-pill">v2.6.1</span></h1>
+        <h1 class="large-title">RAM &amp; Storage <span class="ver-pill">v2.6.3</span></h1>
       </div>
       <p id="deviceSub" class="device-sub">… · @huyzxr</p>
       <div class="status-strip">
@@ -1249,9 +1241,10 @@
         </button>
         <button id="btnAutoRefresh" class="glass-pill-btn" type="button">
           <span class="live-dot" aria-hidden="true"></span>
-          <span id="autoRefreshLabel">Tự cập nhật 5s: Bật</span>
+          <span id="autoRefreshLabel">Tự cập nhật 10s: Bật</span>
         </button>
       </div>
+      <div id="statusErr" class="result-box err" role="status"></div>
     </header>
 
     <!-- LIVE TELEMETRY (3-RING WIDGETS + INSET GROUP) -->
@@ -1423,7 +1416,7 @@
           <div class="prof-title-wrap">
             <span class="prof-title" data-i18n="pMultitask">Đa nhiệm tối đa</span>
           </div>
-          <span class="prof-desc" data-i18n="pMultitaskDesc">Giữ nhiều app nền (tới 160 cached + OOM Ranker), swappiness 70, vfs 45, compaction=0, dm 128KB — ít swap liên tục, đỡ hao pin.</span>
+          <span class="prof-desc" data-i18n="pMultitaskDesc">Giữ nhiều app nền (tới 160 cached + OOM Ranker), swappiness 70, vfs 45, compaction=0, dm 128KB — ít swap liên tục hơn.</span>
         </button>
 
         <button class="prof-btn" data-profile="gaming" type="button">
@@ -1761,7 +1754,7 @@
             </span>
             <div class="setting-info">
               <span class="setting-name" data-i18n="relTitle">Phiên bản &amp; Giấy phép</span>
-              <span class="setting-hint">v2.6.1 · MIT License · OTA update.json</span>
+              <span class="setting-hint">v2.6.3 · MIT License · OTA update.json</span>
             </div>
           </div>
           <svg class="row-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -1785,8 +1778,8 @@
     const I18N = {
       vi: {
         refresh: "Làm mới",
-        autoOn: "Tự cập nhật 5s: Bật",
-        autoOff: "Tự cập nhật 5s: Tắt",
+        autoOn: "Tự cập nhật 10s: Bật",
+        autoOff: "Tự cập nhật 10s: Tắt",
         liveTitle: "Giám sát tài nguyên trực tiếp",
         updatedAt: "Cập nhật",
         ringStorage: "Bộ nhớ",
@@ -1808,7 +1801,7 @@
         pBalanced: "Cân bằng",
         pBalancedDesc: "MGLRU + VMA RA + swappiness 55 + vfs 50 + compaction=0 + dm 128KB + CacheOomRanker. Mở app nhanh, 0 khựng, mát máy.",
         pMultitask: "Đa nhiệm tối đa",
-        pMultitaskDesc: "Giữ nhiều app nền (tới 160 cached + OOM Ranker), swappiness 70, vfs 45, compaction=0, dm 128KB — ít swap liên tục, đỡ hao pin.",
+        pMultitaskDesc: "Giữ nhiều app nền (tới 160 cached + OOM Ranker), swappiness 70, vfs 45, compaction=0, dm 128KB — ít swap liên tục hơn.",
         pGaming: "Gaming Ổn định FPS",
         pGamingDesc: "Ưu tiên tối đa RAM vật lý (swappiness 60, vfs 60), đệm ~110MB, UFS none 256KB & compaction=0. Giữ máy mát đều FPS.",
         pStock: "Mặc định gốc",
@@ -1872,6 +1865,9 @@
         busyTrim: "Đang chạy FSTRIM và gom phân mảnh F2FS (khoảng 7 giây)…",
         busyArtClean: "Đang dọn các tệp biên dịch ART thừa…",
         busyZram: "Đang kiểm tra RAM an toàn và cấu hình lại ZRAM…",
+        noReply: "Không nhận được phản hồi từ module.",
+        readFail: "Không đọc được thông số",
+        waiting: "Đang chờ module phản hồi…",
         noKsu: "WebUI chỉ chạy lệnh root khi mở trong KernelSU / APatch / WebUI-X.",
         refreshed: "Đã cập nhật thông số trực tiếp.",
         logEmpty: "(Chưa có nhật ký)",
@@ -1882,8 +1878,8 @@
       },
       en: {
         refresh: "Refresh",
-        autoOn: "Auto 5s: ON",
-        autoOff: "Auto 5s: OFF",
+        autoOn: "Auto 10s: ON",
+        autoOff: "Auto 10s: OFF",
         liveTitle: "Live Resource Monitor",
         updatedAt: "Updated",
         ringStorage: "Storage",
@@ -1969,6 +1965,9 @@
         busyTrim: "Running FSTRIM & 6s F2FS GC burst…",
         busyArtClean: "Cleaning orphaned ART files…",
         busyZram: "Checking RAM safety margin & reconfiguring ZRAM…",
+        noReply: "No response from the module.",
+        readFail: "Could not read the status",
+        waiting: "Waiting for the module to respond…",
         noKsu: "Root commands require opening WebUI inside KernelSU / APatch / WebUI-X.",
         refreshed: "Live telemetry updated.",
         logEmpty: "(No log entries yet)",
@@ -1979,8 +1978,8 @@
       },
       zh: {
         refresh: "刷新",
-        autoOn: "5秒自动刷新：开",
-        autoOff: "5秒自动刷新：关",
+        autoOn: "10秒自动刷新：开",
+        autoOff: "10秒自动刷新：关",
         liveTitle: "实时资源监控",
         updatedAt: "更新",
         ringStorage: "存储",
@@ -2002,7 +2001,7 @@
         pBalanced: "均衡模式",
         pBalancedDesc: "MGLRU + VMA RA + swappiness 55 + vfs 50 + compaction=0 + dm 128KB + CacheOomRanker，极速冷热启动零卡顿。",
         pMultitask: "极限多任务",
-        pMultitaskDesc: "最高保留 160 缓存应用 + OOM Ranker，swappiness 70，vfs 45，compaction=0，dm 128KB，减少持续换页、更省电。",
+        pMultitaskDesc: "最高保留 160 缓存应用 + OOM Ranker，swappiness 70，vfs 45，compaction=0，dm 128KB，减少持续换页。",
         pGaming: "游戏稳帧模式",
         pGamingDesc: "物理内存极致优先（swappiness 60，vfs 60），~110MB 缓冲，UFS none 256KB 与 compaction=0，低温稳帧。",
         pStock: "恢复系统默认",
@@ -2066,6 +2065,9 @@
         busyTrim: "正在执行 FSTRIM 与 6 秒 F2FS 垃圾回收…",
         busyArtClean: "正在清理残留 ART 编译文件…",
         busyZram: "正在检查安全内存并重新配置 ZRAM…",
+        noReply: "模块没有响应。",
+        readFail: "无法读取状态",
+        waiting: "正在等待模块响应…",
         noKsu: "需在 KernelSU / APatch / WebUI-X 中打开才能执行 root 命令。",
         refreshed: "实时状态已刷新。",
         logEmpty: "（暂无运行日志）",
@@ -2076,8 +2078,8 @@
       },
       ru: {
         refresh: "Обновить",
-        autoOn: "Авто 5с: ВКЛ",
-        autoOff: "Авто 5с: ВЫКЛ",
+        autoOn: "Авто 10с: ВКЛ",
+        autoOff: "Авто 10с: ВЫКЛ",
         liveTitle: "Мониторинг ресурсов в реальном времени",
         updatedAt: "Обновлено",
         ringStorage: "Память",
@@ -2163,6 +2165,9 @@
         busyTrim: "Выполнение FSTRIM и 6с цикла F2FS GC…",
         busyArtClean: "Очистка лишних файлов ART…",
         busyZram: "Проверка ОЗУ и перенастройка ZRAM…",
+        noReply: "Модуль не ответил.",
+        readFail: "Не удалось прочитать данные",
+        waiting: "Ожидание ответа модуля…",
         noKsu: "Root-команды работают только при открытии WebUI в KernelSU / APatch / WebUI-X.",
         refreshed: "Показатели обновлены.",
         logEmpty: "(Журнал пока пуст)",
@@ -2259,27 +2264,97 @@
       if (state && label) showResult(label, "ok");
     }
 
-    function execShell(cmd) {
+    // ---- Gọi lệnh root ----
+    // Trình quản lý có thể bỏ qua một lệnh mà không báo gì (vd. SukiSU Nova bỏ lệnh gửi quá sớm),
+    // nên lệnh nào cũng có thời hạn chờ, riêng lệnh chỉ đọc thì được gửi lại.
+    //  - Mặc định dùng ksu.exec.
+    //  - Ở KernelSU / APatch, ksu.exec chạy đồng bộ và làm JavaScript đứng tới khi lệnh xong.
+    //    Nếu đo thấy như vậy thì các lệnh sau chuyển sang ksu.spawn (chạy nền).
+    const LINE_SEP = String.fromCharCode(30);
+    const END_MARK = "RAMOPT_END";
+    let useSpawn = false;
+    let spawnBroken = false;
+
+    function callExec(cmd, done) {
+      const cbName = "__ramopt_cb_" + Date.now() + "_" + (++cbSeq);
+      window[cbName] = (errno, stdout, stderr) => {
+        delete window[cbName];
+        done({ errno, stdout: String(stdout || ""), stderr: String(stderr || "") });
+      };
+      const t0 = performance.now();
+      ksu.exec(cmd, "{}", cbName);
+      if (performance.now() - t0 > 120 && !spawnBroken && typeof ksu.spawn === "function") useSpawn = true;
+    }
+
+    // Gói đầu ra thành 1 dòng để chỉ nhận 1 sự kiện. Kết thúc bằng END_MARK chứ không dựa vào
+    // sự kiện "exit", vì có bản trình quản lý gửi "exit" trước cả dữ liệu.
+    function callSpawn(cmd, done) {
+      const cbName = "__ramopt_sp_" + Date.now() + "_" + (++cbSeq);
+      const out = [], err = [];
+      window[cbName] = {
+        stdout: { emit: (ev, line) => {
+          if (ev !== "data") return;
+          if (String(line).trim() !== END_MARK) { out.push(String(line)); return; }
+          setTimeout(() => { delete window[cbName]; }, 5000);
+          done({ errno: 0, stdout: out.join("\n").split(LINE_SEP).join("\n"), stderr: err.join("\n") });
+        } },
+        stderr: { emit: (ev, line) => { if (ev === "data") err.push(String(line)); } },
+        emit: () => {}
+      };
+      ksu.spawn(`{ ${cmd}; } | tr '\\n' '\\036'; echo; echo ${END_MARK}`, "[]", "{}", cbName);
+    }
+
+    function execShell(cmd, timeoutMs, forceExec) {
+      if (typeof ksu === "undefined" || typeof ksu.exec !== "function") return Promise.reject(new Error("NO_KSU"));
       return new Promise((resolve, reject) => {
-        if (typeof ksu !== "undefined" && typeof ksu.exec === "function") {
-          const cbName = "__ramopt_cb_" + Date.now() + "_" + (++cbSeq);
-          window[cbName] = (errno, stdout, stderr) => {
-            delete window[cbName];
-            resolve({ errno, stdout: String(stdout || ""), stderr: String(stderr || "") });
-          };
-          try {
-            ksu.exec(cmd, "{}", cbName);
-          } catch (e) {
-            delete window[cbName];
-            reject(e);
-          }
-        } else {
-          reject(new Error("NO_KSU"));
-        }
+        const viaSpawn = useSpawn && !forceExec;
+        let timer = 0, settled = false;
+        (viaSpawn ? callSpawn : callExec)(cmd, res => {
+          settled = true;
+          clearTimeout(timer);
+          resolve(res);
+        });
+        if (settled) return;
+        timer = setTimeout(() => {
+          // Hết hạn mà spawn không trả lời: từ nay dùng lại exec
+          if (viaSpawn) { spawnBroken = true; useSpawn = false; }
+          reject(new Error("NO_REPLY"));
+        }, timeoutMs || 60000);
       });
     }
 
-    function runEngine(args) { return execShell(`sh "${ENGINE}" ${args}`); }
+    function runEngine(args, timeoutMs, forceExec) {
+      return execShell(`sh "${ENGINE}" ${args}`, timeoutMs, forceExec);
+    }
+
+    // Lệnh chỉ đọc: chưa thấy trả lời thì gửi thêm, lấy câu trả lời đầu tiên
+    function readEngine(args) {
+      // Lần mở đầu dễ mất lệnh nhất nên gửi lại sớm hơn
+      const waits = lastMetrics ? [1800, 4000, 9000] : [900, 1500, 3000, 8000];
+      return new Promise((resolve, reject) => {
+        let i = 0, over = false, timer = 0;
+        const attempt = () => {
+          if (over) return;
+          if (i === waits.length) { over = true; reject(new Error("NO_REPLY")); return; }
+          const n = i++;
+          if (n === 2 && !lastMetrics) showStatusErr(L().waiting, "warn");
+          runEngine(args, 20000, n > 0).then(res => {
+            if (over) return;
+            over = true;
+            clearTimeout(timer);
+            if (n > 0 && useSpawn) { spawnBroken = true; useSpawn = false; }
+            resolve(res);
+          }, e => {
+            if (over || e.message === "NO_REPLY") return;
+            over = true;
+            clearTimeout(timer);
+            reject(e);
+          });
+          if (!over) timer = setTimeout(attempt, waits[n]);
+        };
+        attempt();
+      });
+    }
 
     function parseKV(text) {
       const map = {};
@@ -2315,15 +2390,26 @@
 
       const bar = document.getElementById(barId);
       if (bar) {
-        bar.style.width = p + "%";
-        bar.className = "bar-fill" + (cls ? " " + cls : "");
+        const w = p + "%";
+        if (bar.style.width !== w) bar.style.width = w;
+        setClass(bar, "bar-fill" + (cls ? " " + cls : ""));
       }
       const ring = document.getElementById(ringId);
       if (ring) {
-        ring.style.strokeDashoffset = (RING_C * (1 - p / 100)).toFixed(2);
-        ring.setAttribute("class", "ring-fill" + (cls ? " " + cls : ""));
+        const off = (RING_C * (1 - p / 100)).toFixed(2);
+        if (ring.dataset.off !== off) { ring.dataset.off = off; ring.style.strokeDashoffset = off; }
+        const rc = "ring-fill" + (cls ? " " + cls : "");
+        if (ring.getAttribute("class") !== rc) ring.setAttribute("class", rc);
       }
     }
+
+    // Chỉ chạm DOM khi giá trị đổi, tránh vẽ lại cả trang mỗi lần làm mới
+    function setText(id, v) {
+      const el = document.getElementById(id);
+      const t = String(v);
+      if (el && el.textContent !== t) el.textContent = t;
+    }
+    function setClass(el, v) { if (el.className !== v) el.className = v; }
 
     function updateUI(m, isDemo) {
       lastMetrics = m;
@@ -2347,66 +2433,65 @@
       const model = [m.DEVICE_BRAND, m.DEVICE_MODEL].filter(Boolean).join(" ").trim();
       const kernShort = (m.KERNEL_VER || "").split("-")[0] || "6.1";
       const ramGbRound = Math.round((Number(m.MEM_TOTAL_KB) || 0) / 1048576);
-      document.getElementById("deviceSub").textContent =
-        `${model ? model + " · " : ""}${socLabel} · ${ramGbRound || 12} GB RAM · Kernel ${kernShort} · @huyzxr`;
+      setText("deviceSub", `${model ? model + " · " : ""}${socLabel} · ${ramGbRound || 12} GB RAM · Kernel ${kernShort} · @huyzxr`);
 
       const prof = m.CFG_PROFILE || "balanced";
       const badge = document.getElementById("profileBadge");
       if (isDemo) {
-        badge.textContent = d.demoBadge;
-        badge.className = "pill warn";
+        setText("profileBadge", d.demoBadge);
+        setClass(badge, "pill warn");
       } else {
-        badge.textContent = `${d.profPrefix}: ${d.profNames[prof] || prof}`;
-        badge.className = "pill " + (prof === "stock" ? "warn" : prof === "gaming" ? "purple" : "ok");
+        setText("profileBadge", `${d.profPrefix}: ${d.profNames[prof] || prof}`);
+        setClass(badge, "pill " + (prof === "stock" ? "warn" : prof === "gaming" ? "purple" : "ok"));
       }
 
       const mglruEn = m.MGLRU_ENABLED || "0x0000";
       const mglruOn = mglruEn !== "0x0000" && mglruEn !== "0" && mglruEn !== "N/A";
       const mglruPill = document.getElementById("mglruPill");
-      mglruPill.textContent = m.MGLRU_AVAIL === "1"
+      setText("mglruPill", m.MGLRU_AVAIL === "1"
         ? (mglruOn ? `MGLRU: ${d.onWord} (${mglruEn})` : `MGLRU: ${d.offWord}`)
-        : "MGLRU: N/A";
-      mglruPill.className = "pill " + (mglruOn ? "ok" : "warn");
+        : "MGLRU: N/A");
+      setClass(mglruPill, "pill " + (mglruOn ? "ok" : "warn"));
 
-      document.getElementById("lastApplyText").textContent = m.LAST_APPLY_TIME
-        ? `${d.updatedAt}: ${m.LAST_APPLY_TIME.slice(11, 16)}` : "";
+      setText("lastApplyText", m.LAST_APPLY_TIME
+        ? `${d.updatedAt}: ${m.LAST_APPLY_TIME.slice(11, 16)}` : "");
 
       // RAM
       const memTot = Number(m.MEM_TOTAL_KB) || 1;
       const memUsed = Number(m.MEM_USED_KB) || 0;
       const memAvail = Number(m.MEM_AVAIL_KB) || 0;
       const ramPct = Math.round((memUsed * 100) / memTot);
-      document.getElementById("ramUsedText").textContent = fmtGBFromKB(memUsed);
-      document.getElementById("ramTotalText").textContent = fmtGBFromKB(memTot);
-      document.getElementById("ramPctText").textContent = ramPct + "%";
-      document.getElementById("ramRingPct").textContent = ramPct + "%";
-      document.getElementById("ramRingSub").textContent = `${fmtGBCompact(memUsed)} / ${fmtGBCompact(memTot)}`;
+      setText("ramUsedText", fmtGBFromKB(memUsed));
+      setText("ramTotalText", fmtGBFromKB(memTot));
+      setText("ramPctText", ramPct + "%");
+      setText("ramRingPct", ramPct + "%");
+      setText("ramRingSub", `${fmtGBCompact(memUsed)} / ${fmtGBCompact(memTot)}`);
       setBarAndRing("ramBar", "ramRing", ramPct, "");
-      document.getElementById("ramAvailText").textContent = fmtMBOrGBFromKB(memAvail);
-      document.getElementById("ramCacheText").textContent = fmtMBOrGBFromKB(m.MEM_CACHED_KB);
+      setText("ramAvailText", fmtMBOrGBFromKB(memAvail));
+      setText("ramCacheText", fmtMBOrGBFromKB(m.MEM_CACHED_KB));
       const slabTot = (Number(m.MEM_SLAB_RECLAIM_KB) || 0) + (Number(m.MEM_SLAB_UNRECLAIM_KB) || 0);
-      document.getElementById("ramSlabText").textContent = fmtMBOrGBFromKB(slabTot);
+      setText("ramSlabText", fmtMBOrGBFromKB(slabTot));
       if (Number(m.MEM_VITAL_KB) > 0) {
         document.getElementById("vitalChip").style.display = "";
-        document.getElementById("ramVitalText").textContent = fmtMBOrGBFromKB(m.MEM_VITAL_KB);
+        setText("ramVitalText", fmtMBOrGBFromKB(m.MEM_VITAL_KB));
       }
 
       // ZRAM
       const swTot = Number(m.SWAP_TOTAL_KB) || 0;
       const swUsed = Number(m.SWAP_USED_KB) || 0;
       const swPct = swTot > 0 ? Math.round((swUsed * 100) / swTot) : 0;
-      document.getElementById("zramUsedText").textContent = fmtGBFromKB(swUsed);
-      document.getElementById("zramTotalText").textContent = swTot > 0 ? fmtGBFromKB(swTot) : d.offWord;
-      document.getElementById("zramPctText").textContent = swPct + "%";
-      document.getElementById("zramRingPct").textContent = swPct + "%";
-      document.getElementById("zramRingSub").textContent = swTot > 0 ? `${fmtGBCompact(swUsed)} / ${fmtGBCompact(swTot)}` : d.offWord;
+      setText("zramUsedText", fmtGBFromKB(swUsed));
+      setText("zramTotalText", swTot > 0 ? fmtGBFromKB(swTot) : d.offWord);
+      setText("zramPctText", swPct + "%");
+      setText("zramRingPct", swPct + "%");
+      setText("zramRingSub", swTot > 0 ? `${fmtGBCompact(swUsed)} / ${fmtGBCompact(swTot)}` : d.offWord);
       setBarAndRing("zramBar", "zramRing", swPct, "purple");
-      document.getElementById("zramAlgoText").textContent = m.ZRAM_ALGO || "--";
+      setText("zramAlgoText", m.ZRAM_ALGO || "--");
       const origB = Number(m.ZRAM_ORIG_BYTES) || 0;
       const compB = Number(m.ZRAM_COMPR_BYTES) || 0;
-      document.getElementById("zramRatioText").textContent = compB > 0 ? (origB / compB).toFixed(2) + "x" : "--";
-      document.getElementById("zramMemText").textContent = fmtBytes(m.ZRAM_MEM_USED_BYTES);
-      document.getElementById("zramRecompText").textContent = m.ZRAM_RECOMP_ALGO || d.noneWord;
+      setText("zramRatioText", compB > 0 ? (origB / compB).toFixed(2) + "x" : "--");
+      setText("zramMemText", fmtBytes(m.ZRAM_MEM_USED_BYTES));
+      setText("zramRecompText", m.ZRAM_RECOMP_ALGO || d.noneWord);
 
       // Extended RAM / UFS Writeback / ZHP / App Memory Compression telemetry
       const zBd = (m.ZRAM_BACKING_DEV || "").trim();
@@ -2415,11 +2500,11 @@
         wbChip.style.display = "";
         if (zBd !== "none") {
           const wbKB = Number(m.ZRAM_WB_WRITTEN_KB) || 0;
-          document.getElementById("zramWbText").textContent = wbKB > 0
+          setText("zramWbText", wbKB > 0
             ? `${d.onWord} · ${fmtMBOrGBFromKB(wbKB)}`
-            : d.onWord;
+            : d.onWord);
         } else {
-          document.getElementById("zramWbText").textContent = d.zramInRam;
+          setText("zramWbText", d.zramInRam);
         }
       } else {
         wbChip.style.display = "none";
@@ -2429,7 +2514,7 @@
       const zhpChip = document.getElementById("zramZhpChip");
       if (zhpVal === "1" || zhpVal === "0") {
         zhpChip.style.display = "";
-        document.getElementById("zramZhpText").textContent = zhpVal === "1" ? d.onWord : d.offWord;
+        setText("zramZhpText", zhpVal === "1" ? d.onWord : d.offWord);
       } else {
         zhpChip.style.display = "none";
       }
@@ -2439,7 +2524,7 @@
       if (mcompVal === "Y" || mcompVal === "N" || mcompVal === "1" || mcompVal === "0") {
         mcompChip.style.display = "";
         const mOn = mcompVal === "Y" || mcompVal === "1";
-        document.getElementById("zramMcompText").textContent = mOn ? d.onWord : d.offWord;
+        setText("zramMcompText", mOn ? d.onWord : d.offWord);
       } else {
         mcompChip.style.display = "none";
       }
@@ -2449,23 +2534,23 @@
       const dUsed = Number(m.DATA_USED_KB) || 0;
       const dAvail = Number(m.DATA_AVAIL_KB) || 0;
       const dPct = Number(m.DATA_USE_PCT) || Math.round((dUsed * 100) / dTot);
-      document.getElementById("dataUsedText").textContent = fmtGBFromKB(dUsed);
-      document.getElementById("dataTotalText").textContent = fmtGBFromKB(dTot);
-      document.getElementById("dataPctText").textContent = dPct + "%";
-      document.getElementById("dataRingPct").textContent = dPct + "%";
-      document.getElementById("dataRingSub").textContent = `${fmtGBCompact(dUsed)} / ${fmtGBCompact(dTot)}`;
+      setText("dataUsedText", fmtGBFromKB(dUsed));
+      setText("dataTotalText", fmtGBFromKB(dTot));
+      setText("dataPctText", dPct + "%");
+      setText("dataRingPct", dPct + "%");
+      setText("dataRingSub", `${fmtGBCompact(dUsed)} / ${fmtGBCompact(dTot)}`);
       setBarAndRing("dataBar", "dataRing", dPct, "ok");
-      document.getElementById("dataAvailText").textContent = fmtGBFromKB(dAvail);
-      document.getElementById("f2fsDirtyText").textContent = m.F2FS_DIRTY_SEGS
-        ? Number(m.F2FS_DIRTY_SEGS).toLocaleString(d.localeFmt) : "--";
-      document.getElementById("f2fsFreeText").textContent = m.F2FS_FREE_SEGS
-        ? Number(m.F2FS_FREE_SEGS).toLocaleString(d.localeFmt) : "--";
-      document.getElementById("ufsSchedText").textContent = m.UFS_SCHED || "--";
-      document.getElementById("ufsRaText").textContent = m.UFS_RA_KB ? (m.UFS_RA_KB + " KB") : "--";
+      setText("dataAvailText", fmtGBFromKB(dAvail));
+      setText("f2fsDirtyText", m.F2FS_DIRTY_SEGS
+        ? Number(m.F2FS_DIRTY_SEGS).toLocaleString(d.localeFmt) : "--");
+      setText("f2fsFreeText", m.F2FS_FREE_SEGS
+        ? Number(m.F2FS_FREE_SEGS).toLocaleString(d.localeFmt) : "--");
+      setText("ufsSchedText", m.UFS_SCHED || "--");
+      setText("ufsRaText", m.UFS_RA_KB ? (m.UFS_RA_KB + " KB") : "--");
       if (m.UFS_WB_ON !== undefined && m.UFS_WB_ON !== "") {
         document.getElementById("wbChip").style.display = "";
-        document.getElementById("ufsWbText").textContent = m.UFS_WB_ON === "1"
-          ? `${d.onWord} (${m.UFS_WB_AVAIL_HEX || "OK"})` : d.offWord;
+        setText("ufsWbText", m.UFS_WB_ON === "1"
+          ? `${d.onWord} (${m.UFS_WB_AVAIL_HEX || "OK"})` : d.offWord);
       }
 
       // Thermal & throttling monitor
@@ -2477,25 +2562,25 @@
       const p7Max = Number(m.CPU_P7_MAX_MHZ) || 0;
       const p7Hw = Number(m.CPU_P7_HWMAX_MHZ) || 3014;
 
-      document.getElementById("batTempText").textContent = batC > 0 ? batC.toFixed(1) + "°C" : "--";
-      document.getElementById("cpuTempText").textContent = cpuC > 0 ? cpuC + "°C" : "--";
+      setText("batTempText", batC > 0 ? batC.toFixed(1) + "°C" : "--");
+      setText("cpuTempText", cpuC > 0 ? cpuC + "°C" : "--");
       if (shellC > 0) {
         document.getElementById("shellChip").style.display = "";
-        document.getElementById("shellTempText").textContent = shellC.toFixed(1) + "°C";
+        setText("shellTempText", shellC.toFixed(1) + "°C");
       }
-      document.getElementById("gpuMaxText").textContent = gMax > 0 ? `${gMax} / ${gHw} MHz` : "--";
-      document.getElementById("cpuP7MaxText").textContent = p7Max > 0 ? `${(p7Max / 1000).toFixed(2)} GHz` : "--";
+      setText("gpuMaxText", gMax > 0 ? `${gMax} / ${gHw} MHz` : "--");
+      setText("cpuP7MaxText", p7Max > 0 ? `${(p7Max / 1000).toFixed(2)} GHz` : "--");
 
       const thermPill = document.getElementById("thermPill");
       if ((gMax > 0 && gMax <= gHw * 0.55) || batC >= 42.0 || (p7Max > 0 && p7Max <= p7Hw * 0.6)) {
-        thermPill.textContent = d.thermHot;
-        thermPill.className = "pill danger";
+        setText("thermPill", d.thermHot);
+        setClass(thermPill, "pill danger");
       } else if ((gMax > 0 && gMax < gHw * 0.85) || batC >= 39.5 || cpuC >= 80) {
-        thermPill.textContent = d.thermWarm;
-        thermPill.className = "pill warn";
+        setText("thermPill", d.thermWarm);
+        setClass(thermPill, "pill warn");
       } else {
-        thermPill.textContent = d.thermCool;
-        thermPill.className = "pill ok";
+        setText("thermPill", d.thermCool);
+        setClass(thermPill, "pill ok");
       }
 
       // Active states
@@ -2516,38 +2601,58 @@
       document.querySelectorAll("#zramAlgoGroup .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.zalgo === (m.CFG_ZRAM_ALGO || "lz4")));
 
       // Kernel inspector
-      document.getElementById("kvSwap").textContent = `${m.VM_SWAPPINESS || "--"} / ${m.VM_VFS_CACHE || "--"}`;
-      document.getElementById("kvMglru").textContent = `${m.MGLRU_ENABLED || "--"} · ${m.MGLRU_MIN_TTL_MS || 0} ms`;
-      document.getElementById("kvMinFree").textContent = `${m.VM_MIN_FREE_KB || "--"} KB / ${m.VM_WATERMARK_SCALE || "--"}`;
-      document.getElementById("kvCompact").textContent = `${m.VM_COMPACT_PROACT || "--"} / ${m.SWAP_VMA_RA || "--"}`;
-      document.getElementById("kvRa").textContent = `${m.UFS_RA_KB || "?"} / ${m.DM_DATA_RA_KB || "?"} KB`;
-      document.getElementById("kvIostat").textContent = `${m.UFS_IOSTATS || "?"} / ${m.F2FS_IOSTAT || "?"}`;
+      setText("kvSwap", `${m.VM_SWAPPINESS || "--"} / ${m.VM_VFS_CACHE || "--"}`);
+      setText("kvMglru", `${m.MGLRU_ENABLED || "--"} · ${m.MGLRU_MIN_TTL_MS || 0} ms`);
+      setText("kvMinFree", `${m.VM_MIN_FREE_KB || "--"} KB / ${m.VM_WATERMARK_SCALE || "--"}`);
+      setText("kvCompact", `${m.VM_COMPACT_PROACT || "--"} / ${m.SWAP_VMA_RA || "--"}`);
+      setText("kvRa", `${m.UFS_RA_KB || "?"} / ${m.DM_DATA_RA_KB || "?"} KB`);
+      setText("kvIostat", `${m.UFS_IOSTATS || "?"} / ${m.F2FS_IOSTAT || "?"}`);
       const scanK = Number(m.VM_PGSCAN_KSWAPD) || 0;
       const stealK = Number(m.VM_PGSTEAL_KSWAPD) || 0;
-      document.getElementById("kvKswapd").textContent = scanK > 0 ? ((stealK * 100) / scanK).toFixed(1) + "%" : "--";
-      document.getElementById("kvDirect").textContent =
-        `${Number(m.VM_PGSCAN_DIRECT || 0).toLocaleString(d.localeFmt)} / ${m.VM_COMPACT_STALL || 0}`;
+      setText("kvKswapd", scanK > 0 ? ((stealK * 100) / scanK).toFixed(1) + "%" : "--");
+      setText("kvDirect", `${Number(m.VM_PGSCAN_DIRECT || 0).toLocaleString(d.localeFmt)} / ${m.VM_COMPACT_STALL || 0}`);
       const bdLabel = zBd && zBd !== "none"
         ? `${zBd.split("/").pop()} · W:${fmtMBOrGBFromKB(m.ZRAM_WB_WRITTEN_KB)} / R:${fmtMBOrGBFromKB(m.ZRAM_WB_READ_KB)}`
         : (zBd === "none" ? "none (in-RAM)" : "N/A");
-      document.getElementById("kvZramBd").textContent = bdLabel;
-      document.getElementById("kvZramZhp").textContent =
-        `ZHP=${zhpVal || "N/A"} · MComp=${mcompVal || "N/A"}`;
+      setText("kvZramBd", bdLabel);
+      setText("kvZramZhp", `ZHP=${zhpVal || "N/A"} · MComp=${mcompVal || "N/A"}`);
       const oomR = (m.AM_OOM_RERANK || "").trim();
       const maxC = (m.AM_MAX_CACHED || "").trim();
-      document.getElementById("kvOomRanker").textContent =
-        `${oomR === "true" ? d.onWord : (oomR === "false" ? d.offWord : "stock")} / ${maxC || "stock"}`;
-      document.getElementById("kvDirty").textContent =
-        `${m.VM_DIRTY_RATIO || "--"}% / ${m.VM_DIRTY_BG_RATIO || "--"}%`;
+      setText("kvOomRanker", `${oomR === "true" ? d.onWord : (oomR === "false" ? d.offWord : "stock")} / ${maxC || "stock"}`);
+      setText("kvDirty", `${m.VM_DIRTY_RATIO || "--"}% / ${m.VM_DIRTY_BG_RATIO || "--"}%`);
     }
 
-    async function refreshStatus(silent) {
-      if (busy) return;
+    let statusInFlight = false;   // không chạy chồng nhiều lệnh status
+    let cfgPending = 0;           // số công tắc đang chờ áp dụng
+    let cfgSeq = 0;               // tăng mỗi lần đổi cấu hình, để bỏ kết quả status đã cũ
+    let statusAgain = false;      // có yêu cầu làm mới đầy đủ trong lúc lệnh trước chưa xong
+    let lastTouch = 0;
+
+    function showStatusErr(text, kind) {
+      const box = document.getElementById("statusErr");
+      if (box.textContent !== text) box.textContent = text;
+      setClass(box, "result-box " + (kind || "err") + (text ? " show" : ""));
+    }
+
+    // full = đọc cả giá trị từ system_server (chậm hơn); lần tự làm mới chỉ dùng bản lite.
+    // Trả về true nếu đọc được. Lỗi luôn hiện ra ở đầu trang, không để trống im lặng.
+    async function refreshStatus(silent, full) {
+      if (busy || cfgPending) return false;
+      if (statusInFlight) { if (full) statusAgain = true; return false; }
+      statusInFlight = true;
+      const seq = cfgSeq;
+      let ok = false;
       try {
-        const res = await runEngine("status");
-        updateUI(parseKV(res.stdout), false);
+        const res = await readEngine(full ? "status" : "status lite");
+        const m = parseKV(res.stdout);
+        if (!m.MEM_TOTAL_KB) throw new Error((res.stderr || res.stdout).trim().slice(0, 300) || "NO_REPLY");
+        if (seq === cfgSeq) updateUI(Object.assign({}, lastIsDemo ? null : lastMetrics, m), false);
+        showStatusErr("");
+        ok = true;
       } catch (e) {
-        if (!silent) {
+        if (e.message !== "NO_KSU") {
+          showStatusErr(e.message === "NO_REPLY" ? L().noReply : `${L().readFail}: ${e.message}`);
+        } else if (!silent) {
           updateUI({
             DEVICE_BRAND: "iQOO", DEVICE_MODEL: "PD2352", SOC_NAME: "CLIFFS", KERNEL_VER: "6.1.145",
             MEM_TOTAL_KB: 11555136, MEM_USED_KB: 5620000, MEM_AVAIL_KB: 5935136,
@@ -2571,7 +2676,11 @@
             CFG_IO_SCHED: "auto", CFG_ZRAM_CUSTOM: "0", CFG_ZRAM_SIZE_GB: "12", CFG_ZRAM_ALGO: "lz4"
           }, true);
         }
+      } finally {
+        statusInFlight = false;
+        if (statusAgain) { statusAgain = false; refreshStatus(true, true); }
       }
+      return ok;
     }
 
     async function loadLog() {
@@ -2583,15 +2692,19 @@
       }
     }
 
-    function parseActionReply(stdout) {
+    function parseActionReply(res) {
+      const stdout = res.stdout || "";
       const lines = stdout.trim().split(/\r?\n/);
       for (let i = lines.length - 1; i >= 0; i--) {
         if (lines[i].startsWith("OK=")) return { kind: "ok", text: lines[i].slice(3) };
         if (lines[i].startsWith("WARN=")) return { kind: "warn", text: lines[i].slice(5) };
         if (lines[i].startsWith("ERROR=")) return { kind: "err", text: lines[i].slice(6) };
       }
-      return { kind: "ok", text: stdout.trim() || "OK" };
+      const rest = stdout.trim();
+      return rest ? { kind: "ok", text: rest } : { kind: "err", text: (res.stderr || "").trim().slice(0, 300) || L().noReply };
     }
+
+    function errText(e) { return e && e.message === "NO_KSU" ? L().noKsu : L().noReply; }
 
     function setLanguage(lang, persistBackend) {
       if (!I18N[lang]) return;
@@ -2628,14 +2741,15 @@
         setBusy(true, `${L().busyApply}: ${L().profNames[prof] || prof}…`);
         try {
           const res = await runEngine(`apply ${prof}`);
-          const r = parseActionReply(res.stdout);
+          const r = parseActionReply(res);
           showResult(r.text, r.kind);
           showToast(r.text);
         } catch (e) {
-          showToast(L().noKsu);
+          showResult(errText(e), "err");
+          showToast(errText(e));
         } finally {
           setBusy(false);
-          await refreshStatus(true);
+          await refreshStatus(true, true);
           if (document.getElementById("logDetails").open) loadLog();
         }
       });
@@ -2645,21 +2759,21 @@
     async function runTool(cmd, busyKey) {
       setBusy(true, L()[busyKey] || "…");
       try {
-        const res = await runEngine(cmd);
-        if (cmd === "quick_all") {
+        const res = await runEngine(cmd, 300000);
+        if (cmd === "quick_all" && res.stdout.trim()) {
           showResult(res.stdout.trim(), "ok");
           showToast(L().quickDone);
         } else {
-          const r = parseActionReply(res.stdout);
+          const r = parseActionReply(res);
           showResult(r.text, r.kind);
           showToast(r.text);
         }
       } catch (e) {
-        showResult(L().noKsu, "warn");
-        showToast(L().noKsu);
+        showResult(errText(e), "err");
+        showToast(errText(e));
       } finally {
         setBusy(false);
-        await refreshStatus(true);
+        await refreshStatus(true, true);
         if (document.getElementById("logDetails").open) loadLog();
       }
     }
@@ -2670,29 +2784,55 @@
     document.getElementById("btnTrimF2fs").addEventListener("click", () => runTool("trim_f2fs", "busyTrim"));
     document.getElementById("btnArtClean").addEventListener("click", () => runTool("art_cleanup", "busyArtClean"));
 
-    async function updateCfg(key, val) {
-      setBusy(true);
-      try {
-        const res = await runEngine(`set_config ${key} ${val}`);
-        showToast(parseActionReply(res.stdout).text);
-      } catch (e) {
-        showToast(L().noKsu);
-      } finally {
-        setBusy(false);
-        await refreshStatus(true);
-        if (document.getElementById("logDetails").open) loadLog();
-      }
+    // Công tắc phản hồi ngay; lệnh chạy nền theo thứ tự, không khóa cả trang.
+    // Nếu lệnh lỗi thì gọi revert() để trả công tắc về vị trí cũ.
+    let cfgQueue = Promise.resolve();
+    function updateCfg(key, val, revert) {
+      cfgPending++;
+      cfgSeq++;
+      cfgQueue = cfgQueue.then(async () => {
+        try {
+          const res = await runEngine(`set_config ${key} ${val}`, 20000);
+          const r = parseActionReply(res);
+          if (r.kind === "err" && revert) revert();
+          showToast(r.text);
+          if (r.kind !== "err" && lastMetrics) lastMetrics["CFG_" + key] = val;
+        } catch (e) {
+          if (revert) revert();
+          showToast(errText(e));
+        } finally {
+          cfgPending--;
+        }
+        if (!cfgPending) {
+          refreshStatus(true, true);
+          if (document.getElementById("logDetails").open) loadLog();
+        }
+      });
+      return cfgQueue;
     }
 
-    document.getElementById("swMglru").addEventListener("change", e => updateCfg("MGLRU", e.target.checked ? "1" : "0"));
-    document.getElementById("swVmaRa").addEventListener("change", e => updateCfg("VMA_RA_OFF", e.target.checked ? "1" : "0"));
-    document.getElementById("swOomRanker").addEventListener("change", e => updateCfg("OOM_RANKER", e.target.checked ? "1" : "0"));
-    document.getElementById("swPhantom").addEventListener("change", e => updateCfg("PHANTOM_FIX", e.target.checked ? "1" : "0"));
+    function bindSwitch(id, key) {
+      document.getElementById(id).addEventListener("change", e => {
+        const el = e.target;
+        const on = el.checked;
+        updateCfg(key, on ? "1" : "0", () => { el.checked = !on; });
+      });
+    }
+
+    bindSwitch("swMglru", "MGLRU");
+    bindSwitch("swVmaRa", "VMA_RA_OFF");
+    bindSwitch("swOomRanker", "OOM_RANKER");
+    bindSwitch("swPhantom", "PHANTOM_FIX");
     document.getElementById("selSched").addEventListener("change", e => updateCfg("IO_SCHED", e.target.value));
 
     document.getElementById("swZramCustom").addEventListener("change", e => {
       document.getElementById("zramPanel").classList.toggle("show", e.target.checked);
-      updateCfg("ZRAM_CUSTOM", e.target.checked ? "1" : "0");
+      const el = e.target;
+      const on = el.checked;
+      updateCfg("ZRAM_CUSTOM", on ? "1" : "0", () => {
+        el.checked = !on;
+        document.getElementById("zramPanel").classList.toggle("show", !on);
+      });
     });
     document.querySelectorAll("#zramSizeGroup .seg-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -2714,9 +2854,9 @@
       const ico = document.getElementById("refreshIco");
       ico.classList.add("spin");
       syncGitHubAuthor();
-      await refreshStatus(false);
+      const ok = await refreshStatus(false, true);
       setTimeout(() => ico.classList.remove("spin"), 500);
-      showToast(L().refreshed);
+      if (ok) showToast(L().refreshed);
     });
     document.getElementById("btnAutoRefresh").addEventListener("click", () => {
       autoRefresh = !autoRefresh;
@@ -2728,7 +2868,7 @@
     document.getElementById("btnReloadLog").addEventListener("click", loadLog);
     document.getElementById("btnClearLog").addEventListener("click", async () => {
       try { await runEngine("clear_log"); loadLog(); showToast(L().logCleared); }
-      catch (e) { showToast(L().noKsu); }
+      catch (e) { showToast(errText(e)); }
     });
 
     // Real-time GitHub Author & Avatar Sync (@huyzxr)
@@ -2791,14 +2931,20 @@
     function setupTimer() {
       if (refreshTimer) clearInterval(refreshTimer);
       if (autoRefresh) {
-        refreshTimer = setInterval(() => { if (!busy && !document.hidden) refreshStatus(true); }, 5000);
+        refreshTimer = setInterval(() => {
+          // Đang chạm/cuộn thì hoãn, để dành CPU cho thao tác của người dùng
+          if (!document.hidden && Date.now() - lastTouch > 1500) refreshStatus(true, false);
+        }, 10000);
       }
     }
+    ["touchstart", "touchmove", "scroll"].forEach(ev =>
+      window.addEventListener(ev, () => { lastTouch = Date.now(); }, { passive: true }));
 
     applyTheme(curTheme, false);
     applyI18n();
     syncGitHubAuthor();
-    refreshStatus(false);
+    // Lùi lệnh đầu tiên một chút: SukiSU bỏ qua lệnh gửi trước khi ứng dụng nhận "trang bắt đầu tải"
+    setTimeout(() => refreshStatus(false, true), 150);
     setupTimer();
   </script>
 </body>

@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.6.1 iOS Liquid Glass Banner" width="100%" />
+  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.6.3 iOS Liquid Glass Banner" width="100%" />
 
   <br/><br/>
 
@@ -15,8 +15,8 @@
 
   <br/>
 
-  **[🌐 Trang Giới Thiệu & Demo WebUI iOS v2.6.1](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
-  **[⬇️ Tải Module (.zip) v2.6.1](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.1/RAM_Storage_Optimizer_v2.6.1_huyzxr.zip)** ·
+  **[🌐 Trang Giới Thiệu & Demo WebUI iOS v2.6.3](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
+  **[⬇️ Tải Module (.zip) v2.6.3](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.3/RAM_Storage_Optimizer_v2.6.3_huyzxr.zip)** ·
   **[📜 Changelog](CHANGELOG.md)**
 
 </div>
@@ -25,7 +25,7 @@
 
 ## Giới thiệu
 
-**RAM & Storage Optimizer v2.6.1** là module root đa ngôn ngữ (**Tiếng Việt · English · 简体中文 · Русский**) dành cho **KernelSU / KernelSU Next / APatch / Magisk**, trang bị **WebUI phong cách iOS 18 / 26 Liquid Glass (hỗ trợ cả Sáng & Tối tự động)** và tập trung **100% thuần tối ưu RAM (MGLRU, Zero-Stall VM, CacheOomRanker, ZRAM, giám sát RAM mở rộng UFS WB/ZHP)** cùng **Bộ nhớ lưu trữ (UFS 4.0, F2FS GC/TRIM, dọn rác an toàn)** ở cấp độ nhân Linux (`GKI 6.1+`).
+**RAM & Storage Optimizer v2.6.3** là module root đa ngôn ngữ (**Tiếng Việt · English · 简体中文 · Русский**) dành cho **KernelSU / KernelSU Next / APatch / Magisk**, trang bị **WebUI phong cách iOS 18 / 26 Liquid Glass (hỗ trợ cả Sáng & Tối tự động)** và tập trung **100% thuần tối ưu RAM (MGLRU, Zero-Stall VM, CacheOomRanker, ZRAM, giám sát RAM mở rộng UFS WB/ZHP)** cùng **Bộ nhớ lưu trữ (UFS 4.0, F2FS GC/TRIM, dọn rác an toàn)** ở cấp độ nhân Linux (`GKI 6.1+`).
 
 - **Thuần RAM & Bộ nhớ — 0 can thiệp ngoài phạm vi**: Không chạm vào CPU WALT, GPU KGSL, TCP mạng, Animation Scale hay biên dịch ART — tuyệt đối không gây nóng máy, hao pin hay xung đột ROM.
 - **Zero Daemon**: Ghi thông số lúc khởi động rồi thoát sạch, **0 tiến trình chạy nền**.
@@ -33,9 +33,16 @@
 
 ---
 
+## Mới trong v2.6.3 — WebUI Nhẹ Hơn & Công Tắc Áp Dụng Riêng Từng Tính Năng
+
+- **Công tắc làm đúng việc, báo đúng tên**: bật/tắt một tính năng chỉ áp dụng tính năng đó. Trước đây mỗi lần gạt là chạy lại cả chế độ và báo "Đã áp dụng chế độ balanced". Nếu hệ thống không nhận thay đổi, WebUI báo rõ.
+- **WebUI nhẹ hơn**: đọc thông số nhanh hơn khoảng 3 lần (`517 → 173 ms`, `409 → 111` tiến trình mỗi lần, đo trên Snapdragon 8s Gen 3), tự làm mới mỗi 10 giây, hoãn khi đang cuộn, bỏ hiệu ứng làm mờ phải vẽ lại khi cuộn.
+- **Tự gửi lại lệnh & báo lỗi ở đầu trang**: SukiSU Nova bỏ qua lệnh gửi quá sớm khi trang vừa mở; nay WebUI gửi lại sau khoảng 1 giây (trước phải đợi 5 giây).
+- **KernelSU / APatch**: tự chuyển sang `ksu.spawn` khi nhận thấy `ksu.exec` làm đứng giao diện *(mới thử bằng mô phỏng, chưa thử trên máy thật)*.
+
 ## Mới trong v2.6.1 — Low-Churn: Ít Swap Liên Tục, Boost RAM Không Phản Tác Dụng
 
-- **Đa nhiệm (≥10 / 8 / <8 GB)**: `swappiness 90/105/115 → 70/85/100`, `max_cached 256/160 → 160/128` — ZRAM không còn nén/giải nén liên tục (đo thực tế: ~2,5 MB/s swap-out không nghỉ ở v2.6.0), đỡ tốn CPU & pin mà vẫn giữ nhiều app nền.
+- **Đa nhiệm (≥10 / 8 / <8 GB)**: `swappiness 90/105/115 → 70/85/100`, `max_cached 256/160 → 160/128` — ZRAM không còn nén/giải nén liên tục (đo thực tế: ~2,5 MB/s swap-out không nghỉ ở v2.6.0), bớt việc cho CPU (có thể giúp giảm hao pin, chưa đo) mà vẫn giữ nhiều app nền.
 - **Gaming**: `swappiness 30 → 60` *(≥10 GB)* / `50` — không ưu tiên xả cache texture/asset của game, giảm load lại map.
 - **`dm-*` read-ahead `256 → 128 KB`** cho Cân bằng & Đa nhiệm (mở app chủ yếu là đọc ngẫu nhiên, tránh nạp thừa page cache khi RAM căng). Gaming giữ 256 KB.
 - **Boost RAM**: bỏ `drop_caches=3` (xóa page cache vốn đã tính trong MemAvailable → app mở lại chậm hơn) và `compact_memory=1` (gây khựng). Nay chỉ nén lại trang huge của ZRAM + `zram compact`.
@@ -103,12 +110,12 @@
 
 ## Cài đặt & Xác thực (Checksum)
 
-1. Tải **[RAM_Storage_Optimizer_v2.6.1_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.1/RAM_Storage_Optimizer_v2.6.1_huyzxr.zip)**.
+1. Tải **[RAM_Storage_Optimizer_v2.6.3_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.3/RAM_Storage_Optimizer_v2.6.3_huyzxr.zip)**.
 2. Flash trực tiếp trong **KernelSU / APatch / Magisk** rồi khởi động lại máy.
 3. Mở **WebUI** để điều khiển bằng giao diện iOS Liquid Glass (trên Magisk dùng kèm **WebUI-X**).
 
 ```text
-SHA-256: 6239aa7d6fc9c8a4545a0c0b4cb4a31723e78554158257183a0fe356c76a939d
+SHA-256: 5184c6d632d8f075d8ed5615365340900d2f845e16146e76a31a8bc33302903d
 ```
 
 ---

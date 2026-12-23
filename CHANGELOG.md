@@ -1,8 +1,19 @@
 # Changelog — RAM & Storage Optimizer
 
+## v2.6.3 (2026-12-23) — Lighter WebUI & Per-Feature Switches
+*(v2.6.2 chỉ là bản thử, không phát hành.)*
+- **Sửa thông báo sai khi bật/tắt tính năng**: trước đây mỗi công tắc chạy lại toàn bộ chế độ và báo "Đã áp dụng chế độ balanced". Nay chỉ áp dụng đúng tính năng vừa đổi, báo đúng tên; báo rõ khi hệ thống không nhận hoặc khi đang ở chế độ Mặc định gốc.
+- **WebUI nhẹ hơn**:
+  - Đọc thông số nhanh hơn khoảng 3 lần (đo bằng mksh trong chroot, Snapdragon 8s Gen 3: 517 → 173 ms, 409 → 111 tiến trình mỗi lần).
+  - Tự làm mới mỗi 10 giây (trước là 5), hoãn khi đang chạm/cuộn, không chạy chồng lệnh; chỉ cập nhật phần tử có giá trị thay đổi.
+  - Bỏ `backdrop-filter: blur` và `background-attachment: fixed`, là hai hiệu ứng phải vẽ lại khi cuộn.
+  - Trên trình quản lý chạy `ksu.exec` đồng bộ (KernelSU, APatch), WebUI tự nhận ra và chuyển sang `ksu.spawn` để không đứng hình (mới thử bằng mô phỏng, chưa thử trên máy thật).
+- **Tự gửi lại lệnh bị mất**: SukiSU Nova bỏ qua lệnh gửi quá sớm khi trang vừa mở mà không báo lại, nên thông số có thể trống tới 5 giây. Nay WebUI gửi lại sau khoảng 1 giây, mọi lệnh có thời hạn chờ, và lỗi hiện ở đầu trang.
+- Công tắc phản hồi ngay, không khóa cả trang; tự trả về vị trí cũ nếu lệnh lỗi. Lệnh không có phản hồi không còn bị báo là "OK".
+
 ## v2.6.1 (2026-12-22) — Low-Churn RAM Tuning & Non-Destructive Boost
 - **Giảm swap liên tục (đo thực tế trên máy 12 GB: ~325 GB swap-out / 38 giờ ở v2.6.0)**:
-  - `Đa nhiệm`: `swappiness 90/105/115 → 70/85/100` *(≥10 / 8 / <8 GB)*, `max_cached_processes 256/160 → 160/128`. ZRAM bớt nén/giải nén liên tục → đỡ tốn CPU & pin, vẫn giữ nhiều app nền (CacheOomRanker giữ đúng app hay dùng).
+  - `Đa nhiệm`: `swappiness 90/105/115 → 70/85/100` *(≥10 / 8 / <8 GB)*, `max_cached_processes 256/160 → 160/128`. ZRAM bớt nén/giải nén liên tục → bớt việc cho CPU (có thể giúp giảm hao pin, chưa đo), vẫn giữ nhiều app nền (CacheOomRanker giữ đúng app hay dùng).
   - `Gaming`: `swappiness 30 → 60` *(≥10 GB)* / `50` — không còn ưu tiên xả page cache texture/asset của game trước (giảm load lại map, giảm refault).
 - **`dm-*` read_ahead `256 → 128 KB`** cho `Cân bằng` & `Đa nhiệm` (mở app chủ yếu đọc ngẫu nhiên; tránh nạp thừa page cache khi RAM căng). `Gaming` giữ 256 KB cho tải asset tuần tự.
 - **Boost RAM không còn phản tác dụng**: bỏ `drop_caches=3` (xóa page cache vốn đã tính trong MemAvailable → app mở lại phải đọc lại UFS) và `compact_memory=1` (dồn bộ nhớ đồng bộ gây khựng, trái triết lý Zero-Stall); bỏ lệnh `recompress type=idle` vô tác dụng (không có trang nào được đánh dấu idle). Nay chỉ `recompress type=huge` (khi kernel có thuật toán phụ) + `zram compact`.

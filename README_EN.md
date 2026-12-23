@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.6.1 iOS Liquid Glass Banner" width="100%" />
+  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.6.3 iOS Liquid Glass Banner" width="100%" />
 
   <br/><br/>
 
@@ -16,7 +16,7 @@
   <br/>
 
   **[🌐 Landing Page & Interactive iOS WebUI Demo](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
-  **[⬇️ Download v2.6.1 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.1/RAM_Storage_Optimizer_v2.6.1_huyzxr.zip)** ·
+  **[⬇️ Download v2.6.3 (.zip)](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.3/RAM_Storage_Optimizer_v2.6.3_huyzxr.zip)** ·
   **[📜 Changelog](CHANGELOG.md)**
 
 </div>
@@ -25,7 +25,7 @@
 
 ## Overview
 
-**RAM & Storage Optimizer v2.6.1** is a 4-language (**VI · EN · 中文 · RU**) root module for **KernelSU / KernelSU Next / APatch / Magisk**, featuring an **iOS 18 / 26 Liquid Glass WebUI (Auto Light / Dark)** and **100% pure Linux `GKI 6.1+` kernel tuning for RAM (MGLRU, Zero-Stall VM, CacheOomRanker, ZRAM, live UFS WB/ZHP monitor) and Storage (UFS 4.0, F2FS GC/TRIM, safe cache cleanup)**.
+**RAM & Storage Optimizer v2.6.3** is a 4-language (**VI · EN · 中文 · RU**) root module for **KernelSU / KernelSU Next / APatch / Magisk**, featuring an **iOS 18 / 26 Liquid Glass WebUI (Auto Light / Dark)** and **100% pure Linux `GKI 6.1+` kernel tuning for RAM (MGLRU, Zero-Stall VM, CacheOomRanker, ZRAM, live UFS WB/ZHP monitor) and Storage (UFS 4.0, F2FS GC/TRIM, safe cache cleanup)**.
 
 - **Pure RAM & Storage — Zero Out-of-Scope Tweaks**: Never touches CPU WALT, GPU KGSL, TCP network, Animation Scale, or ART app compilation — zero extra heat, zero battery penalty, zero ROM conflicts.
 - **Zero Daemon**: Applies parameters on boot and exits cleanly — **0 background processes**.
@@ -33,9 +33,16 @@
 
 ---
 
+## What's New in v2.6.3 — Lighter WebUI & Per-Feature Switches
+
+- **Switches do one thing and say so**: toggling a feature applies only that feature. Previously every toggle re-applied the whole profile and reported "Applied profile 'balanced'". The WebUI now tells you when the system rejects a change.
+- **Lighter WebUI**: status reads are about 3x faster (`517 → 173 ms`, `409 → 111` processes per read, measured on Snapdragon 8s Gen 3), auto-refresh runs every 10 s and waits while you scroll, and the blur effects that had to be redrawn on scroll are gone.
+- **Automatic retry & visible errors**: SukiSU Nova silently drops commands sent too early while the page opens; the WebUI now resends after about 1 s (it used to take 5 s).
+- **KernelSU / APatch**: switches to `ksu.spawn` when `ksu.exec` is found to block the page *(tested in simulation only, not on a real device)*.
+
 ## What's New in v2.6.1 — Low-Churn: Less Constant Swapping, Non-Destructive RAM Boost
 
-- **Multitask (≥10 / 8 / <8 GB)**: `swappiness 90/105/115 → 70/85/100`, `max_cached 256/160 → 160/128` — stops constant ZRAM compress/decompress churn (measured ~2.5 MB/s non-stop swap-out on v2.6.0), saving CPU & battery.
+- **Multitask (≥10 / 8 / <8 GB)**: `swappiness 90/105/115 → 70/85/100`, `max_cached 256/160 → 160/128` — stops constant ZRAM compress/decompress churn (measured ~2.5 MB/s non-stop swap-out on v2.6.0), less CPU work (may also save battery; not measured).
 - **Gaming**: `swappiness 30 → 60` *(≥10 GB)* / `50` — no longer evicts game texture/asset file cache first.
 - **`dm-*` read-ahead `256 → 128 KB`** for Balanced & Multitask (app launches are mostly random reads). Gaming keeps 256 KB.
 - **Boost RAM**: removed `drop_caches=3` (wipes page cache already counted in MemAvailable → slower relaunches) and `compact_memory=1` (causes stalls). Now only ZRAM huge-page recompress + `zram compact`.
@@ -82,12 +89,12 @@
 
 ## Installation & Checksum
 
-1. Download **[RAM_Storage_Optimizer_v2.6.1_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.1/RAM_Storage_Optimizer_v2.6.1_huyzxr.zip)**.
+1. Download **[RAM_Storage_Optimizer_v2.6.3_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.3/RAM_Storage_Optimizer_v2.6.3_huyzxr.zip)**.
 2. Flash in **KernelSU / APatch / Magisk** and reboot.
 3. Open **WebUI** (use **WebUI-X** on Magisk) to enjoy the iOS Liquid Glass interface and OTA `update.json` notifications.
 
 ```text
-SHA-256: 6239aa7d6fc9c8a4545a0c0b4cb4a31723e78554158257183a0fe356c76a939d
+SHA-256: 5184c6d632d8f075d8ed5615365340900d2f845e16146e76a31a8bc33302903d
 ```
 
 ---

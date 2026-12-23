@@ -1,8 +1,8 @@
 #!/system/bin/sh
-# ramopt.sh — Core engine cho RAM & Storage Optimizer v2.6.1 (@huyzxr)
+# ramopt.sh — Core engine cho RAM & Storage Optimizer v2.6.3 (@huyzxr)
 # Tương thích POSIX /system/bin/sh (mksh 32-bit, toybox, busybox, Magisk, KernelSU, APatch)
 
-MOD_VER="2.6.1"
+MOD_VER="2.6.3"
 DATA_DIR="/data/adb/ram_storage_opt"
 CFG_FILE="$DATA_DIR/config.conf"
 SNAP_FILE="$DATA_DIR/stock_snapshot.conf"
@@ -36,6 +36,13 @@ LAST_CLEAN_TIME=""
 LAST_TRIM_TIME=""
 LAST_APPLY_TIME=""
 
+# mksh của Android không có printf dựng sẵn (mỗi lần gọi là một tiến trình toybox), nhưng có print
+if [ -n "$KSH_VERSION" ]; then
+  out() { print -nr -- "$1"; }
+else
+  out() { printf '%s' "$1"; }
+fi
+
 ensure_dirs() {
   [ -d "$DATA_DIR" ] || mkdir -p "$DATA_DIR" 2>/dev/null || true
 }
@@ -64,26 +71,26 @@ detect_sys_lang() {
   [ -z "$_loc" ] && _loc="$(getprop persist.sys.language 2>/dev/null)"
   [ -z "$_loc" ] && _loc="$(getprop ro.product.locale 2>/dev/null)"
   case "$_loc" in
-    vi*|VI*) printf 'vi' ;;
-    zh*|ZH*) printf 'zh' ;;
-    ru*|RU*) printf 'ru' ;;
-    *) printf 'en' ;;
+    vi*|VI*) out 'vi' ;;
+    zh*|ZH*) out 'zh' ;;
+    ru*|RU*) out 'ru' ;;
+    *) out 'en' ;;
   esac
 }
 
 eff_lang() {
   case "$LANG_UI" in
-    vi|en|zh|ru) printf '%s' "$LANG_UI" ;;
+    vi|en|zh|ru) out "$LANG_UI" ;;
     *) detect_sys_lang ;;
   esac
 }
 
 t() {
   case "$(eff_lang)" in
-    vi) printf '%s' "$1" ;;
-    zh) printf '%s' "$3" ;;
-    ru) printf '%s' "$4" ;;
-    *)  printf '%s' "$2" ;;
+    vi) out "$1" ;;
+    zh) out "$3" ;;
+    ru) out "$4" ;;
+    *)  out "$2" ;;
   esac
 }
 
@@ -141,9 +148,23 @@ LAST_APPLY_TIME=$LAST_APPLY_TIME
 EOF
 }
 
+# mksh (Android) đọc file bằng $(<file) không sinh tiến trình; shell khác dùng cat.
+# Luôn gọi trong $(...) nên set -f / set -- không ảnh hưởng hàm gọi.
+raw_node() {
+  if [ -n "$KSH_VERSION" ]; then
+    { _raw_v="$(<"$1")"; } 2>/dev/null
+  else
+    _raw_v="$(cat "$1" 2>/dev/null)"
+  fi
+}
+
 read_node() {
   [ -r "$1" ] || return 1
-  cat "$1" 2>/dev/null | tr '\t\n' '  ' | sed 's/[[:space:]]*$//'
+  raw_node "$1"
+  set -f
+  set -- $_raw_v
+  set +f
+  out "$*"
 }
 
 write_node() {
@@ -161,12 +182,12 @@ extract_bracketed() {
       \[*\])
         _tok="${_tok#\[}"
         _tok="${_tok%\]}"
-        printf '%s' "$_tok"
+        out "$_tok"
         return 0
         ;;
     esac
   done
-  printf '%s' ""
+  out ""
 }
 
 has_token() {
@@ -199,11 +220,11 @@ write_sched() {
 # =========================================================
 detect_data_mount() {
   if [ -d /data/media ] || [ -d /data/user ]; then
-    printf '/data'
+    out '/data'
   elif [ -d /data ] && df -k /data >/dev/null 2>&1; then
-    printf '/data'
+    out '/data'
   else
-    printf '/'
+    out '/'
   fi
 }
 
@@ -222,27 +243,27 @@ detect_f2fs_dev() {
     _real="$(readlink -f "$_src" 2>/dev/null || echo "$_src")"
     _base="${_real##*/}"
     if [ -d "/sys/fs/f2fs/$_base" ]; then
-      printf '%s' "$_base"
+      out "$_base"
       return 0
     fi
   fi
   for _d in /sys/fs/f2fs/dm-* /sys/fs/f2fs/sd* /sys/fs/f2fs/mmcblk*; do
     if [ -d "$_d" ] && [ -f "$_d/dirty_segments" ]; then
-      printf '%s' "${_d##*/}"
+      out "${_d##*/}"
       return 0
     fi
   done
-  printf ''
+  :
 }
 
 detect_ufshc() {
   for _u in /sys/devices/platform/soc/*.ufshc /sys/devices/platform/*.ufshc; do
     if [ -d "$_u" ]; then
-      printf '%s' "$_u"
+      out "$_u"
       return 0
     fi
   done
-  printf ''
+  :
 }
 
 detect_storage_blocks() {
@@ -258,7 +279,7 @@ detect_storage_blocks() {
       [ -d "$_b/queue" ] && _out="${_out:+$_out }${_b##*/}"
     done
   fi
-  printf '%s' "$_out"
+  out "$_out"
 }
 
 # Chỉ dùng để đọc trạng thái xung trần CPU phục vụ khung giám sát nhiệt độ (không chỉnh CPU)
@@ -278,11 +299,11 @@ detect_cpu_policies() {
 
 hz_to_mhz() {
   _hz="$1"
-  case "$_hz" in ''|*[!0-9]*) printf '0'; return 0 ;; esac
+  case "$_hz" in ''|*[!0-9]*) out '0'; return 0 ;; esac
   if [ "${#_hz}" -le 6 ]; then
-    printf '0'
+    out '0'
   else
-    printf '%s' "${_hz%??????}"
+    out "${_hz%??????}"
   fi
 }
 
@@ -293,11 +314,11 @@ get_fs_kb() {
   if [ $# -ge 5 ]; then
     _t="$2"; _u="$3"; _a="$4"; _p="${5%%%}"
     case "$_t$_u$_a" in
-      ''|*[!0-9]*) printf '0 0 0 0' ;;
-      *) printf '%s %s %s %s' "$_t" "$_u" "$_a" "$_p" ;;
+      ''|*[!0-9]*) out '0 0 0 0' ;;
+      *) out "$_t $_u $_a $_p" ;;
     esac
   else
-    printf '0 0 0 0'
+    out '0 0 0 0'
   fi
 }
 
@@ -334,26 +355,26 @@ read_meminfo() {
 # Chuyển byte lớn sang KiB an toàn với mksh 32-bit trên Android (tránh tràn 2^31-1)
 bytes_to_kb() {
   _b="$1"
-  case "$_b" in ''|*[!0-9]*) printf '0'; return 0 ;; esac
+  case "$_b" in ''|*[!0-9]*) out '0'; return 0 ;; esac
   if [ "${#_b}" -le 3 ]; then
-    printf '0'
+    out '0'
     return 0
   fi
   _k1000="${_b%???}"
   _k1000="${_k1000#"${_k1000%%[!0]*}"}"
   [ -z "$_k1000" ] && _k1000=0
-  printf '%s' "$((_k1000 - (_k1000 / 128) * 3))"
+  out "$((_k1000 - (_k1000 / 128) * 3))"
 }
 
 gb_to_bytes() {
   case "$1" in
-    4)  printf '4294967296' ;;
-    6)  printf '6442450944' ;;
-    8)  printf '8589934592' ;;
-    10) printf '10737418240' ;;
-    12) printf '12884901888' ;;
-    16) printf '17179869184' ;;
-    *)  printf '0' ;;
+    4)  out '4294967296' ;;
+    6)  out '6442450944' ;;
+    8)  out '8589934592' ;;
+    10) out '10737418240' ;;
+    12) out '12884901888' ;;
+    16) out '17179869184' ;;
+    *)  out '0' ;;
   esac
 }
 
@@ -455,6 +476,114 @@ load_snapshot() {
 }
 
 # =========================================================
+# 2A. THAM SỐ TỪNG CHẾ ĐỘ & HÀM ÁP DỤNG RIÊNG TỪNG TÍNH NĂNG
+# (cmd_apply gọi tất cả; bật/tắt 1 công tắc trong WebUI chỉ gọi đúng 1 hàm)
+# =========================================================
+load_profile_params() {
+  # Tự động nhận diện bậc dung lượng RAM để tinh chỉnh swappiness & max_cached tối ưu nhất
+  read_meminfo
+  _ram_gb=$(( (MEM_TOTAL_KB + 524288) / 1048576 ))
+  [ "$_ram_gb" -lt 4 ] && _ram_gb=8
+
+  # Tham số thuần RAM & Bộ nhớ v2.6.1 (Low-Churn: giảm swap liên tục, dm-* 128KB RA cho đọc ngẫu nhiên)
+  case "$PROFILE" in
+    multitask)
+      # v2.6.1: hạ swappiness & số app cached để ZRAM không nén/giải nén liên tục (bớt việc cho CPU)
+      if [ "$_ram_gb" -ge 10 ]; then
+        P_SWAP=70; P_MAX_CACHED=160
+      elif [ "$_ram_gb" -ge 8 ]; then
+        P_SWAP=85; P_MAX_CACHED=128
+      else
+        P_SWAP=100; P_MAX_CACHED=96
+      fi
+      P_VFS=45; P_DIRTY=15; P_DIRTY_BG=3; P_EXPIRE=300; P_WB=500
+      P_MINFREE=16384; P_WMSCALE=48; P_COMPACT=0; P_STAT=5; P_TTL=1500
+      P_SCHED="vkyber"; P_UFS_RA=256; P_UFS_NR=128; P_DM_RA=128
+      P_F2FS_RAM=2
+      ;;
+    gaming)
+      # Gaming thuần RAM & I/O: đệm ~110MB, UFS none & 0 nén đột ngột giữa trận.
+      # v2.6.1: swappiness 50/60 thay vì 30 để không xả cache texture/asset của game trước (tránh load lại map)
+      if [ "$_ram_gb" -ge 10 ]; then
+        P_MAX_CACHED=48; P_SWAP=60
+      else
+        P_MAX_CACHED=32; P_SWAP=50
+      fi
+      P_VFS=60; P_DIRTY=20; P_DIRTY_BG=5; P_EXPIRE=500; P_WB=1000
+      P_MINFREE=32768; P_WMSCALE=96; P_COMPACT=0; P_STAT=10; P_TTL=1000
+      P_SCHED="none"; P_UFS_RA=256; P_UFS_NR=256; P_DM_RA=256
+      P_F2FS_RAM=1
+      ;;
+    *) # balanced
+      PROFILE="balanced"
+      if [ "$_ram_gb" -ge 10 ]; then
+        P_SWAP=55; P_MAX_CACHED=128
+      elif [ "$_ram_gb" -ge 8 ]; then
+        P_SWAP=65; P_MAX_CACHED=96
+      else
+        P_SWAP=75; P_MAX_CACHED=64
+      fi
+      P_VFS=50; P_DIRTY=15; P_DIRTY_BG=3; P_EXPIRE=300; P_WB=500
+      P_MINFREE=24576; P_WMSCALE=64; P_COMPACT=0; P_STAT=5; P_TTL=1000
+      P_SCHED="vkyber"; P_UFS_RA=256; P_UFS_NR=128; P_DM_RA=128
+      P_F2FS_RAM=1
+      ;;
+  esac
+}
+
+apply_mglru() {
+  [ -e /sys/kernel/mm/lru_gen/enabled ] || return 1
+  if [ "$MGLRU" = "1" ]; then
+    write_node /sys/kernel/mm/lru_gen/enabled 7 || write_node /sys/kernel/mm/lru_gen/enabled y || return 1
+    write_node /sys/kernel/mm/lru_gen/min_ttl_ms "$P_TTL"
+  else
+    write_node /sys/kernel/mm/lru_gen/min_ttl_ms 0
+    write_node /sys/kernel/mm/lru_gen/enabled 0
+  fi
+}
+
+apply_vma_ra() {
+  if [ "$VMA_RA_OFF" = "1" ]; then
+    write_node /sys/kernel/mm/swap/vma_ra_enabled false
+  else
+    write_node /sys/kernel/mm/swap/vma_ra_enabled true
+  fi
+}
+
+# Cần _blks (detect_storage_blocks). Trả về 1 nếu có ổ không nhận đúng scheduler đã chọn.
+apply_io_sched() {
+  _target_sched="$P_SCHED"
+  [ "$IO_SCHED" != "auto" ] && [ -n "$IO_SCHED" ] && _target_sched="$IO_SCHED"
+  _sched_rc=0
+  [ -n "$_blks" ] || _sched_rc=1
+  for _b in $_blks; do
+    if ! write_sched "/sys/block/$_b/queue/scheduler" "$_target_sched"; then
+      _sched_rc=1
+      write_sched "/sys/block/$_b/queue/scheduler" kyber || write_sched "/sys/block/$_b/queue/scheduler" mq-deadline || true
+    fi
+  done
+  return "$_sched_rc"
+}
+
+apply_oom_ranker() {
+  if [ "$OOM_RANKER" = "1" ]; then
+    cmd device_config put activity_manager use_oom_re_ranking true >/dev/null 2>&1
+  else
+    cmd device_config delete activity_manager use_oom_re_ranking >/dev/null 2>&1
+  fi
+}
+
+apply_phantom() {
+  if [ "$PHANTOM_FIX" = "1" ]; then
+    settings put global settings_enable_monitor_phantom_procs false >/dev/null 2>&1
+    cmd device_config put activity_manager max_phantom_processes 2147483647 >/dev/null 2>&1
+  else
+    settings delete global settings_enable_monitor_phantom_procs >/dev/null 2>&1
+    cmd device_config delete activity_manager max_phantom_processes >/dev/null 2>&1
+  fi
+}
+
+# =========================================================
 # 2. ÁP DỤNG CHẾ ĐỘ TỐI ƯU RAM & BỘ NHỚ (v2.6.1 — Zero-Stall, Low-Churn)
 # =========================================================
 cmd_apply() {
@@ -531,55 +660,7 @@ cmd_apply() {
     return 0
   fi
 
-  # Tự động nhận diện bậc dung lượng RAM để tinh chỉnh swappiness & max_cached tối ưu nhất
-  read_meminfo
-  _ram_gb=$(( (MEM_TOTAL_KB + 524288) / 1048576 ))
-  [ "$_ram_gb" -lt 4 ] && _ram_gb=8
-
-  # Tham số thuần RAM & Bộ nhớ v2.6.1 (Low-Churn: giảm swap liên tục, dm-* 128KB RA cho đọc ngẫu nhiên)
-  case "$PROFILE" in
-    multitask)
-      # v2.6.1: hạ swappiness & số app cached để ZRAM không nén/giải nén liên tục (đỡ tốn CPU & pin)
-      if [ "$_ram_gb" -ge 10 ]; then
-        P_SWAP=70; P_MAX_CACHED=160
-      elif [ "$_ram_gb" -ge 8 ]; then
-        P_SWAP=85; P_MAX_CACHED=128
-      else
-        P_SWAP=100; P_MAX_CACHED=96
-      fi
-      P_VFS=45; P_DIRTY=15; P_DIRTY_BG=3; P_EXPIRE=300; P_WB=500
-      P_MINFREE=16384; P_WMSCALE=48; P_COMPACT=0; P_STAT=5; P_TTL=1500
-      P_SCHED="vkyber"; P_UFS_RA=256; P_UFS_NR=128; P_DM_RA=128
-      P_F2FS_RAM=2
-      ;;
-    gaming)
-      # Gaming thuần RAM & I/O: đệm ~110MB, UFS none & 0 nén đột ngột giữa trận.
-      # v2.6.1: swappiness 50/60 thay vì 30 để không xả cache texture/asset của game trước (tránh load lại map)
-      if [ "$_ram_gb" -ge 10 ]; then
-        P_MAX_CACHED=48; P_SWAP=60
-      else
-        P_MAX_CACHED=32; P_SWAP=50
-      fi
-      P_VFS=60; P_DIRTY=20; P_DIRTY_BG=5; P_EXPIRE=500; P_WB=1000
-      P_MINFREE=32768; P_WMSCALE=96; P_COMPACT=0; P_STAT=10; P_TTL=1000
-      P_SCHED="none"; P_UFS_RA=256; P_UFS_NR=256; P_DM_RA=256
-      P_F2FS_RAM=1
-      ;;
-    *) # balanced
-      PROFILE="balanced"
-      if [ "$_ram_gb" -ge 10 ]; then
-        P_SWAP=55; P_MAX_CACHED=128
-      elif [ "$_ram_gb" -ge 8 ]; then
-        P_SWAP=65; P_MAX_CACHED=96
-      else
-        P_SWAP=75; P_MAX_CACHED=64
-      fi
-      P_VFS=50; P_DIRTY=15; P_DIRTY_BG=3; P_EXPIRE=300; P_WB=500
-      P_MINFREE=24576; P_WMSCALE=64; P_COMPACT=0; P_STAT=5; P_TTL=1000
-      P_SCHED="vkyber"; P_UFS_RA=256; P_UFS_NR=128; P_DM_RA=128
-      P_F2FS_RAM=1
-      ;;
-  esac
+  load_profile_params
 
   # --- A. RAM & VM TUNING ---
   if ! write_node /proc/sys/vm/swappiness "$P_SWAP"; then
@@ -597,35 +678,16 @@ cmd_apply() {
   write_node /proc/sys/vm/compaction_proactiveness "$P_COMPACT"
   write_node /proc/sys/vm/stat_interval "$P_STAT"
 
-  if [ -e /sys/kernel/mm/lru_gen/enabled ]; then
-    if [ "$MGLRU" = "1" ]; then
-      write_node /sys/kernel/mm/lru_gen/enabled 7 || write_node /sys/kernel/mm/lru_gen/enabled y
-      write_node /sys/kernel/mm/lru_gen/min_ttl_ms "$P_TTL"
-    else
-      write_node /sys/kernel/mm/lru_gen/enabled 0
-      write_node /sys/kernel/mm/lru_gen/min_ttl_ms 0
-    fi
-  fi
-
-  if [ -e /sys/kernel/mm/swap/vma_ra_enabled ]; then
-    if [ "$VMA_RA_OFF" = "1" ]; then
-      write_node /sys/kernel/mm/swap/vma_ra_enabled false
-    else
-      write_node /sys/kernel/mm/swap/vma_ra_enabled true
-    fi
-  fi
+  apply_mglru
+  apply_vma_ra
 
   write_node /sys/kernel/mm/transparent_hugepage/enabled madvise
   write_node /sys/kernel/mm/transparent_hugepage/defrag never
 
   # --- B. UFS 4.0 & F2FS STORAGE TUNING ---
-  _target_sched="$P_SCHED"
-  [ "$IO_SCHED" != "auto" ] && [ -n "$IO_SCHED" ] && _target_sched="$IO_SCHED"
+  apply_io_sched
 
   for _b in $_blks; do
-    if ! write_sched "/sys/block/$_b/queue/scheduler" "$_target_sched"; then
-      write_sched "/sys/block/$_b/queue/scheduler" kyber || write_sched "/sys/block/$_b/queue/scheduler" mq-deadline || true
-    fi
     write_node "/sys/block/$_b/queue/read_ahead_kb" "$P_UFS_RA"
     write_node "/sys/block/$_b/queue/nr_requests" "$P_UFS_NR"
     write_node "/sys/block/$_b/queue/iostats" 0
@@ -653,18 +715,8 @@ cmd_apply() {
 
   # --- C. ANDROID ACTIVITY MANAGER ---
   cmd device_config put activity_manager max_cached_processes "$P_MAX_CACHED" >/dev/null 2>&1 || true
-  if [ "$OOM_RANKER" = "1" ]; then
-    cmd device_config put activity_manager use_oom_re_ranking true >/dev/null 2>&1 || true
-  else
-    cmd device_config delete activity_manager use_oom_re_ranking >/dev/null 2>&1 || true
-  fi
-  if [ "$PHANTOM_FIX" = "1" ]; then
-    settings put global settings_enable_monitor_phantom_procs false >/dev/null 2>&1 || true
-    cmd device_config put activity_manager max_phantom_processes 2147483647 >/dev/null 2>&1 || true
-  else
-    settings delete global settings_enable_monitor_phantom_procs >/dev/null 2>&1 || true
-    cmd device_config delete activity_manager max_phantom_processes >/dev/null 2>&1 || true
-  fi
+  apply_oom_ranker
+  apply_phantom
 
   LAST_APPLY_TIME="$(now_str)"
   save_state
@@ -678,43 +730,89 @@ cmd_apply() {
 # =========================================================
 cmd_set_config() {
   load_config
-  _k="$1"
-  _v="$2"
+  # Tên biến riêng: _k/_v bị load_config, read_meminfo dùng lại
+  _ckey="$1"
+  _cval="$2"
   _reapply=1
 
-  case "$_k" in
+  case "$_ckey" in
     PROFILE)
-      case "$_v" in balanced|multitask|gaming|stock) PROFILE="$_v" ;; *) echo "ERROR=Invalid PROFILE"; return 1 ;; esac ;;
+      case "$_cval" in balanced|multitask|gaming|stock) PROFILE="$_cval" ;; *) echo "ERROR=Invalid PROFILE"; return 1 ;; esac ;;
     LANG_UI)
-      case "$_v" in auto|vi|en|zh|ru) LANG_UI="$_v"; _reapply=0 ;; *) echo "ERROR=Invalid LANG_UI"; return 1 ;; esac ;;
+      case "$_cval" in auto|vi|en|zh|ru) LANG_UI="$_cval"; _reapply=0 ;; *) echo "ERROR=Invalid LANG_UI"; return 1 ;; esac ;;
     MGLRU)
-      case "$_v" in 0|1) MGLRU="$_v" ;; *) echo "ERROR=MGLRU phải là 0 hoặc 1"; return 1 ;; esac ;;
+      case "$_cval" in 0|1) MGLRU="$_cval" ;; *) echo "ERROR=MGLRU phải là 0 hoặc 1"; return 1 ;; esac ;;
     VMA_RA_OFF)
-      case "$_v" in 0|1) VMA_RA_OFF="$_v" ;; *) echo "ERROR=VMA_RA_OFF phải là 0 hoặc 1"; return 1 ;; esac ;;
+      case "$_cval" in 0|1) VMA_RA_OFF="$_cval" ;; *) echo "ERROR=VMA_RA_OFF phải là 0 hoặc 1"; return 1 ;; esac ;;
     OOM_RANKER)
-      case "$_v" in 0|1) OOM_RANKER="$_v" ;; *) echo "ERROR=OOM_RANKER phải là 0 hoặc 1"; return 1 ;; esac ;;
+      case "$_cval" in 0|1) OOM_RANKER="$_cval" ;; *) echo "ERROR=OOM_RANKER phải là 0 hoặc 1"; return 1 ;; esac ;;
     PHANTOM_FIX)
-      case "$_v" in 0|1) PHANTOM_FIX="$_v" ;; *) echo "ERROR=PHANTOM_FIX phải là 0 hoặc 1"; return 1 ;; esac ;;
+      case "$_cval" in 0|1) PHANTOM_FIX="$_cval" ;; *) echo "ERROR=PHANTOM_FIX phải là 0 hoặc 1"; return 1 ;; esac ;;
     IO_SCHED)
-      case "$_v" in auto|vkyber|kyber|mq-deadline|bfq|none) IO_SCHED="$_v" ;; *) echo "ERROR=IO_SCHED không hợp lệ"; return 1 ;; esac ;;
+      case "$_cval" in auto|vkyber|kyber|mq-deadline|bfq|none) IO_SCHED="$_cval" ;; *) echo "ERROR=IO_SCHED không hợp lệ"; return 1 ;; esac ;;
     ZRAM_CUSTOM)
-      case "$_v" in 0|1) ZRAM_CUSTOM="$_v"; _reapply=0 ;; *) echo "ERROR=ZRAM_CUSTOM phải là 0 hoặc 1"; return 1 ;; esac ;;
+      case "$_cval" in 0|1) ZRAM_CUSTOM="$_cval"; _reapply=0 ;; *) echo "ERROR=ZRAM_CUSTOM phải là 0 hoặc 1"; return 1 ;; esac ;;
     ZRAM_SIZE_GB)
-      case "$_v" in 4|6|8|10|12|16) ZRAM_SIZE_GB="$_v"; _reapply=0 ;; *) echo "ERROR=Dung lượng ZRAM phải là 4, 6, 8, 10, 12 hoặc 16 GB"; return 1 ;; esac ;;
+      case "$_cval" in 4|6|8|10|12|16) ZRAM_SIZE_GB="$_cval"; _reapply=0 ;; *) echo "ERROR=Dung lượng ZRAM phải là 4, 6, 8, 10, 12 hoặc 16 GB"; return 1 ;; esac ;;
     ZRAM_ALGO)
-      case "$_v" in lz4|zstd|lzo-rle|lzo) ZRAM_ALGO="$_v"; _reapply=0 ;; *) echo "ERROR=Thuật toán ZRAM không hợp lệ"; return 1 ;; esac ;;
+      case "$_cval" in lz4|zstd|lzo-rle|lzo) ZRAM_ALGO="$_cval"; _reapply=0 ;; *) echo "ERROR=Thuật toán ZRAM không hợp lệ"; return 1 ;; esac ;;
     *)
-      echo "ERROR=Khóa cấu hình không được hỗ trợ: $_k"
+      echo "ERROR=Khóa cấu hình không được hỗ trợ: $_ckey"
       return 1
       ;;
   esac
 
   save_config
-  if [ "$_reapply" = "1" ]; then
+
+  if [ "$_ckey" = "PROFILE" ]; then
     cmd_apply
+    return $?
+  fi
+
+  _on="$(t 'Đã bật' 'Enabled' '已开启' 'Включено')"
+  _off="$(t 'Đã tắt' 'Disabled' '已关闭' 'Выключено')"
+  _st="$_off"; [ "$_cval" = "1" ] && _st="$_on"
+  case "$_ckey" in
+    MGLRU)       _label="$_st MGLRU" ;;
+    # Công tắc này có nghĩa ngược: bật công tắc = tắt readahead
+    VMA_RA_OFF)
+      if [ "$_cval" = "1" ]; then _label="$_off Swap VMA Readahead"; else _label="$_on Swap VMA Readahead"; fi ;;
+    OOM_RANKER)  _label="$_st $(t 'ưu tiên giữ app hay dùng' 'CacheOomRanker' '常用应用优先保留' 'CacheOomRanker')" ;;
+    PHANTOM_FIX) _label="$_st $(t 'chống kill tiến trình nền' 'phantom process protection' '后台子进程保护' 'защита фоновых процессов')" ;;
+    IO_SCHED)    _label="I/O Scheduler: $_cval" ;;
+    ZRAM_CUSTOM) _label="$_st $(t 'ghi đè ZRAM' 'ZRAM override' 'ZRAM 覆盖' 'переопределение ZRAM')" ;;
+    *)           _label="$_ckey = $_cval" ;;
+  esac
+
+  if [ "$_reapply" = "0" ]; then
+    log_msg "Saved $_ckey=$_cval"
+    echo "OK=$_label"
+    return 0
+  fi
+
+  if [ "$PROFILE" = "stock" ]; then
+    log_msg "Saved $_ckey=$_cval (profile=stock, not applied)"
+    echo "WARN=$(t 'Đã lưu. Tùy chọn này chỉ có tác dụng khi bạn chọn chế độ khác Mặc định gốc.' 'Saved. This option only takes effect in a profile other than Stock.' '已保存。该选项仅在非“系统默认”模式下生效。' 'Сохранено. Опция действует только в режиме, отличном от заводского.')"
+    return 0
+  fi
+
+  # Chỉ áp dụng đúng tính năng vừa đổi, không chạy lại toàn bộ chế độ
+  load_profile_params
+  case "$_ckey" in
+    MGLRU)       apply_mglru ;;
+    VMA_RA_OFF)  apply_vma_ra ;;
+    OOM_RANKER)  apply_oom_ranker ;;
+    PHANTOM_FIX) apply_phantom ;;
+    IO_SCHED)    _blks="$(detect_storage_blocks)"; apply_io_sched ;;
+  esac
+  if [ $? -eq 0 ]; then
+    LAST_APPLY_TIME="$(now_str)"
+    save_state
+    log_msg "Set $_ckey=$_cval"
+    echo "OK=$_label"
   else
-    log_msg "Đã lưu cấu hình $_k=$_v"
-    echo "OK=Đã lưu $_k=$_v"
+    log_msg "Set $_ckey=$_cval: saved but system rejected it"
+    echo "WARN=$(t 'Đã lưu nhưng hệ thống không nhận thay đổi này' 'Saved, but the system did not accept this change' '已保存，但系统未接受此更改' 'Сохранено, но система не приняла изменение') ($_ckey)."
   fi
 }
 
@@ -1029,6 +1127,8 @@ cmd_quick_all() {
 # 10. XUẤT TRẠNG THÁI TRỰC TIẾP (KEY=VALUE CHO WEBUI)
 # =========================================================
 cmd_status() {
+  _lite=0
+  [ "$1" = "lite" ] && _lite=1
   load_config
   read_meminfo
   read_zram_mm
@@ -1146,15 +1246,15 @@ cmd_status() {
   _shell_temp=0
   for _tz in /sys/class/thermal/thermal_zone*; do
     [ -r "$_tz/type" ] && [ -r "$_tz/temp" ] || continue
-    _tt="$(cat "$_tz/type" 2>/dev/null)"
+    raw_node "$_tz/type"; _tt="$_raw_v"
     case "$_tt" in
       cpuss-*|cpu-1-*)
-        _tv="$(cat "$_tz/temp" 2>/dev/null)"
+        raw_node "$_tz/temp"; _tv="$_raw_v"
         case "$_tv" in ''|*[!0-9]*) continue ;; esac
         [ "$_tv" -gt "$_cpu_temp_max" ] && _cpu_temp_max="$_tv"
         ;;
       tz_shell|shell_back|skin-msm-therm)
-        _tv="$(cat "$_tz/temp" 2>/dev/null)"
+        raw_node "$_tz/temp"; _tv="$_raw_v"
         case "$_tv" in ''|*[!0-9]*) continue ;; esac
         [ "$_tv" -gt "$_shell_temp" ] && _shell_temp="$_tv"
         ;;
@@ -1170,10 +1270,15 @@ cmd_status() {
   _p3_max_mhz=$((_p3_max_khz / 1000)); _p3_hw_mhz=$((_p3_hw_khz / 1000))
   _p7_max_mhz=$((_p7_max_khz / 1000)); _p7_hw_mhz=$((_p7_hw_khz / 1000))
 
-  _am_cached="$(cmd device_config get activity_manager max_cached_processes 2>/dev/null | tr -d '\r\n')"
-  [ "$_am_cached" = "null" ] && _am_cached=""
-  _am_ranker="$(cmd device_config get activity_manager use_oom_re_ranking 2>/dev/null | tr -d '\r\n')"
-  [ "$_am_ranker" = "null" ] && _am_ranker=""
+  # Bản lite (WebUI tự làm mới định kỳ) bỏ qua lệnh gọi system_server; WebUI giữ giá trị lần đọc đầy đủ trước
+  if [ "$_lite" = "0" ]; then
+    _am_cached="$(cmd device_config get activity_manager max_cached_processes 2>/dev/null | tr -d '\r\n')"
+    [ "$_am_cached" = "null" ] && _am_cached=""
+    _am_ranker="$(cmd device_config get activity_manager use_oom_re_ranking 2>/dev/null | tr -d '\r\n')"
+    [ "$_am_ranker" = "null" ] && _am_ranker=""
+    echo "AM_MAX_CACHED=$_am_cached"
+    echo "AM_OOM_RERANK=$_am_ranker"
+  fi
 
   cat <<EOF
 MOD_VER=$MOD_VER
@@ -1270,8 +1375,6 @@ CFG_MGLRU=$MGLRU
 CFG_VMA_RA_OFF=$VMA_RA_OFF
 CFG_OOM_RANKER=$OOM_RANKER
 CFG_PHANTOM_FIX=$PHANTOM_FIX
-AM_MAX_CACHED=$_am_cached
-AM_OOM_RERANK=$_am_ranker
 CFG_IO_SCHED=$IO_SCHED
 CFG_ZRAM_CUSTOM=$ZRAM_CUSTOM
 CFG_ZRAM_SIZE_GB=$ZRAM_SIZE_GB
@@ -1299,7 +1402,7 @@ cmd_clear_log() {
 # ROUTER
 # =========================================================
 case "$1" in
-  status)          cmd_status ;;
+  status)          cmd_status "$2" ;;
   snapshot)        cmd_snapshot ;;
   apply)           shift; cmd_apply "$@" ;;
   set_config)      shift; cmd_set_config "$1" "$2" ;;
@@ -1313,7 +1416,7 @@ case "$1" in
   get_log)         cmd_get_log ;;
   clear_log)       cmd_clear_log ;;
   *)
-    echo "Usage: $0 {status|snapshot|apply [profile]|set_config <k> <v>|apply_zram|boost_ram|clean_cache|trim_f2fs|art_cleanup|quick_all|get_log|clear_log}"
+    echo "Usage: $0 {status [lite]|snapshot|apply [profile]|set_config <k> <v>|apply_zram|boost_ram|clean_cache|trim_f2fs|art_cleanup|quick_all|get_log|clear_log}"
     exit 1
     ;;
 esac

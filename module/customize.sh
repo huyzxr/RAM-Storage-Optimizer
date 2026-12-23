@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# customize.sh — RAM & Storage Optimizer v2.6.1 (@huyzxr) · VI / EN / 中文 / RU
+# customize.sh — RAM & Storage Optimizer v2.6.3 (@huyzxr) · VI / EN / 中文 / RU
 
 _loc="$(getprop persist.sys.locale 2>/dev/null)"
 [ -z "$_loc" ] && _loc="$(getprop persist.sys.language 2>/dev/null)"
@@ -21,7 +21,7 @@ t() {
 }
 
 ui_print "================================================"
-ui_print "  RAM & Storage Optimizer v2.6.1 (VI/EN/中文/RU)"
+ui_print "  RAM & Storage Optimizer v2.6.3 (VI/EN/中文/RU)"
 ui_print "  iOS Liquid Glass UI · Zero-Stall RAM & Storage"
 ui_print "================================================"
 
@@ -99,7 +99,7 @@ ZRAM_SIZE_GB=12
 ZRAM_ALGO=lz4
 PURE_RAM_V25=1
 EOF
-  ui_print "- $(t 'Đã tạo cấu hình mặc định thuần RAM & Bộ nhớ v2.6.1' 'Created pure RAM & Storage v2.6.1 default config' '已创建 v2.6.1 纯净内存与存储默认配置' 'Создана чистая конфигурация RAM и памяти v2.6.1')"
+  ui_print "- $(t 'Đã tạo cấu hình mặc định thuần RAM & Bộ nhớ v2.6.3' 'Created pure RAM & Storage v2.6.3 default config' '已创建 v2.6.3 纯净内存与存储默认配置' 'Создана чистая конфигурация RAM и памяти v2.6.3')"
 else
   # Di chuyển 1 lần từ bản < 2.5.0: gỡ bỏ khóa tăng độ mượt cũ (CPU/GPU/TCP/Anim)
   if ! grep -q '^PURE_RAM_V25=1$' "$CFG" 2>/dev/null; then
@@ -118,7 +118,7 @@ else
     grep -v -E '^(CPU_OPT|GPU_OPT|NET_OPT|ANIM_SCALE|OPT_DEFAULTS_V22|PURE_RAM_V25)=' "$CFG" > "${CFG}.tmp" 2>/dev/null || true
     mv "${CFG}.tmp" "$CFG" 2>/dev/null || true
     echo "PURE_RAM_V25=1" >> "$CFG"
-    ui_print "- $(t 'Đã dọn cấu hình cũ lên v2.6.1 thuần RAM & Bộ nhớ (giữ nguyên Profile/ZRAM/Ngôn ngữ)' 'Migrated existing config to pure RAM & Storage v2.6.1 (preserved Profile/ZRAM/Language)' '已清理旧配置并迁移至 v2.6.1 纯净内存与存储版（保留模式/ZRAM/语言）' 'Конфигурация обновлена до v2.6.1 (сохранены профиль/ZRAM/язык)')"
+    ui_print "- $(t 'Đã dọn cấu hình cũ lên v2.6.3 thuần RAM & Bộ nhớ (giữ nguyên Profile/ZRAM/Ngôn ngữ)' 'Migrated existing config to pure RAM & Storage v2.6.3 (preserved Profile/ZRAM/Language)' '已清理旧配置并迁移至 v2.6.3 纯净内存与存储版（保留模式/ZRAM/语言）' 'Конфигурация обновлена до v2.6.3 (сохранены профиль/ZRAM/язык)')"
   else
     ui_print "- $(t 'Giữ nguyên cấu hình người dùng hiện tại' 'Preserved your existing configuration' '已保留当前自定义配置' 'Текущие настройки сохранены')"
   fi
@@ -127,8 +127,7 @@ else
 fi
 
 ui_print ""
-ui_print "=== $(t 'MỚI TRONG v2.6.1' 'NEW IN v2.6.1' 'v2.6.1 更新亮点' 'НОВОЕ В v2.6.1') ==="
-ui_print "+ $(t 'Low-Churn: Đa nhiệm swappiness 70 / 160 app nền, Gaming swappiness 60 — ZRAM bớt nén liên tục, đỡ tốn pin' 'Low-Churn: Multitask swappiness 70 / 160 cached apps, Gaming swappiness 60 — less constant ZRAM churn, better battery' '低换页：多任务 swappiness 70 / 160 后台，游戏 swappiness 60，ZRAM 不再持续压缩，更省电' 'Low-Churn: Многозадачность swappiness 70 / 160 приложений, Gaming 60 — меньше постоянного свопа, экономия батареи')"
-ui_print "+ $(t 'Boost RAM không còn drop_caches / compact_memory (gây chậm mở lại app & khựng) — chỉ nén lại ZRAM' 'Boost RAM no longer runs drop_caches / compact_memory (slower relaunches & stalls) — ZRAM recompress only' '内存加速不再执行 drop_caches / compact_memory（导致重开变慢与卡顿），仅重压缩 ZRAM' 'Boost RAM без drop_caches / compact_memory (замедляли перезапуск и вызывали фризы) — только пересжатие ZRAM')"
-ui_print "+ $(t 'dm-* read-ahead 128 KB (Cân bằng/Đa nhiệm) & Smart Trim chỉ dọn cache app khi /data còn < 10% trống' 'dm-* read-ahead 128 KB (Balanced/Multitask) & Smart Trim only clears app caches when /data < 10% free' 'dm-* 预读 128 KB（均衡/多任务），智能 Trim 仅在 /data 剩余 < 10% 时清理应用缓存' 'dm-* read-ahead 128 КБ (Баланс/Многозадачность) и умный Trim только при < 10% свободного места')"
+ui_print "=== $(t 'MỚI TRONG v2.6.3' 'NEW IN v2.6.3' 'v2.6.3 更新亮点' 'НОВОЕ В v2.6.3') ==="
+ui_print "+ $(t 'WebUI nhẹ hơn: đọc thông số nhanh hơn ~3 lần, bỏ hiệu ứng làm mờ, tự gửi lại lệnh và báo lỗi rõ ràng' 'Lighter WebUI: ~3x faster status reads, blur removed, automatic retry and visible errors' 'WebUI 更轻量：状态读取约快 3 倍，移除模糊效果，自动重试并显示错误' 'Лёгкий WebUI: чтение данных ~3x быстрее, без размытия, повтор команд и видимые ошибки')"
+ui_print "+ $(t 'Bật/tắt từng tính năng chỉ áp dụng đúng tính năng đó và báo đúng tên' 'Each switch now applies and reports only its own feature' '每个开关仅应用并提示对应功能' 'Каждый переключатель применяет только свою функцию и сообщает о ней')"
 ui_print "================================================"
