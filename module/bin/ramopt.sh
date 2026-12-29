@@ -1,13 +1,23 @@
 #!/system/bin/sh
-# ramopt.sh — Core engine cho RAM & Storage Optimizer v2.6.3 (@huyzxr)
+# ramopt.sh — Core engine cho RAM & Storage Optimizer v2.7.0 (@huyzxr)
 # Tương thích POSIX /system/bin/sh (mksh 32-bit, toybox, busybox, Magisk, KernelSU, APatch)
 
-MOD_VER="2.6.3"
+# File do module tạo ra chỉ root đọc và ghi được
+umask 077
+
+MOD_VER="2.7.0"
 DATA_DIR="/data/adb/ram_storage_opt"
 CFG_FILE="$DATA_DIR/config.conf"
 SNAP_FILE="$DATA_DIR/stock_snapshot.conf"
 LOG_FILE="$DATA_DIR/runtime.log"
 STATE_FILE="$DATA_DIR/state.conf"
+GC_MARK="$DATA_DIR/gc_running"
+MEMCG="/dev/memcg"
+VM="/proc/sys/vm"
+LRU="/sys/kernel/mm/lru_gen"
+ZRAM="/sys/block/zram0"
+STALL_NODE="/sys/rsc/mbd/slowpath_readable"
+SWAP_HIGH=130         # swappiness của nhóm app ở chế độ Đa nhiệm
 
 # Ưu tiên binary gốc Android trước, sau đó fallback busybox của KSU/APatch/Magisk
 for _p in /system/bin /system/xbin /vendor/bin /data/adb/ksu/bin /data/adb/ap/bin /data/adb/magisk /usr/bin /bin; do
@@ -20,21 +30,31 @@ for _p in /system/bin /system/xbin /vendor/bin /data/adb/ksu/bin /data/adb/ap/bi
 done
 export PATH
 
-# Giá trị mặc định thuần tối ưu RAM, ZRAM & Bộ nhớ UFS/F2FS
+# Cấu hình mặc định
 PROFILE="balanced"
 LANG_UI="auto"
-MGLRU="1"
-VMA_RA_OFF="1"
-OOM_RANKER="1"
+MGLRU="auto"          # auto = theo máy gốc, 0 = tắt, 1 = bật
 PHANTOM_FIX="0"
-IO_SCHED="auto"
+IO_SCHED="auto"       # auto = theo máy gốc
 ZRAM_CUSTOM="0"
 ZRAM_SIZE_GB="12"
 ZRAM_ALGO="lz4"
+CFG_VER=""
 
+# Trạng thái
 LAST_CLEAN_TIME=""
 LAST_TRIM_TIME=""
 LAST_APPLY_TIME=""
+APPLIED_BOOT=""       # lần khởi động kernel mà module đã đổi giá trị
+LEGACY_BOOT=""        # lần khởi động kernel mà bản ≤ 2.6.3 đã đổi giá trị
+GRP_SET=""            # swappiness module đang đặt cho các nhóm app (trống = chưa đụng)
+CACHED_SET=""         # giới hạn app nền module đang đặt (trống = chưa đụng)
+PHANTOM_SET=""        # 1 = chính module đã tắt giám sát tiến trình con
+PHANTOM_PREV=""       # giá trị trước khi module đổi
+DC_CLEAN=""           # 1 = đã xóa các cờ do bản cũ để lại
+ST_KEY=""; ST_BOOT=""; ST_UP=""; ST_16=""; ST_33=""   # mốc đếm số lần khựng
+
+FAILED=""             # các mục hệ thống không nhận trong lần áp dụng này
 
 # mksh của Android không có printf dựng sẵn (mỗi lần gọi là một tiến trình toybox), nhưng có print
 if [ -n "$KSH_VERSION" ]; then
@@ -45,6 +65,11 @@ fi
 
 ensure_dirs() {
   [ -d "$DATA_DIR" ] || mkdir -p "$DATA_DIR" 2>/dev/null || true
+}
+
+# Ghi ra file tạm rồi đổi tên: đang ghi mà máy tắt thì file cũ vẫn còn nguyên
+put_file() {
+  cat > "$1.tmp" 2>/dev/null && mv -f "$1.tmp" "$1" 2>/dev/null
 }
 
 now_str() {
@@ -85,8 +110,10 @@ eff_lang() {
   esac
 }
 
+# Ngôn ngữ thông báo, tính một lần trong load_config để không gọi getprop cho từng câu
+UI_L="en"
 t() {
-  case "$(eff_lang)" in
+  case "$UI_L" in
     vi) out "$1" ;;
     zh) out "$3" ;;
     ru) out "$4" ;;
@@ -94,57 +121,83 @@ t() {
   esac
 }
 
+# Chỉ nhận giá trị hợp lệ: dòng hỏng hoặc lạ bị bỏ qua, giữ mặc định
 load_config() {
-  if [ -f "$CFG_FILE" ]; then
-    while IFS='=' read -r _k _v; do
-      case "$_k" in
-        PROFILE) PROFILE="$_v" ;;
-        LANG_UI) LANG_UI="$_v" ;;
-        MGLRU) MGLRU="$_v" ;;
-        VMA_RA_OFF) VMA_RA_OFF="$_v" ;;
-        OOM_RANKER) OOM_RANKER="$_v" ;;
-        PHANTOM_FIX) PHANTOM_FIX="$_v" ;;
-        IO_SCHED) IO_SCHED="$_v" ;;
-        ZRAM_CUSTOM) ZRAM_CUSTOM="$_v" ;;
-        ZRAM_SIZE_GB) ZRAM_SIZE_GB="$_v" ;;
-        ZRAM_ALGO) ZRAM_ALGO="$_v" ;;
-      esac
-    done < "$CFG_FILE"
-  fi
-  if [ -f "$STATE_FILE" ]; then
-    while IFS='=' read -r _k _v; do
-      case "$_k" in
-        LAST_CLEAN_TIME) LAST_CLEAN_TIME="$_v" ;;
-        LAST_TRIM_TIME) LAST_TRIM_TIME="$_v" ;;
-        LAST_APPLY_TIME) LAST_APPLY_TIME="$_v" ;;
-      esac
-    done < "$STATE_FILE"
-  fi
+  [ -f "$CFG_FILE" ] && while IFS='=' read -r _k _v; do
+    case "$_k=$_v" in
+      PROFILE=balanced|PROFILE=multitask|PROFILE=gaming|PROFILE=stock) PROFILE="$_v" ;;
+      LANG_UI=auto|LANG_UI=vi|LANG_UI=en|LANG_UI=zh|LANG_UI=ru) LANG_UI="$_v" ;;
+      MGLRU=auto|MGLRU=0|MGLRU=1) MGLRU="$_v" ;;
+      PHANTOM_FIX=0|PHANTOM_FIX=1) PHANTOM_FIX="$_v" ;;
+      IO_SCHED=auto|IO_SCHED=vkyber|IO_SCHED=kyber|IO_SCHED=mq-deadline|IO_SCHED=bfq|IO_SCHED=none) IO_SCHED="$_v" ;;
+      ZRAM_CUSTOM=0|ZRAM_CUSTOM=1) ZRAM_CUSTOM="$_v" ;;
+      ZRAM_SIZE_GB=4|ZRAM_SIZE_GB=6|ZRAM_SIZE_GB=8|ZRAM_SIZE_GB=10|ZRAM_SIZE_GB=12|ZRAM_SIZE_GB=16) ZRAM_SIZE_GB="$_v" ;;
+      ZRAM_ALGO=lz4|ZRAM_ALGO=zstd|ZRAM_ALGO=lzo-rle|ZRAM_ALGO=lzo) ZRAM_ALGO="$_v" ;;
+      CFG_VER=*) CFG_VER="$_v" ;;
+    esac
+  done < "$CFG_FILE"
+  # Bản ≤ 2.6.3 ghi sẵn MGLRU=1 cho mọi máy, không phải do người dùng chọn
+  if [ "$CFG_VER" != "27" ] && [ "$MGLRU" = "1" ]; then MGLRU="auto"; fi
+  UI_L="$(eff_lang)"
 }
 
 save_config() {
   ensure_dirs
-  cat <<EOF > "$CFG_FILE" 2>/dev/null
+  put_file "$CFG_FILE" <<EOF
 PROFILE=$PROFILE
 LANG_UI=$LANG_UI
 MGLRU=$MGLRU
-VMA_RA_OFF=$VMA_RA_OFF
-OOM_RANKER=$OOM_RANKER
 PHANTOM_FIX=$PHANTOM_FIX
 IO_SCHED=$IO_SCHED
 ZRAM_CUSTOM=$ZRAM_CUSTOM
 ZRAM_SIZE_GB=$ZRAM_SIZE_GB
 ZRAM_ALGO=$ZRAM_ALGO
 PURE_RAM_V25=1
+CFG_VER=27
 EOF
+}
+
+load_state() {
+  [ -f "$STATE_FILE" ] || return 0
+  while IFS='=' read -r _k _v; do
+    case "$_k" in
+      LAST_CLEAN_TIME) LAST_CLEAN_TIME="$_v" ;;
+      LAST_TRIM_TIME) LAST_TRIM_TIME="$_v" ;;
+      LAST_APPLY_TIME) LAST_APPLY_TIME="$_v" ;;
+      APPLIED_BOOT) APPLIED_BOOT="$_v" ;;
+      LEGACY_BOOT) LEGACY_BOOT="$_v" ;;
+      GRP_SET) GRP_SET="$_v" ;;
+      CACHED_SET) CACHED_SET="$_v" ;;
+      PHANTOM_SET) PHANTOM_SET="$_v" ;;
+      PHANTOM_PREV) PHANTOM_PREV="$_v" ;;
+      DC_CLEAN) DC_CLEAN="$_v" ;;
+      ST_KEY) ST_KEY="$_v" ;;
+      ST_BOOT) ST_BOOT="$_v" ;;
+      ST_UP) ST_UP="$_v" ;;
+      ST_16) ST_16="$_v" ;;
+      ST_33) ST_33="$_v" ;;
+    esac
+  done < "$STATE_FILE"
 }
 
 save_state() {
   ensure_dirs
-  cat <<EOF > "$STATE_FILE" 2>/dev/null
+  put_file "$STATE_FILE" <<EOF
 LAST_CLEAN_TIME=$LAST_CLEAN_TIME
 LAST_TRIM_TIME=$LAST_TRIM_TIME
 LAST_APPLY_TIME=$LAST_APPLY_TIME
+APPLIED_BOOT=$APPLIED_BOOT
+LEGACY_BOOT=$LEGACY_BOOT
+GRP_SET=$GRP_SET
+CACHED_SET=$CACHED_SET
+PHANTOM_SET=$PHANTOM_SET
+PHANTOM_PREV=$PHANTOM_PREV
+DC_CLEAN=$DC_CLEAN
+ST_KEY=$ST_KEY
+ST_BOOT=$ST_BOOT
+ST_UP=$ST_UP
+ST_16=$ST_16
+ST_33=$ST_33
 EOF
 }
 
@@ -176,6 +229,22 @@ write_node() {
   return 1
 }
 
+add_failed() {
+  case ", $FAILED, " in *", $1, "*) return 0 ;; esac
+  FAILED="${FAILED:+$FAILED, }$1"
+}
+
+# Đặt giá trị rồi đọc lại để chắc hệ thống đã nhận. Giá trị trống = không rõ, bỏ qua.
+# Đã đúng sẵn thì không ghi. Trả về 1 (và ghi vào FAILED) nếu hệ thống không nhận.
+set_node() {
+  [ -n "$2" ] && [ -e "$1" ] || return 0
+  [ "$(read_node "$1")" = "$2" ] && return 0
+  write_node "$1" "$2"
+  [ "$(read_node "$1")" = "$2" ] && return 0
+  add_failed "${1##*/}"
+  return 1
+}
+
 extract_bracketed() {
   for _tok in $1; do
     case "$_tok" in
@@ -203,16 +272,32 @@ has_token() {
   return 1
 }
 
-write_sched() {
-  _qpath="$1"
-  _want="$2"
-  [ -r "$_qpath" ] || return 1
-  _avail="$(cat "$_qpath" 2>/dev/null)"
-  if has_token "$_avail" "$_want"; then
-    write_node "$_qpath" "$_want"
-    return $?
-  fi
+# "sda:vkyber sdb:none" + sda -> vkyber
+list_get() {
+  for _tok in $1; do
+    if [ "${_tok%%:*}" = "$2" ]; then
+      out "${_tok#*:}"
+      return 0
+    fi
+  done
   return 1
+}
+
+# Số lớn hơn trong hai số; trống hoặc không phải số thì coi là 0
+max_num() {
+  _m1="$1"; _m2="$2"
+  case "$_m1" in ''|*[!0-9]*) _m1=0 ;; esac
+  case "$_m2" in ''|*[!0-9]*) _m2=0 ;; esac
+  if [ "$_m1" -gt "$_m2" ]; then out "$_m1"; else out "$_m2"; fi
+}
+
+uptime_s() {
+  read -r _up _rest < /proc/uptime 2>/dev/null
+  out "${_up%%.*}"
+}
+
+current_boot() {
+  read_node /proc/sys/kernel/random/boot_id
 }
 
 # =========================================================
@@ -294,7 +379,8 @@ detect_cpu_policies() {
   set -- $_all
   P_LITTLE="$1"
   P_BIG="$2"
-  P_PRIME="$3"
+  # Nhân mạnh nhất luôn nằm ở cụm cuối (chip 4 cụm như Snapdragon 8 Gen 3 có 0, 2, 5, 7)
+  [ $# -ge 3 ] && shift $(($# - 1)) && P_PRIME="$1"
 }
 
 hz_to_mhz() {
@@ -395,199 +481,492 @@ read_zram_mm() {
     fi
   fi
 }
+# =========================================================
+# 1. LƯU THÔNG SỐ GỐC CỦA MÁY
+# Lưu lại mỗi lần kernel khởi động, trước khi module đổi bất cứ giá trị nào.
+# Khởi động mềm không đặt lại kernel nên không được lưu lại lúc đó (sẽ lưu nhầm giá trị của module).
+# =========================================================
+snap_get() {
+  [ -f "$SNAP_FILE" ] || return 1
+  _sv=""
+  while IFS='=' read -r _k _v; do
+    [ "$_k" = "$1" ] && _sv="$_v"
+  done < "$SNAP_FILE"
+  out "$_sv"
+}
 
-# =========================================================
-# 1. SNAPSHOT THÔNG SỐ GỐC HỆ THỐNG (RAM / MGLRU / UFS / F2FS)
-# =========================================================
+# "sda:vkyber sdb:vkyber" và "sda:96 sdb:96"
+snap_scheds() {
+  _so=""
+  for _b in $(detect_storage_blocks); do
+    _sc="$(extract_bracketed "$(read_node "/sys/block/$_b/queue/scheduler")")"
+    [ -n "$_sc" ] && _so="${_so:+$_so }$_b:$_sc"
+  done
+  out "$_so"
+}
+
+snap_depths() {
+  _so=""
+  for _b in $(detect_storage_blocks); do
+    _sc="$(read_node "/sys/block/$_b/queue/nr_requests")"
+    [ -n "$_sc" ] && _so="${_so:+$_so }$_b:$_sc"
+  done
+  out "$_so"
+}
+
+take_snapshot() {
+  put_file "$SNAP_FILE" <<EOF
+SNAP_BOOT=$_boot
+STK_SWAPPINESS=$(read_node $VM/swappiness)
+STK_APPS_SWAP=$(read_node $MEMCG/apps/memory.swappiness)
+STK_VFS_CACHE=$(read_node $VM/vfs_cache_pressure)
+STK_DIRTY_RATIO=$(read_node $VM/dirty_ratio)
+STK_DIRTY_BG=$(read_node $VM/dirty_background_ratio)
+STK_DIRTY_EXPIRE=$(read_node $VM/dirty_expire_centisecs)
+STK_DIRTY_WB=$(read_node $VM/dirty_writeback_centisecs)
+STK_MIN_FREE=$(read_node $VM/min_free_kbytes)
+STK_WM_SCALE=$(read_node $VM/watermark_scale_factor)
+STK_MGLRU_EN=$(read_node $LRU/enabled)
+STK_MGLRU_TTL=$(read_node $LRU/min_ttl_ms)
+STK_SCHEDS=$(snap_scheds)
+STK_DEPTHS=$(snap_depths)
+EOF
+}
+
+# Bản cũ chưa bao giờ đụng tới nhóm app, nên giá trị nhóm app đọc lúc này vẫn là giá trị gốc
+extend_legacy_snapshot() {
+  _old_sched="$(snap_get STK_UFS_SCHED)"
+  _old_depth="$(snap_get STK_UFS_NR)"
+  _so=""; _do=""
+  for _b in $(detect_storage_blocks); do
+    [ -n "$_old_sched" ] && _so="${_so:+$_so }$_b:$_old_sched"
+    [ -n "$_old_depth" ] && _do="${_do:+$_do }$_b:$_old_depth"
+  done
+  cat >> "$SNAP_FILE" 2>/dev/null <<EOF
+STK_APPS_SWAP=$(read_node $MEMCG/apps/memory.swappiness)
+STK_SCHEDS=$_so
+STK_DEPTHS=$_do
+SNAP_BOOT=$_boot
+EOF
+}
+
 cmd_snapshot() {
   ensure_dirs
-  [ -f "$SNAP_FILE" ] && return 0
+  load_state
+  _boot="$(current_boot)"
+  if [ ! -f "$SNAP_FILE" ]; then
+    # Module đã đổi giá trị mà bản lưu bị mất: không lưu nhầm giá trị của module thành giá trị gốc
+    if [ -n "$_boot" ] && [ "$APPLIED_BOOT" = "$_boot" ]; then return 1; fi
+    take_snapshot
+    log_msg "Saved stock values."
+    return 0
+  fi
 
-  _f2fs="$(detect_f2fs_dev)"
-  _blks="$(detect_storage_blocks)"
-  _first_blk="${_blks%% *}"
-  _sched_raw=""
-  [ -n "$_first_blk" ] && _sched_raw="$(read_node "/sys/block/$_first_blk/queue/scheduler")"
-  _sched_cur="$(extract_bracketed "$_sched_raw")"
+  _sb="$(snap_get SNAP_BOOT)"
+  if [ -z "$_boot" ] || [ "$_sb" = "$_boot" ]; then return 0; fi
 
-  cat <<EOF > "$SNAP_FILE" 2>/dev/null
-STK_SWAPPINESS=$(read_node /proc/sys/vm/swappiness || echo 100)
-STK_VFS_CACHE=$(read_node /proc/sys/vm/vfs_cache_pressure || echo 100)
-STK_DIRTY_RATIO=$(read_node /proc/sys/vm/dirty_ratio || echo 20)
-STK_DIRTY_BG=$(read_node /proc/sys/vm/dirty_background_ratio || echo 5)
-STK_DIRTY_EXPIRE=$(read_node /proc/sys/vm/dirty_expire_centisecs || echo 200)
-STK_DIRTY_WB=$(read_node /proc/sys/vm/dirty_writeback_centisecs || echo 500)
-STK_MIN_FREE=$(read_node /proc/sys/vm/min_free_kbytes || echo 16384)
-STK_WM_SCALE=$(read_node /proc/sys/vm/watermark_scale_factor || echo 48)
-STK_WM_BOOST=$(read_node /proc/sys/vm/watermark_boost_factor || echo 0)
-STK_PAGE_CLUSTER=$(read_node /proc/sys/vm/page-cluster || echo 0)
-STK_COMPACT_PROACT=$(read_node /proc/sys/vm/compaction_proactiveness || echo 0)
-STK_STAT_INTERVAL=$(read_node /proc/sys/vm/stat_interval || echo 1)
-STK_MGLRU_EN=$(read_node /sys/kernel/mm/lru_gen/enabled || echo 0x0000)
-STK_MGLRU_TTL=$(read_node /sys/kernel/mm/lru_gen/min_ttl_ms || echo 0)
-STK_VMA_RA=$(read_node /sys/kernel/mm/swap/vma_ra_enabled || echo true)
-STK_UFS_SCHED=${_sched_cur:-vkyber}
-STK_UFS_RA=$([ -n "$_first_blk" ] && read_node "/sys/block/$_first_blk/queue/read_ahead_kb" || echo 1024)
-STK_UFS_NR=$([ -n "$_first_blk" ] && read_node "/sys/block/$_first_blk/queue/nr_requests" || echo 96)
-STK_UFS_IOSTATS=$([ -n "$_first_blk" ] && read_node "/sys/block/$_first_blk/queue/iostats" || echo 1)
-STK_DM_RA=$([ -n "$_f2fs" ] && read_node "/sys/block/$_f2fs/queue/read_ahead_kb" || echo 256)
-STK_F2FS_IOSTAT=$([ -n "$_f2fs" ] && read_node "/sys/fs/f2fs/$_f2fs/iostat_enable" || echo 1)
-STK_F2FS_RAM_THRESH=$([ -n "$_f2fs" ] && read_node "/sys/fs/f2fs/$_f2fs/ram_thresh" || echo 1)
-EOF
-  log_msg "Saved factory snapshot (RAM/MGLRU/UFS/F2FS)."
+  if [ -z "$_sb" ]; then
+    # Bản lưu của ≤ 2.6.3. Nếu kernel đang mang giá trị do bản cũ đặt thì giữ bản lưu, chỉ bổ sung.
+    _ov="$(snap_get STK_VFS_CACHE)"
+    if [ -z "$LEGACY_BOOT" ] && [ -n "$LAST_APPLY_TIME" ] && [ "$(read_node $VM/vfs_cache_pressure)" != "$_ov" ]; then
+      LEGACY_BOOT="$_boot"
+      save_state
+    fi
+    if [ "$LEGACY_BOOT" = "$_boot" ]; then
+      extend_legacy_snapshot
+      log_msg "Kept stock values saved by an older version, added app group values."
+      return 0
+    fi
+  fi
+  if [ "$APPLIED_BOOT" = "$_boot" ]; then return 0; fi
+
+  # Kernel vừa khởi động lại: mọi giá trị đang là của máy
+  GRP_SET=""
+  LEGACY_BOOT=""
+  save_state
+  take_snapshot
+  log_msg "New boot: saved stock values again."
 }
 
 load_snapshot() {
-  STK_SWAPPINESS=100; STK_VFS_CACHE=100; STK_DIRTY_RATIO=20; STK_DIRTY_BG=5
-  STK_DIRTY_EXPIRE=200; STK_DIRTY_WB=500; STK_MIN_FREE=16384; STK_WM_SCALE=48
-  STK_WM_BOOST=0; STK_PAGE_CLUSTER=0; STK_COMPACT_PROACT=0; STK_STAT_INTERVAL=1
-  STK_MGLRU_EN=0; STK_MGLRU_TTL=0; STK_VMA_RA=true
-  STK_UFS_SCHED=vkyber; STK_UFS_RA=1024; STK_UFS_NR=96; STK_UFS_IOSTATS=1
-  STK_DM_RA=256; STK_F2FS_IOSTAT=1; STK_F2FS_RAM_THRESH=1
+  STK_SWAPPINESS=""; STK_APPS_SWAP=""; STK_VFS_CACHE=""
+  STK_DIRTY_RATIO=""; STK_DIRTY_BG=""; STK_DIRTY_EXPIRE=""; STK_DIRTY_WB=""
+  STK_MIN_FREE=""; STK_WM_SCALE=""; STK_MGLRU_EN=""; STK_MGLRU_TTL=""; STK_SCHEDS=""; STK_DEPTHS=""
+  # Chỉ có trong bản lưu của ≤ 2.6.3, dùng để trả các mục mà bản này không còn chỉnh
+  STK_WM_BOOST=""; STK_PAGE_CLUSTER=""; STK_COMPACT_PROACT=""; STK_STAT_INTERVAL=""; STK_VMA_RA=""
+  STK_UFS_RA=""; STK_UFS_IOSTATS=""; STK_DM_RA=""; STK_F2FS_IOSTAT=""; STK_F2FS_RAM_THRESH=""
 
-  if [ -f "$SNAP_FILE" ]; then
-    while IFS='=' read -r _k _v; do
-      case "$_k" in
-        STK_SWAPPINESS) STK_SWAPPINESS="$_v" ;;
-        STK_VFS_CACHE) STK_VFS_CACHE="$_v" ;;
-        STK_DIRTY_RATIO) STK_DIRTY_RATIO="$_v" ;;
-        STK_DIRTY_BG) STK_DIRTY_BG="$_v" ;;
-        STK_DIRTY_EXPIRE) STK_DIRTY_EXPIRE="$_v" ;;
-        STK_DIRTY_WB) STK_DIRTY_WB="$_v" ;;
-        STK_MIN_FREE) STK_MIN_FREE="$_v" ;;
-        STK_WM_SCALE) STK_WM_SCALE="$_v" ;;
-        STK_WM_BOOST) STK_WM_BOOST="$_v" ;;
-        STK_PAGE_CLUSTER) STK_PAGE_CLUSTER="$_v" ;;
-        STK_COMPACT_PROACT) STK_COMPACT_PROACT="$_v" ;;
-        STK_STAT_INTERVAL) STK_STAT_INTERVAL="$_v" ;;
-        STK_MGLRU_EN) STK_MGLRU_EN="$_v" ;;
-        STK_MGLRU_TTL) STK_MGLRU_TTL="$_v" ;;
-        STK_VMA_RA) STK_VMA_RA="$_v" ;;
-        STK_UFS_SCHED) STK_UFS_SCHED="$_v" ;;
-        STK_UFS_RA) STK_UFS_RA="$_v" ;;
-        STK_UFS_NR) STK_UFS_NR="$_v" ;;
-        STK_UFS_IOSTATS) STK_UFS_IOSTATS="$_v" ;;
-        STK_DM_RA) STK_DM_RA="$_v" ;;
-        STK_F2FS_IOSTAT) STK_F2FS_IOSTAT="$_v" ;;
-        STK_F2FS_RAM_THRESH) STK_F2FS_RAM_THRESH="$_v" ;;
-      esac
-    done < "$SNAP_FILE"
+  [ -f "$SNAP_FILE" ] || return 0
+  while IFS='=' read -r _k _v; do
+    case "$_k" in
+      STK_SWAPPINESS) STK_SWAPPINESS="$_v" ;;
+      STK_APPS_SWAP) STK_APPS_SWAP="$_v" ;;
+      STK_VFS_CACHE) STK_VFS_CACHE="$_v" ;;
+      STK_DIRTY_RATIO) STK_DIRTY_RATIO="$_v" ;;
+      STK_DIRTY_BG) STK_DIRTY_BG="$_v" ;;
+      STK_DIRTY_EXPIRE) STK_DIRTY_EXPIRE="$_v" ;;
+      STK_DIRTY_WB) STK_DIRTY_WB="$_v" ;;
+      STK_MIN_FREE) STK_MIN_FREE="$_v" ;;
+      STK_WM_SCALE) STK_WM_SCALE="$_v" ;;
+      STK_MGLRU_EN) STK_MGLRU_EN="$_v" ;;
+      STK_MGLRU_TTL) STK_MGLRU_TTL="$_v" ;;
+      STK_SCHEDS) STK_SCHEDS="$_v" ;;
+      STK_DEPTHS) STK_DEPTHS="$_v" ;;
+      STK_WM_BOOST) STK_WM_BOOST="$_v" ;;
+      STK_PAGE_CLUSTER) STK_PAGE_CLUSTER="$_v" ;;
+      STK_COMPACT_PROACT) STK_COMPACT_PROACT="$_v" ;;
+      STK_STAT_INTERVAL) STK_STAT_INTERVAL="$_v" ;;
+      STK_VMA_RA) STK_VMA_RA="$_v" ;;
+      STK_UFS_RA) STK_UFS_RA="$_v" ;;
+      STK_UFS_IOSTATS) STK_UFS_IOSTATS="$_v" ;;
+      STK_DM_RA) STK_DM_RA="$_v" ;;
+      STK_F2FS_IOSTAT) STK_F2FS_IOSTAT="$_v" ;;
+      STK_F2FS_RAM_THRESH) STK_F2FS_RAM_THRESH="$_v" ;;
+    esac
+  done < "$SNAP_FILE"
+}
+
+# Bản ≤ 2.6.3 còn chỉnh các mục dưới đây; bản này để nguyên theo máy, nên trả về gốc đúng một lần
+restore_legacy() {
+  [ -n "$LEGACY_BOOT" ] && [ "$LEGACY_BOOT" = "$(current_boot)" ] || return 0
+  set_node $VM/watermark_boost_factor "$STK_WM_BOOST"
+  set_node $VM/page-cluster "$STK_PAGE_CLUSTER"
+  set_node $VM/compaction_proactiveness "$STK_COMPACT_PROACT"
+  set_node $VM/stat_interval "$STK_STAT_INTERVAL"
+  set_node /sys/kernel/mm/swap/vma_ra_enabled "$STK_VMA_RA"
+  for _b in $(detect_storage_blocks); do
+    set_node "/sys/block/$_b/queue/nr_requests" "$(list_get "$STK_DEPTHS" "$_b")"
+    set_node "/sys/block/$_b/queue/read_ahead_kb" "$STK_UFS_RA"
+    set_node "/sys/block/$_b/queue/iostats" "$STK_UFS_IOSTATS"
+  done
+  for _dm in /sys/block/dm-*; do
+    [ -d "$_dm/queue" ] || continue
+    set_node "$_dm/queue/read_ahead_kb" "$STK_DM_RA"
+    set_node "$_dm/queue/iostats" "$STK_UFS_IOSTATS"
+  done
+  _f2fs="$(detect_f2fs_dev)"
+  if [ -n "$_f2fs" ]; then
+    set_node "/sys/fs/f2fs/$_f2fs/iostat_enable" "$STK_F2FS_IOSTAT"
+    set_node "/sys/fs/f2fs/$_f2fs/ram_thresh" "$STK_F2FS_RAM_THRESH"
   fi
+  # Bản cũ ghi đè trang nhớ lớn (THP) mà không lưu mức gốc: kịch bản khởi động của Qualcomm đặt "always",
+  # còn "defrag" thì hãng không đổi nên về mặc định của kernel
+  _thp="/sys/kernel/mm/transparent_hugepage"
+  if [ -n "$(getprop vendor.memory.min_free_kbytes 2>/dev/null)" ] && \
+     grep -qs 'always > .*transparent_hugepage/enabled' /vendor/bin/init.kernel.post_boot-memory.sh; then
+    write_node "$_thp/enabled" always
+  fi
+  write_node "$_thp/defrag" madvise
+  LEGACY_BOOT=""
+  log_msg "Returned settings that this version no longer changes to their stock values."
 }
 
 # =========================================================
-# 2A. THAM SỐ TỪNG CHẾ ĐỘ & HÀM ÁP DỤNG RIÊNG TỪNG TÍNH NĂNG
-# (cmd_apply gọi tất cả; bật/tắt 1 công tắc trong WebUI chỉ gọi đúng 1 hàm)
+# 2. THAM SỐ TỪNG CHẾ ĐỘ
+# Chỉ đổi những gì có lý do rõ ràng, còn lại để nguyên theo máy:
+#  - watermark_scale_factor: tài liệu kernel khuyên tăng khi có nhiều lượt "direct reclaim"
+#    (luồng phải tự dọn RAM rồi mới được cấp) và kswapd vừa ngủ đã phải dậy.
+#  - swappiness: tính theo nhóm app. Không hạ xuống dưới mức gốc, vì hạ là bỏ bớt mã app khỏi RAM.
+#  - min_free_kbytes: phần dự trữ cuối cùng cho luồng giao diện và trình điều khiển.
+#  - vfs_cache_pressure: giữ thông tin tên file lâu hơn, bớt đọc lại từ UFS khi mở app.
+#  - dirty_*: bắt đầu ghi nền sớm hơn để mỗi đợt ghi nhỏ hơn (Gaming thì ghi thưa hơn).
+#  - MGLRU và bộ lập lịch I/O: theo máy gốc, trừ khi người dùng tự chọn.
 # =========================================================
 load_profile_params() {
-  # Tự động nhận diện bậc dung lượng RAM để tinh chỉnh swappiness & max_cached tối ưu nhất
   read_meminfo
-  _ram_gb=$(( (MEM_TOTAL_KB + 524288) / 1048576 ))
-  [ "$_ram_gb" -lt 4 ] && _ram_gb=8
+  P_SWAP=""            # trống = mức gốc
+  P_MAX_CACHED=""      # trống = không đụng
+  P_VFS="$STK_VFS_CACHE"
+  P_DIRTY="$STK_DIRTY_RATIO"; P_DIRTY_BG="$STK_DIRTY_BG"
+  P_EXPIRE="$STK_DIRTY_EXPIRE"; P_WB="$STK_DIRTY_WB"
+  P_MINFREE="$STK_MIN_FREE"; P_WMSCALE="$STK_WM_SCALE"
+  [ "$PROFILE" = "stock" ] && return 0
 
-  # Tham số thuần RAM & Bộ nhớ v2.6.1 (Low-Churn: giảm swap liên tục, dm-* 128KB RA cho đọc ngẫu nhiên)
+  # Làm tròn lên: MemTotal luôn hụt so với dung lượng thật (máy 8 GB báo khoảng 7,3 GB)
+  _ram_gb=$(( (MEM_TOTAL_KB + 1048575) / 1048576 ))
+  [ "$_ram_gb" -lt 1 ] && _ram_gb=8
+
+  P_VFS=50
+  _dr=15; _db=3; _de=300; _dw=500
   case "$PROFILE" in
     multitask)
-      # v2.6.1: hạ swappiness & số app cached để ZRAM không nén/giải nén liên tục (bớt việc cho CPU)
-      if [ "$_ram_gb" -ge 10 ]; then
-        P_SWAP=70; P_MAX_CACHED=160
-      elif [ "$_ram_gb" -ge 8 ]; then
-        P_SWAP=85; P_MAX_CACHED=128
-      else
-        P_SWAP=100; P_MAX_CACHED=96
-      fi
-      P_VFS=45; P_DIRTY=15; P_DIRTY_BG=3; P_EXPIRE=300; P_WB=500
-      P_MINFREE=16384; P_WMSCALE=48; P_COMPACT=0; P_STAT=5; P_TTL=1500
-      P_SCHED="vkyber"; P_UFS_RA=256; P_UFS_NR=128; P_DM_RA=128
-      P_F2FS_RAM=2
+      _wm=120; _mf=0
+      P_SWAP="$SWAP_HIGH"
+      if [ "$_ram_gb" -ge 10 ]; then P_MAX_CACHED=160
+      elif [ "$_ram_gb" -ge 8 ]; then P_MAX_CACHED=128
+      else P_MAX_CACHED=96; fi
       ;;
     gaming)
-      # Gaming thuần RAM & I/O: đệm ~110MB, UFS none & 0 nén đột ngột giữa trận.
-      # v2.6.1: swappiness 50/60 thay vì 30 để không xả cache texture/asset của game trước (tránh load lại map)
-      if [ "$_ram_gb" -ge 10 ]; then
-        P_MAX_CACHED=48; P_SWAP=60
-      else
-        P_MAX_CACHED=32; P_SWAP=50
-      fi
-      P_VFS=60; P_DIRTY=20; P_DIRTY_BG=5; P_EXPIRE=500; P_WB=1000
-      P_MINFREE=32768; P_WMSCALE=96; P_COMPACT=0; P_STAT=10; P_TTL=1000
-      P_SCHED="none"; P_UFS_RA=256; P_UFS_NR=256; P_DM_RA=256
-      P_F2FS_RAM=1
+      _wm=200; _mf=32768
+      _dr=20; _db=5; _de=500; _dw=1000
       ;;
-    *) # balanced
-      PROFILE="balanced"
-      if [ "$_ram_gb" -ge 10 ]; then
-        P_SWAP=55; P_MAX_CACHED=128
-      elif [ "$_ram_gb" -ge 8 ]; then
-        P_SWAP=65; P_MAX_CACHED=96
-      else
-        P_SWAP=75; P_MAX_CACHED=64
-      fi
-      P_VFS=50; P_DIRTY=15; P_DIRTY_BG=3; P_EXPIRE=300; P_WB=500
-      P_MINFREE=24576; P_WMSCALE=64; P_COMPACT=0; P_STAT=5; P_TTL=1000
-      P_SCHED="vkyber"; P_UFS_RA=256; P_UFS_NR=128; P_DM_RA=128
-      P_F2FS_RAM=1
+    *)
+      _wm=150; _mf=24576
+      if [ "$_ram_gb" -ge 10 ]; then P_MAX_CACHED=128
+      elif [ "$_ram_gb" -ge 8 ]; then P_MAX_CACHED=96
+      else P_MAX_CACHED=64; fi
       ;;
   esac
-}
 
-apply_mglru() {
-  [ -e /sys/kernel/mm/lru_gen/enabled ] || return 1
-  if [ "$MGLRU" = "1" ]; then
-    write_node /sys/kernel/mm/lru_gen/enabled 7 || write_node /sys/kernel/mm/lru_gen/enabled y || return 1
-    write_node /sys/kernel/mm/lru_gen/min_ttl_ms "$P_TTL"
-  else
-    write_node /sys/kernel/mm/lru_gen/min_ttl_ms 0
-    write_node /sys/kernel/mm/lru_gen/enabled 0
+  # Máy đặt giới hạn ghi bẩn theo byte (tỉ lệ = 0) thì không đụng: ghi tỉ lệ sẽ xóa mất mức theo byte
+  case "$STK_DIRTY_RATIO" in ''|0) ;; *) P_DIRTY="$_dr" ;; esac
+  case "$STK_DIRTY_BG" in ''|0) ;; *) P_DIRTY_BG="$_db" ;; esac
+  P_EXPIRE="$_de"; P_WB="$_dw"
+
+  # Không bao giờ thấp hơn mức gốc của máy (không rõ mức gốc thì lấy mức đang chạy)
+  P_MINFREE="$(max_num "$_mf" "${STK_MIN_FREE:-$(read_node $VM/min_free_kbytes)}")"
+  [ "$P_MINFREE" = "0" ] && P_MINFREE=""
+
+  # Vùng RAM trống kswapd giữ sẵn = 2 x scale / 10000 tổng RAM. Chặn ở ~560 MB:
+  # kernel vivo cho kswapd ngủ khi đã trống 600 MB, đặt cao hơn không thêm tác dụng.
+  if [ "$MEM_TOTAL_KB" -gt 1048576 ]; then
+    _cap=$((2800000 / (MEM_TOTAL_KB / 1024)))
+    [ "$_wm" -gt "$_cap" ] && _wm="$_cap"
   fi
+  P_WMSCALE="$(max_num "$_wm" "${STK_WM_SCALE:-$(read_node $VM/watermark_scale_factor)}")"
 }
 
-apply_vma_ra() {
-  if [ "$VMA_RA_OFF" = "1" ]; then
-    write_node /sys/kernel/mm/swap/vma_ra_enabled false
-  else
-    write_node /sys/kernel/mm/swap/vma_ra_enabled true
+# =========================================================
+# 3. ÁP DỤNG TỪNG PHẦN
+# =========================================================
+apply_vm() {
+  set_node $VM/vfs_cache_pressure "$P_VFS"
+  set_node $VM/dirty_ratio "$P_DIRTY"
+  set_node $VM/dirty_background_ratio "$P_DIRTY_BG"
+  set_node $VM/dirty_expire_centisecs "$P_EXPIRE"
+  set_node $VM/dirty_writeback_centisecs "$P_WB"
+  set_node $VM/min_free_kbytes "$P_MINFREE"
+  set_node $VM/watermark_scale_factor "$P_WMSCALE"
+}
+
+# Android xếp app vào các nhóm bộ nhớ /dev/memcg/apps/<tên gói>, và kernel dùng swappiness riêng của
+# từng nhóm. Ghi vm.swappiness chỉ đổi nhóm gốc (gần như trống), app không nhận được.
+apply_swappiness() {
+  _apps="$MEMCG/apps"
+  if [ ! -e "$_apps/memory.swappiness" ]; then
+    set_node $VM/swappiness "${P_SWAP:-$STK_SWAPPINESS}"
+    return $?
   fi
-}
+  set_node $VM/swappiness "$STK_SWAPPINESS"
 
-# Cần _blks (detect_storage_blocks). Trả về 1 nếu có ổ không nhận đúng scheduler đã chọn.
-apply_io_sched() {
-  _target_sched="$P_SCHED"
-  [ "$IO_SCHED" != "auto" ] && [ -n "$IO_SCHED" ] && _target_sched="$IO_SCHED"
-  _sched_rc=0
-  [ -n "$_blks" ] || _sched_rc=1
-  for _b in $_blks; do
-    if ! write_sched "/sys/block/$_b/queue/scheduler" "$_target_sched"; then
-      _sched_rc=1
-      write_sched "/sys/block/$_b/queue/scheduler" kyber || write_sched "/sys/block/$_b/queue/scheduler" mq-deadline || true
+  _want="${P_SWAP:-$STK_APPS_SWAP}"
+  [ -n "$_want" ] && [ -n "$STK_APPS_SWAP" ] || return 0
+  # Mức $SWAP_HIGH chỉ module mới đặt: nhận ra được cả khi file trạng thái bị mất
+  if [ -z "$GRP_SET" ] && [ "$STK_APPS_SWAP" != "$SWAP_HIGH" ] && \
+     [ "$(read_node "$_apps/memory.swappiness")" = "$SWAP_HIGH" ]; then GRP_SET="$SWAP_HIGH"; fi
+  # Chưa từng đổi và cũng không cần đổi
+  [ -z "$GRP_SET" ] && [ "$_want" = "$STK_APPS_SWAP" ] && return 0
+
+  # Nhóm apps đứng đầu để app mở sau thừa hưởng giá trị mới
+  for _g in "$_apps"/memory.swappiness "$_apps"/*/memory.swappiness "$_apps"/*/*/memory.swappiness; do
+    # Launcher, SystemUI, system_server và camera: luôn giữ mức gốc
+    case "$_g" in "$_apps"/active_bg/*|"$_apps"/system_server/*|"$_apps"/camera/*) continue ;; esac
+    # App vừa thoát thì nhóm của nó cũng mất
+    { read -r _cur < "$_g"; } 2>/dev/null || continue
+    [ "$_cur" = "$_want" ] && continue
+    # Nhóm mang giá trị khác hẳn là do máy đặt riêng, để yên
+    if [ "$_cur" = "$STK_APPS_SWAP" ] || [ "$_cur" = "$GRP_SET" ]; then
+      write_node "$_g" "$_want"
     fi
   done
-  return "$_sched_rc"
-}
-
-apply_oom_ranker() {
-  if [ "$OOM_RANKER" = "1" ]; then
-    cmd device_config put activity_manager use_oom_re_ranking true >/dev/null 2>&1
-  else
-    cmd device_config delete activity_manager use_oom_re_ranking >/dev/null 2>&1
+  if [ "$_want" = "$STK_APPS_SWAP" ]; then GRP_SET=""; else GRP_SET="$_want"; fi
+  if [ "$(read_node "$_apps/memory.swappiness")" != "$_want" ]; then
+    add_failed "swappiness"
+    return 1
   fi
 }
 
+mglru_is_on() {
+  case "$1" in ''|0|0x0|0x0000|n|N) return 1 ;; esac
+  return 0
+}
+
+# Trên kernel vivo, luồng giao diện được thoát khỏi việc dọn RAM sau 1 ms, nhưng đoạn đó chỉ có trong
+# kiểu quản lý RAM gốc, MGLRU không có. Vì vậy mặc định theo máy, không tự bật.
+apply_mglru() {
+  [ -e "$LRU/enabled" ] || return 0
+  if [ "$PROFILE" != "stock" ] && [ "$MGLRU" != "auto" ]; then
+    _want="$MGLRU"
+  else
+    [ -n "$STK_MGLRU_EN" ] || return 0
+    if mglru_is_on "$STK_MGLRU_EN"; then _want=1; else _want=0; fi
+  fi
+  set_node "$LRU/min_ttl_ms" "$STK_MGLRU_TTL"
+
+  _now=0; mglru_is_on "$(read_node "$LRU/enabled")" && _now=1
+  [ "$_now" = "$_want" ] && return 0
+  if [ "$_want" = "1" ]; then
+    write_node "$LRU/enabled" 7 || write_node "$LRU/enabled" y
+  else
+    write_node "$LRU/enabled" 0
+  fi
+  _now=0; mglru_is_on "$(read_node "$LRU/enabled")" && _now=1
+  [ "$_now" = "$_want" ] && return 0
+  add_failed "MGLRU"
+  return 1
+}
+
+apply_io_sched() {
+  _rc=0
+  for _b in $(detect_storage_blocks); do
+    _q="/sys/block/$_b/queue"
+    _auto=1
+    if [ "$PROFILE" != "stock" ] && [ "$IO_SCHED" != "auto" ]; then _auto=0; fi
+    if [ "$_auto" = "1" ]; then _want="$(list_get "$STK_SCHEDS" "$_b")"; else _want="$IO_SCHED"; fi
+    [ -n "$_want" ] || continue
+    _avail="$(read_node "$_q/scheduler")"
+    if [ "$(extract_bracketed "$_avail")" != "$_want" ]; then
+      has_token "$_avail" "$_want" && write_node "$_q/scheduler" "$_want"
+      if [ "$(extract_bracketed "$(read_node "$_q/scheduler")")" != "$_want" ]; then _rc=1; continue; fi
+      # Đổi bộ lập lịch làm kernel đặt lại độ dài hàng đợi, nên trả về mức gốc
+      [ "$_auto" = "1" ] && set_node "$_q/nr_requests" "$(list_get "$STK_DEPTHS" "$_b")"
+    fi
+  done
+  [ "$_rc" = "0" ] || add_failed "I/O scheduler"
+  return "$_rc"
+}
+
+read_cached_limit() {
+  dumpsys activity settings 2>/dev/null | while IFS='=' read -r _k _v; do
+    case "$_k" in
+      *CUR_MAX_CACHED_PROCESSES) out "$_v"; break ;;
+    esac
+  done
+}
+
+# Android nhận thay đổi hơi trễ, nên đọc lại vài lần trước khi kết luận
+wait_cached_limit() {
+  for _i in 1 2 3; do
+    [ "$(read_cached_limit)" = "$1" ] && return 0
+    sleep 1
+  done
+  return 1
+}
+
+# Chỉ nâng, không bao giờ hạ thấp hơn mức của máy. Lệnh put bị máy chủ Google ghi đè mất,
+# override thì giữ được; máy không có override thì dùng put.
+apply_cached_limit() {
+  if [ -n "$CACHED_SET" ] && [ "$CACHED_SET" != "$P_MAX_CACHED" ]; then
+    cmd device_config clear_override activity_manager max_cached_processes >/dev/null 2>&1
+    cmd device_config delete activity_manager max_cached_processes >/dev/null 2>&1
+    CACHED_SET=""
+    [ -n "$P_MAX_CACHED" ] && sleep 1
+  fi
+  [ -n "$P_MAX_CACHED" ] || return 0
+  _lim="$(read_cached_limit)"
+  case "$_lim" in ''|*[!0-9]*) return 0 ;; esac
+  [ "$_lim" -ge "$P_MAX_CACHED" ] && return 0
+  cmd device_config override activity_manager max_cached_processes "$P_MAX_CACHED" >/dev/null 2>&1 || \
+    cmd device_config put activity_manager max_cached_processes "$P_MAX_CACHED" >/dev/null 2>&1
+  CACHED_SET="$P_MAX_CACHED"
+  wait_cached_limit "$P_MAX_CACHED" && return 0
+  add_failed "max_cached_processes"
+  return 1
+}
+
+# Android bỏ qua việc đếm và giết tiến trình con khi cài đặt này là false.
+# Chỉ hoàn trả khi chính module đã đổi, để không xóa giá trị người dùng tự đặt.
 apply_phantom() {
-  if [ "$PHANTOM_FIX" = "1" ]; then
-    settings put global settings_enable_monitor_phantom_procs false >/dev/null 2>&1
-    cmd device_config put activity_manager max_phantom_processes 2147483647 >/dev/null 2>&1
-  else
-    settings delete global settings_enable_monitor_phantom_procs >/dev/null 2>&1
-    cmd device_config delete activity_manager max_phantom_processes >/dev/null 2>&1
+  _pk="settings_enable_monitor_phantom_procs"
+  _pv="$(settings get global $_pk 2>/dev/null)"
+  if [ "$PHANTOM_FIX" = "1" ] && [ "$PROFILE" != "stock" ]; then
+    # Đã tắt sẵn (người dùng tự đặt, hoặc module đặt từ trước): không cần làm gì
+    [ "$_pv" = "false" ] && return 0
+    [ "$PHANTOM_SET" = "1" ] || PHANTOM_PREV="$_pv"
+    PHANTOM_SET=1
+    settings put global $_pk false >/dev/null 2>&1
+    [ "$(settings get global $_pk 2>/dev/null)" = "false" ] && return 0
+    add_failed "phantom"
+    return 1
   fi
+  [ "$PHANTOM_SET" = "1" ] || return 0
+  case "$PHANTOM_PREV" in
+    ''|null) settings delete global $_pk >/dev/null 2>&1 ;;
+    *) settings put global $_pk "$PHANTOM_PREV" >/dev/null 2>&1 ;;
+  esac
+  PHANTOM_SET=""; PHANTOM_PREV=""
 }
 
-# =========================================================
-# 2. ÁP DỤNG CHẾ ĐỘ TỐI ƯU RAM & BỘ NHỚ (v2.6.1 — Zero-Stall, Low-Churn)
-# =========================================================
+# Cờ do bản ≤ 2.6.3 đặt: CacheOomRanker không được Android 16 dùng tới, giới hạn tiến trình con thì thừa
+clean_old_flags() {
+  [ "$DC_CLEAN" = "1" ] && return 0
+  for _f in use_oom_re_ranking max_phantom_processes max_cached_processes; do
+    cmd device_config delete activity_manager "$_f" >/dev/null 2>&1
+  done
+  # Bản cũ tắt giám sát tiến trình con mà không ghi lại; ghi nhận để sau này hoàn trả được
+  if [ "$PHANTOM_FIX" = "1" ] && [ -z "$PHANTOM_SET" ] && \
+     [ "$(settings get global settings_enable_monitor_phantom_procs 2>/dev/null)" = "false" ]; then PHANTOM_SET=1; fi
+  DC_CLEAN=1
+  # Android cập nhật giới hạn app nền hơi trễ, chờ để lần đọc sau ra đúng mức gốc
+  sleep 1
+}
+
+# Đợt gom F2FS trước bị ngắt giữa chừng thì tắt chế độ gom gấp, tránh chạy mãi
+recover_gc() {
+  [ -f "$GC_MARK" ] || return 0
+  _gb=""; _gp=""; _gd=""; _gs=""
+  read -r _gb _gp _gd _gs < "$GC_MARK"
+  if [ "$_gb" = "$(current_boot)" ] && [ -n "$_gd" ]; then
+    # Vẫn đang gom thật (đúng tiến trình của module, không phải số tiến trình được cấp lại)
+    case "$(cat "/proc/$_gp/cmdline" 2>/dev/null | tr '\0' ' ')" in *ramopt*) return 0 ;; esac
+    write_node "/sys/fs/f2fs/$_gd/gc_urgent" 0
+    [ -n "$_gs" ] && write_node "/sys/fs/f2fs/$_gd/gc_urgent_sleep_time" "$_gs"
+    log_msg "Stopped a leftover F2FS cleanup."
+  fi
+  rm -f "$GC_MARK"
+}
+
+# Kernel vivo đếm số lần luồng quan trọng (gồm giao diện) phải chờ cấp RAM
+read_stalls() {
+  S_16=""; S_33=""
+  [ -r "$STALL_NODE" ] || return 1
+  while IFS=': ' read -r _k _v _; do
+    case "$_k" in
+      highqos_allocstall_ge_16ms) S_16="$_v" ;;
+      highqos_allocstall_ge_33ms) S_33="$_v" ;;
+    esac
+  done < "$STALL_NODE"
+}
+
+# Bắt đầu đếm lại khi đổi chế độ, để thấy được chế độ đang dùng có ít khựng hơn không
+mark_stalls() {
+  _key="$MOD_VER/$PROFILE/$MGLRU/$ZRAM_CUSTOM"
+  _boot="$(current_boot)"
+  if [ "$ST_KEY" = "$_key" ] && [ "$ST_BOOT" = "$_boot" ]; then return 0; fi
+  read_stalls || return 0
+  ST_KEY="$_key"; ST_BOOT="$_boot"; ST_UP="$(uptime_s)"; ST_16="$S_16"; ST_33="$S_33"
+}
+
+# Phần kernel: chạy được cả khi Android chưa lên
+apply_kernel() {
+  recover_gc
+  restore_legacy
+  load_profile_params
+  apply_vm
+  apply_swappiness
+  apply_mglru
+  apply_io_sched
+}
+
+# Phần cài đặt Android: cần system_server
+apply_android() {
+  clean_old_flags
+  apply_cached_limit
+  apply_phantom
+}
+
+# Dùng khi gỡ module (uninstall.sh): trả thông số kernel về gốc, không gọi tới Android
+cmd_restore_kernel() {
+  load_config
+  cmd_snapshot
+  load_snapshot
+  PROFILE="stock"
+  apply_kernel
+}
+
 cmd_apply() {
   load_config
+  load_state
   _silent=0
   if [ "$1" = "--silent" ]; then
     _silent=1
@@ -598,7 +977,7 @@ cmd_apply() {
         save_config
         ;;
       *)
-        echo "ERROR=Chế độ không hợp lệ: $1"
+        echo "ERROR=$(t "Chế độ không hợp lệ: $1" "Invalid profile: $1" "无效模式：$1" "Неверный профиль: $1")"
         return 1
         ;;
     esac
@@ -606,181 +985,109 @@ cmd_apply() {
 
   cmd_snapshot
   load_snapshot
+  FAILED=""
+  # Ghi dấu trước khi đổi: nếu bị ngắt giữa chừng thì lần sau vẫn biết kernel không còn ở giá trị gốc
+  APPLIED_BOOT="$(current_boot)"
+  save_state
 
-  _f2fs="$(detect_f2fs_dev)"
-  _blks="$(detect_storage_blocks)"
+  apply_kernel
+  apply_android
 
-  if [ "$PROFILE" = "stock" ]; then
-    write_node /proc/sys/vm/swappiness "$STK_SWAPPINESS"
-    write_node /proc/sys/vm/vfs_cache_pressure "$STK_VFS_CACHE"
-    write_node /proc/sys/vm/dirty_ratio "$STK_DIRTY_RATIO"
-    write_node /proc/sys/vm/dirty_background_ratio "$STK_DIRTY_BG"
-    write_node /proc/sys/vm/dirty_expire_centisecs "$STK_DIRTY_EXPIRE"
-    write_node /proc/sys/vm/dirty_writeback_centisecs "$STK_DIRTY_WB"
-    write_node /proc/sys/vm/min_free_kbytes "$STK_MIN_FREE"
-    write_node /proc/sys/vm/watermark_scale_factor "$STK_WM_SCALE"
-    write_node /proc/sys/vm/watermark_boost_factor "$STK_WM_BOOST"
-    write_node /proc/sys/vm/page-cluster "$STK_PAGE_CLUSTER"
-    write_node /proc/sys/vm/compaction_proactiveness "$STK_COMPACT_PROACT"
-    write_node /proc/sys/vm/stat_interval "$STK_STAT_INTERVAL"
+  mark_stalls
+  LAST_APPLY_TIME="$(now_str)"
+  save_state
 
-    _mglru_num=0
-    case "$STK_MGLRU_EN" in
-      0|0x0|0x0000|n|N) _mglru_num=0 ;;
-      *) _mglru_num=7 ;;
-    esac
-    write_node /sys/kernel/mm/lru_gen/enabled "$_mglru_num"
-    write_node /sys/kernel/mm/lru_gen/min_ttl_ms "$STK_MGLRU_TTL"
-    write_node /sys/kernel/mm/swap/vma_ra_enabled "$STK_VMA_RA"
-
-    for _b in $_blks; do
-      write_sched "/sys/block/$_b/queue/scheduler" "$STK_UFS_SCHED"
-      write_node "/sys/block/$_b/queue/read_ahead_kb" "$STK_UFS_RA"
-      write_node "/sys/block/$_b/queue/nr_requests" "$STK_UFS_NR"
-      write_node "/sys/block/$_b/queue/iostats" "$STK_UFS_IOSTATS"
-    done
-    for _dm in /sys/block/dm-*; do
-      [ -d "$_dm/queue" ] && write_node "$_dm/queue/read_ahead_kb" "$STK_DM_RA"
-    done
-    if [ -n "$_f2fs" ] && [ -d "/sys/fs/f2fs/$_f2fs" ]; then
-      write_node "/sys/fs/f2fs/$_f2fs/iostat_enable" "$STK_F2FS_IOSTAT"
-      write_node "/sys/fs/f2fs/$_f2fs/ram_thresh" "$STK_F2FS_RAM_THRESH"
-      write_node "/sys/fs/f2fs/$_f2fs/gc_urgent" 0
-    fi
-
-    cmd device_config delete activity_manager max_cached_processes >/dev/null 2>&1 || true
-    cmd device_config delete activity_manager use_oom_re_ranking >/dev/null 2>&1 || true
-    cmd device_config delete activity_manager max_phantom_processes >/dev/null 2>&1 || true
-    settings delete global settings_enable_monitor_phantom_procs >/dev/null 2>&1 || true
-
-    LAST_APPLY_TIME="$(now_str)"
-    save_state
-    [ "$_silent" = "0" ] && log_msg "Restored Stock defaults (RAM/MGLRU/UFS/F2FS)."
-    [ "$_silent" = "0" ] && echo "OK=$(t 'Đã khôi phục toàn bộ thông số gốc của máy (RAM, MGLRU, UFS, F2FS).' 'Restored all stock device defaults (RAM, MGLRU, UFS, F2FS).' '已完整恢复系统默认参数（RAM、MGLRU、UFS、F2FS）。' 'Восстановлены все заводские параметры (RAM, MGLRU, UFS, F2FS).')"
+  if [ "$PROFILE" = "stock" ] && [ -z "$STK_WM_SCALE$STK_VFS_CACHE" ]; then
+    log_msg "Stock values are not known in this boot; a full reboot restores them."
+    [ "$_silent" = "0" ] && echo "WARN=$(t 'Không có bản lưu thông số gốc. Khởi động lại hẳn máy là mọi thông số về gốc.' 'No saved stock values. A full reboot brings every value back to stock.' '没有已保存的默认参数，完整重启后即可恢复默认。' 'Нет сохранённых заводских значений. Полная перезагрузка вернёт их.')"
     return 0
   fi
 
-  load_profile_params
-
-  # --- A. RAM & VM TUNING ---
-  if ! write_node /proc/sys/vm/swappiness "$P_SWAP"; then
-    [ "$P_SWAP" -gt 100 ] && write_node /proc/sys/vm/swappiness 100
+  _detail="wm_scale=${P_WMSCALE:-?}, min_free=${P_MINFREE:-?}, swappiness=${P_SWAP:-${STK_APPS_SWAP:-$STK_SWAPPINESS}}, MGLRU=$MGLRU, sched=$IO_SCHED"
+  if [ -n "$FAILED" ]; then
+    log_msg "Applied profile=$PROFILE ($_detail). Not accepted by the system: $FAILED."
+    [ "$_silent" = "0" ] && echo "WARN=$(t "Đã áp dụng, nhưng hệ thống không nhận: $FAILED." "Applied, but the system did not accept: $FAILED." "已应用，但系统未接受：$FAILED。" "Применено, но система не приняла: $FAILED.")"
+    return 0
   fi
-  write_node /proc/sys/vm/vfs_cache_pressure "$P_VFS"
-  write_node /proc/sys/vm/dirty_ratio "$P_DIRTY"
-  write_node /proc/sys/vm/dirty_background_ratio "$P_DIRTY_BG"
-  write_node /proc/sys/vm/dirty_expire_centisecs "$P_EXPIRE"
-  write_node /proc/sys/vm/dirty_writeback_centisecs "$P_WB"
-  write_node /proc/sys/vm/min_free_kbytes "$P_MINFREE"
-  write_node /proc/sys/vm/watermark_scale_factor "$P_WMSCALE"
-  write_node /proc/sys/vm/watermark_boost_factor 0
-  write_node /proc/sys/vm/page-cluster 0
-  write_node /proc/sys/vm/compaction_proactiveness "$P_COMPACT"
-  write_node /proc/sys/vm/stat_interval "$P_STAT"
-
-  apply_mglru
-  apply_vma_ra
-
-  write_node /sys/kernel/mm/transparent_hugepage/enabled madvise
-  write_node /sys/kernel/mm/transparent_hugepage/defrag never
-
-  # --- B. UFS 4.0 & F2FS STORAGE TUNING ---
-  apply_io_sched
-
-  for _b in $_blks; do
-    write_node "/sys/block/$_b/queue/read_ahead_kb" "$P_UFS_RA"
-    write_node "/sys/block/$_b/queue/nr_requests" "$P_UFS_NR"
-    write_node "/sys/block/$_b/queue/iostats" 0
-    write_node "/sys/block/$_b/queue/add_random" 0
-  done
-
-  for _dm in /sys/block/dm-*; do
-    [ -d "$_dm/queue" ] || continue
-    write_node "$_dm/queue/read_ahead_kb" "$P_DM_RA"
-    write_node "$_dm/queue/iostats" 0
-    write_node "$_dm/queue/add_random" 0
-  done
-
-  _ufshc="$(detect_ufshc)"
-  if [ -n "$_ufshc" ]; then
-    [ -e "$_ufshc/wb_on" ] && write_node "$_ufshc/wb_on" 1
-    [ -e "$_ufshc/enable_wb_buf_flush" ] && write_node "$_ufshc/enable_wb_buf_flush" 1
+  if [ "$_silent" = "0" ]; then
+    log_msg "Applied profile=$PROFILE ($_detail)."
+    if [ "$PROFILE" = "stock" ]; then
+      echo "OK=$(t 'Đã trả RAM và bộ nhớ về thông số gốc của máy.' 'RAM and storage are back to the stock values of this device.' '内存与存储参数已恢复为系统默认。' 'Параметры ОЗУ и накопителя возвращены к заводским.')"
+    else
+      echo "OK=$(t "Đã áp dụng chế độ $(prof_name)." "Applied: $(prof_name)." "已应用：$(prof_name)。" "Применено: $(prof_name).")"
+    fi
   fi
-
-  if [ -n "$_f2fs" ] && [ -d "/sys/fs/f2fs/$_f2fs" ]; then
-    write_node "/sys/fs/f2fs/$_f2fs/iostat_enable" 0
-    write_node "/sys/fs/f2fs/$_f2fs/ram_thresh" "$P_F2FS_RAM"
-    write_node "/sys/fs/f2fs/$_f2fs/gc_urgent" 0
-  fi
-
-  # --- C. ANDROID ACTIVITY MANAGER ---
-  cmd device_config put activity_manager max_cached_processes "$P_MAX_CACHED" >/dev/null 2>&1 || true
-  apply_oom_ranker
-  apply_phantom
-
-  LAST_APPLY_TIME="$(now_str)"
-  save_state
-  [ "$_silent" = "0" ] && log_msg "Applied profile=$PROFILE (${_ram_gb}GB tier: swap=$P_SWAP, vfs=$P_VFS, compact=$P_COMPACT, dm_ra=$P_DM_RA, cached=$P_MAX_CACHED, oom_rank=$OOM_RANKER, MGLRU=$MGLRU, SCHED=$_target_sched)."
-  [ "$_silent" = "0" ] && echo "OK=$(t "Đã áp dụng chế độ $PROFILE thành công." "Applied profile '$PROFILE' successfully." "已成功应用模式：$PROFILE。" "Профиль «$PROFILE» успешно применён.")"
   return 0
 }
 
+prof_name() {
+  case "$PROFILE" in
+    multitask) t 'Đa nhiệm' 'Multitask' '多任务' 'Многозадачность' ;;
+    gaming) t 'Gaming' 'Gaming' '游戏' 'Игры' ;;
+    stock) t 'Mặc định gốc' 'Stock' '系统默认' 'Сток' ;;
+    *) t 'Cân bằng' 'Balanced' '均衡' 'Баланс' ;;
+  esac
+}
+
 # =========================================================
-# 3. CẬP NHẬT TỪNG TÙY CHỌN CẤU HÌNH (WHITELIST AN TOÀN)
+# 4. ĐỔI TỪNG TÙY CHỌN (CHỈ ÁP DỤNG ĐÚNG PHẦN VỪA ĐỔI)
 # =========================================================
 cmd_set_config() {
   load_config
+  load_state
   # Tên biến riêng: _k/_v bị load_config, read_meminfo dùng lại
   _ckey="$1"
   _cval="$2"
   _reapply=1
+  _bad="$(t 'Giá trị không hợp lệ' 'Invalid value' '无效的值' 'Неверное значение')"
 
   case "$_ckey" in
-    PROFILE)
-      case "$_cval" in balanced|multitask|gaming|stock) PROFILE="$_cval" ;; *) echo "ERROR=Invalid PROFILE"; return 1 ;; esac ;;
     LANG_UI)
-      case "$_cval" in auto|vi|en|zh|ru) LANG_UI="$_cval"; _reapply=0 ;; *) echo "ERROR=Invalid LANG_UI"; return 1 ;; esac ;;
+      case "$_cval" in auto|vi|en|zh|ru) LANG_UI="$_cval"; UI_L="$(eff_lang)"; _reapply=0 ;; *) echo "ERROR=$_bad: $_ckey"; return 1 ;; esac ;;
     MGLRU)
-      case "$_cval" in 0|1) MGLRU="$_cval" ;; *) echo "ERROR=MGLRU phải là 0 hoặc 1"; return 1 ;; esac ;;
-    VMA_RA_OFF)
-      case "$_cval" in 0|1) VMA_RA_OFF="$_cval" ;; *) echo "ERROR=VMA_RA_OFF phải là 0 hoặc 1"; return 1 ;; esac ;;
-    OOM_RANKER)
-      case "$_cval" in 0|1) OOM_RANKER="$_cval" ;; *) echo "ERROR=OOM_RANKER phải là 0 hoặc 1"; return 1 ;; esac ;;
+      case "$_cval" in auto|0|1) MGLRU="$_cval" ;; *) echo "ERROR=$_bad: $_ckey"; return 1 ;; esac ;;
     PHANTOM_FIX)
-      case "$_cval" in 0|1) PHANTOM_FIX="$_cval" ;; *) echo "ERROR=PHANTOM_FIX phải là 0 hoặc 1"; return 1 ;; esac ;;
+      case "$_cval" in 0|1) PHANTOM_FIX="$_cval" ;; *) echo "ERROR=$_bad: $_ckey"; return 1 ;; esac ;;
     IO_SCHED)
-      case "$_cval" in auto|vkyber|kyber|mq-deadline|bfq|none) IO_SCHED="$_cval" ;; *) echo "ERROR=IO_SCHED không hợp lệ"; return 1 ;; esac ;;
+      case "$_cval" in auto|vkyber|kyber|mq-deadline|bfq|none) IO_SCHED="$_cval" ;; *) echo "ERROR=$_bad: $_ckey"; return 1 ;; esac ;;
     ZRAM_CUSTOM)
-      case "$_cval" in 0|1) ZRAM_CUSTOM="$_cval"; _reapply=0 ;; *) echo "ERROR=ZRAM_CUSTOM phải là 0 hoặc 1"; return 1 ;; esac ;;
+      case "$_cval" in 0|1) ZRAM_CUSTOM="$_cval"; _reapply=0 ;; *) echo "ERROR=$_bad: $_ckey"; return 1 ;; esac ;;
     ZRAM_SIZE_GB)
-      case "$_cval" in 4|6|8|10|12|16) ZRAM_SIZE_GB="$_cval"; _reapply=0 ;; *) echo "ERROR=Dung lượng ZRAM phải là 4, 6, 8, 10, 12 hoặc 16 GB"; return 1 ;; esac ;;
+      case "$_cval" in 4|6|8|10|12|16) ZRAM_SIZE_GB="$_cval"; _reapply=0 ;; *) echo "ERROR=$_bad: $_ckey"; return 1 ;; esac ;;
     ZRAM_ALGO)
-      case "$_cval" in lz4|zstd|lzo-rle|lzo) ZRAM_ALGO="$_cval"; _reapply=0 ;; *) echo "ERROR=Thuật toán ZRAM không hợp lệ"; return 1 ;; esac ;;
+      case "$_cval" in lz4|zstd|lzo-rle|lzo) ZRAM_ALGO="$_cval"; _reapply=0 ;; *) echo "ERROR=$_bad: $_ckey"; return 1 ;; esac ;;
     *)
-      echo "ERROR=Khóa cấu hình không được hỗ trợ: $_ckey"
+      echo "ERROR=$(t "Không có tùy chọn này: $_ckey" "No such option: $_ckey" "没有此选项：$_ckey" "Нет такой опции: $_ckey")"
       return 1
       ;;
   esac
 
-  save_config
-
-  if [ "$_ckey" = "PROFILE" ]; then
-    cmd_apply
-    return $?
+  cmd_snapshot
+  load_snapshot
+  # Chọn trùng với máy gốc thì lưu là "theo máy", để bản cập nhật hệ thống đổi mặc định cũng theo được
+  if [ "$_ckey" = "MGLRU" ] && [ "$MGLRU" != "auto" ] && [ -n "$STK_MGLRU_EN" ]; then
+    _sm=0; mglru_is_on "$STK_MGLRU_EN" && _sm=1
+    [ "$_sm" = "$MGLRU" ] && MGLRU="auto"
   fi
+  save_config
 
   _on="$(t 'Đã bật' 'Enabled' '已开启' 'Включено')"
   _off="$(t 'Đã tắt' 'Disabled' '已关闭' 'Выключено')"
   _st="$_off"; [ "$_cval" = "1" ] && _st="$_on"
   case "$_ckey" in
-    MGLRU)       _label="$_st MGLRU" ;;
-    # Công tắc này có nghĩa ngược: bật công tắc = tắt readahead
-    VMA_RA_OFF)
-      if [ "$_cval" = "1" ]; then _label="$_off Swap VMA Readahead"; else _label="$_on Swap VMA Readahead"; fi ;;
-    OOM_RANKER)  _label="$_st $(t 'ưu tiên giữ app hay dùng' 'CacheOomRanker' '常用应用优先保留' 'CacheOomRanker')" ;;
+    MGLRU)
+      if [ "$_cval" = "auto" ]; then _label="MGLRU: $(t 'theo máy gốc' 'device default' '系统默认' 'как в системе')"
+      else _label="$_st MGLRU"; fi ;;
     PHANTOM_FIX) _label="$_st $(t 'chống kill tiến trình nền' 'phantom process protection' '后台子进程保护' 'защита фоновых процессов')" ;;
-    IO_SCHED)    _label="I/O Scheduler: $_cval" ;;
-    ZRAM_CUSTOM) _label="$_st $(t 'ghi đè ZRAM' 'ZRAM override' 'ZRAM 覆盖' 'переопределение ZRAM')" ;;
+    IO_SCHED)
+      if [ "$_cval" = "auto" ]; then _label="I/O Scheduler: $(t 'theo máy gốc' 'device default' '系统默认' 'как в системе')"
+      else _label="I/O Scheduler: $_cval"; fi ;;
+    ZRAM_CUSTOM)
+      if [ "$_cval" = "1" ]; then
+        _label="$_on $(t 'ghi đè ZRAM. Chọn dung lượng rồi bấm Áp dụng.' 'ZRAM override. Pick a size, then tap Apply.' 'ZRAM 覆盖。选择容量后点击应用。' 'переопределение ZRAM. Выберите размер и нажмите «Применить».')"
+      else
+        _label="$_off $(t 'ghi đè ZRAM. ZRAM gốc trở lại sau khi khởi động lại hẳn máy.' 'ZRAM override. Stock ZRAM returns after a full reboot.' 'ZRAM 覆盖。完整重启后恢复系统 ZRAM。' 'переопределение ZRAM. Заводской ZRAM вернётся после полной перезагрузки.')"
+      fi ;;
     *)           _label="$_ckey = $_cval" ;;
   esac
 
@@ -796,340 +1103,384 @@ cmd_set_config() {
     return 0
   fi
 
-  # Chỉ áp dụng đúng tính năng vừa đổi, không chạy lại toàn bộ chế độ
-  load_profile_params
+  FAILED=""
+  APPLIED_BOOT="$(current_boot)"
+  save_state
   case "$_ckey" in
     MGLRU)       apply_mglru ;;
-    VMA_RA_OFF)  apply_vma_ra ;;
-    OOM_RANKER)  apply_oom_ranker ;;
     PHANTOM_FIX) apply_phantom ;;
-    IO_SCHED)    _blks="$(detect_storage_blocks)"; apply_io_sched ;;
+    IO_SCHED)    apply_io_sched ;;
   esac
-  if [ $? -eq 0 ]; then
+  mark_stalls
+  if [ -z "$FAILED" ]; then
     LAST_APPLY_TIME="$(now_str)"
     save_state
     log_msg "Set $_ckey=$_cval"
     echo "OK=$_label"
   else
-    log_msg "Set $_ckey=$_cval: saved but system rejected it"
+    save_state
+    log_msg "Set $_ckey=$_cval: saved but the system did not accept it"
     echo "WARN=$(t 'Đã lưu nhưng hệ thống không nhận thay đổi này' 'Saved, but the system did not accept this change' '已保存，但系统未接受此更改' 'Сохранено, но система не приняла изменение') ($_ckey)."
   fi
 }
 
 # =========================================================
-# 4. CẤU HÌNH ZRAM AN TOÀN (CHỈ CHẠY KHI NGƯỜI DÙNG BẬT)
+# 5. CẤU HÌNH ZRAM RIÊNG (CHỈ CHẠY KHI NGƯỜI DÙNG BẬT)
 # =========================================================
+zram_swap_on() {
+  while read -r _dev _rest; do
+    case "$_dev" in */zram0) return 0 ;; esac
+  done < /proc/swaps
+  return 1
+}
+
+zram_swap_prio() {
+  while read -r _dev _type _size _used _prio _rest; do
+    case "$_dev" in */zram0) out "$_prio"; return 0 ;; esac
+  done < /proc/swaps
+}
+
+# Dựng lại zram0: số byte, thuật toán, thuật toán phụ, độ ưu tiên swap.
+# Chỉ trả về 0 khi /proc/swaps cho thấy swap đã chạy lại thật.
+zram_build() {
+  write_node "$ZRAM/reset" 1 || return 1
+  write_node "$ZRAM/comp_algorithm" "$2"
+  [ "$(extract_bracketed "$(read_node "$ZRAM/comp_algorithm")")" = "$2" ] || return 1
+  if [ -n "$3" ] && [ "$3" != "$2" ] && [ -e "$ZRAM/recomp_algorithm" ]; then
+    write_node "$ZRAM/recomp_algorithm" "algo=$3 priority=1"
+  fi
+  write_node "$ZRAM/disksize" "$1" || return 1
+  [ "$(read_node "$ZRAM/disksize")" = "$1" ] || return 1
+  mkswap /dev/block/zram0 >/dev/null 2>&1 || return 1
+  swapon -p "${4:-32758}" /dev/block/zram0 2>/dev/null || swapon /dev/block/zram0 2>/dev/null || return 1
+  zram_swap_on
+}
+
 cmd_apply_zram() {
   load_config
   _mode="$1"
 
   if [ "$ZRAM_CUSTOM" != "1" ]; then
-    [ "$_mode" = "manual" ] && echo "OK=Đang dùng chế độ giữ ZRAM gốc hệ thống (OriginOS)."
+    [ "$_mode" = "manual" ] && echo "OK=$(t 'Đang giữ ZRAM gốc của máy, không đổi gì.' 'Keeping the stock ZRAM, nothing changed.' '保持系统默认 ZRAM，未做更改。' 'Используется заводской ZRAM, ничего не изменено.')"
     return 0
   fi
 
-  if [ ! -d /sys/block/zram0 ]; then
-    echo "ERROR=Không tìm thấy /sys/block/zram0 trên thiết bị."
+  if [ ! -d "$ZRAM" ]; then
+    echo "ERROR=$(t 'Máy không có zram0.' 'This device has no zram0.' '设备没有 zram0。' 'На устройстве нет zram0.')"
     return 1
   fi
 
-  _algos="$(read_node /sys/block/zram0/comp_algorithm)"
+  _algos="$(read_node "$ZRAM/comp_algorithm")"
   if ! has_token "$_algos" "$ZRAM_ALGO"; then
-    echo "ERROR=Kernel không hỗ trợ thuật toán ZRAM '$ZRAM_ALGO' (hỗ trợ: $_algos)."
+    echo "ERROR=$(t "Kernel không có thuật toán $ZRAM_ALGO (có: $_algos)." "The kernel has no $ZRAM_ALGO algorithm (available: $_algos)." "内核不支持 $ZRAM_ALGO（可用：$_algos）。" "В ядре нет алгоритма $ZRAM_ALGO (есть: $_algos).")"
     return 1
   fi
 
   _target_bytes="$(gb_to_bytes "$ZRAM_SIZE_GB")"
-  if [ "$_target_bytes" = "0" ]; then
-    echo "ERROR=Dung lượng ZRAM không hợp lệ: $ZRAM_SIZE_GB"
-    return 1
-  fi
-  _cur_bytes="$(read_node /sys/block/zram0/disksize || echo 0)"
+  _cur_bytes="$(read_node "$ZRAM/disksize" || echo 0)"
   _cur_algo="$(extract_bracketed "$_algos")"
+  _cur_recomp="$(extract_bracketed "$(read_node "$ZRAM/recomp_algorithm")")"
+  _cur_prio="$(zram_swap_prio)"
 
-  if [ "$_cur_bytes" = "$_target_bytes" ] && [ "$_cur_algo" = "$ZRAM_ALGO" ]; then
-    [ "$_mode" = "manual" ] && echo "OK=ZRAM hiện đã đúng ${ZRAM_SIZE_GB} GB (${ZRAM_ALGO})."
+  if [ "$_cur_bytes" = "$_target_bytes" ] && [ "$_cur_algo" = "$ZRAM_ALGO" ] && zram_swap_on; then
+    [ "$_mode" = "manual" ] && echo "OK=$(t "ZRAM đã đúng ${ZRAM_SIZE_GB} GB ($ZRAM_ALGO)." "ZRAM is already ${ZRAM_SIZE_GB} GB ($ZRAM_ALGO)." "ZRAM 已是 ${ZRAM_SIZE_GB} GB（$ZRAM_ALGO）。" "ZRAM уже ${ZRAM_SIZE_GB} ГБ ($ZRAM_ALGO).")"
     return 0
   fi
 
   read_meminfo
   _need_kb=$((SWAP_USED_KB + 1048576))
   if [ "$SWAP_USED_KB" -gt 0 ] && [ "$MEM_AVAIL_KB" -lt "$_need_kb" ]; then
-    sync
-    write_node /proc/sys/vm/drop_caches 3
-    sleep 1
-    read_meminfo
-    _need_kb=$((SWAP_USED_KB + 786432))
-    if [ "$MEM_AVAIL_KB" -lt "$_need_kb" ]; then
-      _avmb=$((MEM_AVAIL_KB / 1024)); _swmb=$((SWAP_USED_KB / 1024))
-      _msg="$(t "RAM trống (${_avmb} MB) chưa đủ an toàn để swapoff ${_swmb} MB ZRAM lúc này. Cấu hình đã lưu và sẽ tự áp dụng khi khởi động lại máy!" "Available RAM (${_avmb} MB) is too low to safely swapoff ${_swmb} MB ZRAM right now. Config saved and will apply cleanly on reboot!" "当前可用内存（${_avmb} MB）不足以安全卸载 ${_swmb} MB ZRAM。配置已保存，将在下次重启后自动生效！" "Свободной ОЗУ (${_avmb} МБ) недостаточно для безопасного swapoff ${_swmb} МБ ZRAM сейчас. Настройки сохранены и применятся после перезагрузки!")"
-      log_msg "Skipped live ZRAM reconfigure due to low free RAM."
-      echo "WARN=$_msg"
-      return 2
-    fi
+    _avmb=$((MEM_AVAIL_KB / 1024)); _swmb=$((SWAP_USED_KB / 1024))
+    log_msg "Skipped live ZRAM change: ${_avmb} MB available, ${_swmb} MB in ZRAM."
+    echo "WARN=$(t "RAM khả dụng (${_avmb} MB) chưa đủ để chuyển ${_swmb} MB ra khỏi ZRAM. Đã lưu, sẽ tự áp dụng khi máy khởi động lại." "Not enough available RAM (${_avmb} MB) to move ${_swmb} MB out of ZRAM. Saved; it will be applied at the next reboot." "可用内存（${_avmb} MB）不足以移出 ZRAM 中的 ${_swmb} MB。已保存，下次重启时应用。" "Доступной ОЗУ (${_avmb} МБ) мало, чтобы вынести ${_swmb} МБ из ZRAM. Сохранено, применится после перезагрузки.")"
+    return 2
   fi
 
+  _bd_cur="$(read_node "$ZRAM/backing_dev" || echo '')"
   _had_bd=0
-  _bd_cur="$(read_node /sys/block/zram0/backing_dev || echo '')"
-  if [ -n "$_bd_cur" ] && [ "$_bd_cur" != "none" ]; then
-    _had_bd=1
-  fi
+  if [ -n "$_bd_cur" ] && [ "$_bd_cur" != "none" ]; then _had_bd=1; fi
 
   _had_zhp=0
-  if [ -w /sys/block/zram0/zhp/zhpd_pause ]; then
-    write_node /sys/block/zram0/zhp/zhpd_pause 1 && _had_zhp=1
+  if [ -w "$ZRAM/zhp/zhpd_pause" ]; then
+    write_node "$ZRAM/zhp/zhpd_pause" 1 && _had_zhp=1
   fi
 
-  if grep -q '/dev/block/zram0' /proc/swaps 2>/dev/null; then
-    if ! swapoff /dev/block/zram0 2>/dev/null; then
-      [ "$_had_zhp" = "1" ] && write_node /sys/block/zram0/zhp/zhpd_pause 0
-      log_msg "Lỗi: swapoff /dev/block/zram0 thất bại."
-      echo "ERROR=Không thể tắt ZRAM hiện tại để cấu hình lại (hãy thử lại sau khi reboot)."
-      return 1
+  if zram_swap_on && ! swapoff /dev/block/zram0 2>/dev/null; then
+    [ "$_had_zhp" = "1" ] && write_node "$ZRAM/zhp/zhpd_pause" 0
+    log_msg "swapoff zram0 failed, ZRAM left as it was."
+    echo "ERROR=$(t 'Không tắt được ZRAM hiện tại, chưa đổi gì. Hãy thử lại sau khi khởi động lại máy.' 'Could not switch off the current ZRAM, nothing changed. Try again after a reboot.' '无法关闭当前 ZRAM，未做更改。请重启后重试。' 'Не удалось отключить текущий ZRAM, ничего не изменено. Повторите после перезагрузки.')"
+    return 1
+  fi
+
+  # Giữ thuật toán nén phụ của máy, không có thì dùng zstd. Đã nén chính bằng zstd thì không cần nén phụ.
+  _recomp="${_cur_recomp:-zstd}"
+  [ "$ZRAM_ALGO" = "zstd" ] && _recomp=""
+
+  _ok=0
+  zram_build "$_target_bytes" "$ZRAM_ALGO" "$_recomp" "$_cur_prio" && _ok=1
+  _back=0
+  if [ "$_ok" = "0" ]; then
+    # Không dựng được cấu hình mới: dựng lại như cũ, không để máy chạy mà không có ZRAM
+    swapoff /dev/block/zram0 2>/dev/null
+    zram_build "$_cur_bytes" "$_cur_algo" "$_cur_recomp" "$_cur_prio" && _back=1
+  fi
+  [ "$_had_zhp" = "1" ] && write_node "$ZRAM/zhp/zhpd_pause" 0
+
+  if [ "$_ok" = "0" ]; then
+    if [ "$_back" = "1" ]; then
+      log_msg "ZRAM ${ZRAM_SIZE_GB} GB ($ZRAM_ALGO) failed, went back to $_cur_algo with the previous size."
+      echo "ERROR=$(t 'Không dựng được ZRAM mới, đã dựng lại như cũ.' 'The new ZRAM could not be set up; the previous one is back.' '无法创建新的 ZRAM，已恢复原配置。' 'Новый ZRAM не создан, возвращён прежний.')"
+    else
+      log_msg "ZRAM setup failed and the previous one could not be restored: the device has no ZRAM until reboot."
+      echo "ERROR=$(t 'Không dựng được ZRAM. Máy đang chạy không có ZRAM, hãy khởi động lại máy.' 'ZRAM could not be set up. The device is running without ZRAM; please reboot.' 'ZRAM 创建失败，设备当前没有 ZRAM，请重启。' 'ZRAM не создан. Устройство работает без ZRAM, перезагрузите его.')"
     fi
+    return 1
   fi
 
-  write_node /sys/block/zram0/reset 1
-  write_node /sys/block/zram0/comp_algorithm "$ZRAM_ALGO"
-
-  _cpus="$(grep -c '^processor' /proc/cpuinfo 2>/dev/null || echo 8)"
-  [ "$_cpus" -lt 1 ] && _cpus=4
-  write_node /sys/block/zram0/max_comp_streams "$_cpus"
-
-  # Ưu tiên lz4m (nhẹ CPU, đồng bộ OriginOS 6) trước zstd khi tái nén trang nguội
-  if [ -e /sys/block/zram0/recomp_algorithm ] && [ "$ZRAM_ALGO" = "lz4" ]; then
-    write_node /sys/block/zram0/recomp_algorithm "algo=lz4m priority=1" || \
-    write_node /sys/block/zram0/recomp_algorithm "algo=zstd priority=1" || true
-  fi
-
-  write_node /sys/block/zram0/disksize "$_target_bytes"
-  mkswap /dev/block/zram0 >/dev/null 2>&1
-  swapon -p 32758 /dev/block/zram0 2>/dev/null || swapon /dev/block/zram0 2>/dev/null
-
-  [ "$_had_zhp" = "1" ] && write_node /sys/block/zram0/zhp/zhpd_pause 0
-
+  log_msg "Applied custom ZRAM: ${ZRAM_SIZE_GB} GB ($ZRAM_ALGO), detached backing_dev=${_bd_cur:-none}."
   if [ "$_had_bd" = "1" ]; then
-    log_msg "Applied custom ZRAM: ${ZRAM_SIZE_GB} GB (${ZRAM_ALGO}, ${_cpus} streams, pure in-RAM; detached backing_dev=${_bd_cur})."
-    echo "OK=$(t "Đã đổi ZRAM sang ${ZRAM_SIZE_GB} GB (${ZRAM_ALGO}, thuần RAM — đã ngắt UFS backing_dev của RAM mở rộng)!" "Switched ZRAM to ${ZRAM_SIZE_GB} GB (${ZRAM_ALGO}, pure in-RAM — detached Extended RAM UFS backing_dev)!" "已切换 ZRAM 为 ${ZRAM_SIZE_GB} GB（${ZRAM_ALGO}，纯内存模式 — 已断开内存融合 UFS backing_dev）！" "ZRAM переключён на ${ZRAM_SIZE_GB} ГБ (${ZRAM_ALGO}, чистая ОЗУ — отключён UFS backing_dev Расширения ОЗУ)!")"
+    echo "OK=$(t "ZRAM giờ là ${ZRAM_SIZE_GB} GB ($ZRAM_ALGO), chỉ nằm trong RAM. File đệm UFS của RAM mở rộng đã ngắt." "ZRAM is now ${ZRAM_SIZE_GB} GB ($ZRAM_ALGO), in RAM only. The UFS file of Extended RAM is detached." "ZRAM 现为 ${ZRAM_SIZE_GB} GB（$ZRAM_ALGO），仅在内存中。内存融合的 UFS 文件已断开。" "ZRAM теперь ${ZRAM_SIZE_GB} ГБ ($ZRAM_ALGO), только в ОЗУ. Файл UFS Расширения ОЗУ отключён.")"
   else
-    log_msg "Applied custom ZRAM: ${ZRAM_SIZE_GB} GB (${ZRAM_ALGO}, ${_cpus} streams)."
-    echo "OK=$(t "Đã đổi ZRAM sang ${ZRAM_SIZE_GB} GB (${ZRAM_ALGO}) thành công!" "Switched ZRAM to ${ZRAM_SIZE_GB} GB (${ZRAM_ALGO}) successfully!" "已成功切换 ZRAM 为 ${ZRAM_SIZE_GB} GB（${ZRAM_ALGO}）！" "ZRAM успешно переключён на ${ZRAM_SIZE_GB} ГБ (${ZRAM_ALGO})!")"
+    echo "OK=$(t "ZRAM giờ là ${ZRAM_SIZE_GB} GB ($ZRAM_ALGO)." "ZRAM is now ${ZRAM_SIZE_GB} GB ($ZRAM_ALGO)." "ZRAM 现为 ${ZRAM_SIZE_GB} GB（$ZRAM_ALGO）。" "ZRAM теперь ${ZRAM_SIZE_GB} ГБ ($ZRAM_ALGO).")"
   fi
   return 0
 }
 
 # =========================================================
-# 5. GIẢI PHÓNG & NÉN RAM TỨC THÌ (ZERO-DOWNTIME)
+# 6. THU GỌN ZRAM
+# Không xóa cache trang (drop_caches) và không ép dồn bộ nhớ (compact_memory): cả hai làm máy chậm hơn.
 # =========================================================
 cmd_boost_ram() {
+  load_config
   read_meminfo
   read_zram_mm
   _avail_before="$MEM_AVAIL_KB"
-  _zram_mem_kb_before="$(bytes_to_kb "$ZRAM_MEM_USED_BYTES")"
-  _huge_before="$ZRAM_HUGE_PAGES"
+  _zram_before="$(bytes_to_kb "$ZRAM_MEM_USED_BYTES")"
 
-  # v2.6.1: bỏ drop_caches=3 & compact_memory=1.
-  # - drop_caches xóa page cache (vốn đã tính trong MemAvailable) → app mở lại phải đọc lại từ UFS, chậm hơn.
-  # - compact_memory ép dồn bộ nhớ đồng bộ → khựng, trái với triết lý Zero-Stall (compaction=0).
-  # Chỉ thu gọn phần ZRAM: nén lại trang "huge" (không nén được bằng lz4) bằng thuật toán phụ + zsmalloc compact.
-  _recomp_ok=0
-  if [ -w /sys/block/zram0/recompress ] && [ -n "$(read_node /sys/block/zram0/recomp_algorithm)" ]; then
-    write_node /sys/block/zram0/recompress "type=huge" && _recomp_ok=1
+  if [ -w "$ZRAM/recompress" ] && [ -n "$(read_node "$ZRAM/recomp_algorithm")" ]; then
+    write_node "$ZRAM/recompress" "type=huge"
   fi
-  _compact_ok=0
-  if [ -w /sys/block/zram0/compact ]; then
-    write_node /sys/block/zram0/compact 1 && _compact_ok=1
-  fi
+  [ -w "$ZRAM/compact" ] && write_node "$ZRAM/compact" 1
 
   sleep 1
   read_meminfo
   read_zram_mm
-
-  _zram_mem_kb_after="$(bytes_to_kb "$ZRAM_MEM_USED_BYTES")"
-  _gain_kb=$((MEM_AVAIL_KB - _avail_before))
-  _gain_mb=$((_gain_kb / 1024))
-  _zram_saved_kb=$((_zram_mem_kb_before - _zram_mem_kb_after))
-  _zram_saved_mb=$((_zram_saved_kb / 1024))
-  _huge_reduced=$((_huge_before - ZRAM_HUGE_PAGES))
-  [ "$_huge_reduced" -lt 0 ] && _huge_reduced=0
-
-  _sign="+"
-  if [ "$_gain_mb" -lt 0 ]; then _sign=""; fi
-
-  load_config
-  log_msg "Boost RAM: avail ${_sign}${_gain_mb} MB (now $((MEM_AVAIL_KB / 1024)) MB), ZRAM compacted ${_zram_saved_mb} MB."
+  _saved_mb=$(( (_zram_before - $(bytes_to_kb "$ZRAM_MEM_USED_BYTES")) / 1024 ))
+  [ "$_saved_mb" -lt 0 ] && _saved_mb=0
   _curmb=$((MEM_AVAIL_KB / 1024))
-  echo "OK=$(t "RAM khả dụng: ${_curmb} MB (${_sign}${_gain_mb} MB) · ZRAM thu gọn: ${_zram_saved_mb} MB · Trang huge nén lại: ${_huge_reduced}" "Available RAM: ${_curmb} MB (${_sign}${_gain_mb} MB) · ZRAM saved: ${_zram_saved_mb} MB · Recompressed huge pages: ${_huge_reduced}" "可用内存：${_curmb} MB（${_sign}${_gain_mb} MB）· ZRAM 缩减：${_zram_saved_mb} MB · 重压缩大页：${_huge_reduced}" "Доступно ОЗУ: ${_curmb} МБ (${_sign}${_gain_mb} МБ) · Сжато ZRAM: ${_zram_saved_mb} МБ · Пересжато huge-страниц: ${_huge_reduced}")"
+  log_msg "Compacted ZRAM: ${_saved_mb} MB, available RAM $((_avail_before / 1024)) -> ${_curmb} MB."
+  echo "OK=$(t "Đã thu gọn ZRAM được ${_saved_mb} MB. RAM khả dụng: ${_curmb} MB." "ZRAM compacted by ${_saved_mb} MB. Available RAM: ${_curmb} MB." "ZRAM 已缩减 ${_saved_mb} MB。可用内存：${_curmb} MB。" "ZRAM уплотнён на ${_saved_mb} МБ. Доступно ОЗУ: ${_curmb} МБ.")"
 }
 
 # =========================================================
-# 6. DỌN CACHE RÁC & LOG HỆ THỐNG (AN TOÀN 100%)
+# 7. DỌN CACHE APP & LOG LỖI CŨ
+# auto = gọi từ nút tối ưu nhanh: chỉ đụng tới cache app khi /data còn trống dưới 10%,
+# vì xóa cache lúc còn nhiều chỗ chỉ làm app phải tải lại.
 # =========================================================
 cmd_clean_cache() {
   load_config
+  _auto=0; [ "$1" = "auto" ] && _auto=1
   _mnt="$(detect_data_mount)"
   set -- $(get_fs_kb "$_mnt")
-  _avail_before="$3"
+  _tot_kb="$1"; _avail_before="$3"
+  _low=0
+  [ "$_tot_kb" -gt 0 ] && [ "$_avail_before" -lt $((_tot_kb / 10)) ] && _low=1
 
+  # Log lỗi cũ hơn 1 ngày. Log mới giữ lại để còn tra lỗi.
   _log_files=0
-  _ext_dirs=0
-
-  # v2.6.1: Smart trim — chỉ gọi pm trim-caches khi /data trống < 10%, và chỉ xóa cache app vừa đủ
-  # để đạt 15% trống (thay vì xóa sạch cache nội bộ của mọi app → app phải tạo lại, tốn ghi UFS).
-  _trim_note=0
-  _tot_kb="$1"; _fre_kb="$3"
-  case "$_tot_kb$_fre_kb" in ''|*[!0-9]*) _tot_kb=0; _fre_kb=0 ;; esac
-  if [ "$_tot_kb" -gt 0 ] && command -v pm >/dev/null 2>&1; then
-    _low_kb=$((_tot_kb / 100 * 10))
-    if [ "$_fre_kb" -lt "$_low_kb" ]; then
-      _tgt_kb=$((_tot_kb / 100 * 15))
-      pm trim-caches "${_tgt_kb}K" >/dev/null 2>&1 && _trim_note=1
-    fi
-  fi
-
-  _ext_base=""
-  if [ -d /data/media/0/Android/data ]; then
-    _ext_base="/data/media/0/Android/data"
-  elif [ -d /sdcard/Android/data ]; then
-    _ext_base="/sdcard/Android/data"
-  fi
-  if [ -n "$_ext_base" ]; then
-    for _cdir in "$_ext_base"/*/cache; do
-      [ -d "$_cdir" ] || continue
-      [ -L "$_cdir" ] && continue
-      _had_item=0
-      for _item in "$_cdir"/* "$_cdir"/.[!.]*; do
-        [ -e "$_item" ] || [ -L "$_item" ] || continue
-        rm -rf "$_item" 2>/dev/null && _had_item=1
-      done
-      [ "$_had_item" = "1" ] && _ext_dirs=$((_ext_dirs + 1))
-    done
-  fi
-
   for _ldir in /data/tombstones /data/anr /data/system/dropbox /data/vendor/tombstones; do
     [ -d "$_ldir" ] || continue
-    for _f in "$_ldir"/*; do
-      if [ -f "$_f" ] && [ ! -L "$_f" ]; then
-        rm -f "$_f" 2>/dev/null && _log_files=$((_log_files + 1))
-      fi
-    done
+    _n="$(find "$_ldir" -maxdepth 1 -type f -mtime +1 -print -delete 2>/dev/null | wc -l | tr -d ' ')"
+    _log_files=$((_log_files + ${_n:-0}))
   done
+
+  _cache_files=0
+  if [ "$_auto" = "0" ] || [ "$_low" = "1" ]; then
+    _ext_base=""
+    if [ -d /data/media/0/Android/data ]; then
+      _ext_base="/data/media/0/Android/data"
+    elif [ -d /sdcard/Android/data ]; then
+      _ext_base="/sdcard/Android/data"
+    fi
+    if [ -n "$_ext_base" ]; then
+      for _cdir in "$_ext_base"/*/cache; do
+        [ -d "$_cdir" ] && [ ! -L "$_cdir" ] || continue
+        # Chỉ xóa file cũ hơn 1 ngày, giữ nguyên thư mục: file app đang dùng dở không bị mất
+        _n="$(find "$_cdir" -type f -mtime +1 -print -delete 2>/dev/null | wc -l | tr -d ' ')"
+        _cache_files=$((_cache_files + ${_n:-0}))
+      done
+    fi
+  fi
+  # Sắp hết chỗ: nhờ Android tự xóa bớt cache app, vừa đủ để còn trống 15%
+  if [ "$_low" = "1" ] && command -v pm >/dev/null 2>&1; then
+    pm trim-caches "$((_tot_kb / 100 * 15))K" >/dev/null 2>&1
+  fi
 
   sync
   sleep 1
   set -- $(get_fs_kb "$_mnt")
-  _avail_after="$3"
-  _freed_kb=$((_avail_after - _avail_before))
-  [ "$_freed_kb" -lt 0 ] && _freed_kb=0
-  _freed_mb=$((_freed_kb / 1024))
+  _freed_mb=$((($3 - _avail_before) / 1024))
+  [ "$_freed_mb" -lt 0 ] && _freed_mb=0
+  _free_gb=$(($3 / 1048576))
 
+  load_state
   LAST_CLEAN_TIME="$(now_str)"
   save_state
-  log_msg "Safe cache & crash log clean: freed ~${_freed_mb} MB (${_ext_dirs} ext cache dirs, ${_log_files} crash/log files, smart_trim=${_trim_note})."
-  echo "OK=$(t "Đã dọn an toàn ~${_freed_mb} MB trống thêm · ${_ext_dirs} app cache ngoài · ${_log_files} file crash/log hệ thống." "Safely freed ~${_freed_mb} MB · ${_ext_dirs} external cache dirs · ${_log_files} crash/log files." "已安全释放约 ${_freed_mb} MB · ${_ext_dirs} 个外部缓存目录 · ${_log_files} 个崩溃/日志文件。" "Безопасно очищено ~${_freed_mb} МБ · ${_ext_dirs} внешн. кэшей · ${_log_files} логов/крашей.")"
+  log_msg "Cleaned: ~${_freed_mb} MB, ${_cache_files} old app cache files, ${_log_files} old crash logs (low_space=$_low)."
+  if [ "$_auto" = "1" ] && [ "$_low" = "0" ]; then
+    echo "OK=$(t "Đã xóa ${_log_files} log lỗi cũ. Bộ nhớ còn trống ${_free_gb} GB nên giữ nguyên cache app." "Deleted ${_log_files} old crash logs. ${_free_gb} GB is free, so app caches were kept." "已删除 ${_log_files} 个旧崩溃日志。剩余 ${_free_gb} GB，保留应用缓存。" "Удалено старых краш-логов: ${_log_files}. Свободно ${_free_gb} ГБ, кэш приложений сохранён.")"
+  elif [ "$_cache_files$_log_files" = "00" ] && [ "$_low" = "0" ]; then
+    echo "OK=$(t "Không có cache app hay log lỗi nào cũ hơn 1 ngày để dọn." "No app cache files or crash logs older than 1 day to clean." "没有超过 1 天的应用缓存或崩溃日志可清理。" "Нет кэша приложений и краш-логов старше 1 дня.")"
+  else
+    echo "OK=$(t "Đã dọn khoảng ${_freed_mb} MB: ${_cache_files} file cache app và ${_log_files} log lỗi, đều cũ hơn 1 ngày." "Freed about ${_freed_mb} MB: ${_cache_files} app cache files and ${_log_files} crash logs, all older than 1 day." "已释放约 ${_freed_mb} MB：${_cache_files} 个应用缓存文件、${_log_files} 个崩溃日志（均早于 1 天）。" "Освобождено около ${_freed_mb} МБ: файлов кэша ${_cache_files}, краш-логов ${_log_files}, все старше 1 дня.")"
+  fi
 }
 
 # =========================================================
-# 7. FSTRIM + F2FS GC BURST AN TOÀN (TỰ KHÔI PHỤC gc_urgent=0)
+# 8. TRIM & GOM PHÂN MẢNH F2FS
+# Tham số: số giây gom tối đa. Dừng sớm khi không gom thêm được. Luôn trả gc_urgent về 0.
 # =========================================================
 cmd_trim_f2fs() {
   load_config
+  _gc_max="$1"
+  case "$_gc_max" in ''|*[!0-9]*) _gc_max=45 ;; esac
+  recover_gc
   _f2fs="$(detect_f2fs_dev)"
-  _f2fs_dir="/sys/fs/f2fs/$_f2fs"
+  _fd="/sys/fs/f2fs/$_f2fs"
 
-  _dirty_before=0; _free_before=0
-  if [ -n "$_f2fs" ] && [ -d "$_f2fs_dir" ]; then
-    _dirty_before="$(read_node "$_f2fs_dir/dirty_segments" || echo 0)"
-    _free_before="$(read_node "$_f2fs_dir/free_segments" || echo 0)"
-  fi
-
-  _trim_method="none"
-  if command -v sm >/dev/null 2>&1; then
-    sm fstrim >/dev/null 2>&1 && _trim_method="sm fstrim"
-  fi
-  if [ "$_trim_method" = "none" ] && command -v fstrim >/dev/null 2>&1; then
-    fstrim /data >/dev/null 2>&1 && _trim_method="fstrim /data"
-  fi
-
-  _gc_ran=0
-  if [ -n "$_f2fs" ] && [ -w "$_f2fs_dir/gc_urgent" ]; then
-    _orig_sleep="$(read_node "$_f2fs_dir/gc_urgent_sleep_time" || echo 50)"
-    _cleanup_gc() {
-      write_node "$_f2fs_dir/gc_urgent" 0
-      write_node "$_f2fs_dir/gc_urgent_sleep_time" "$_orig_sleep"
+  _gc_ran=0; _dirty_before=0; _free_before=0; _dirty_after=0; _free_after=0
+  if [ -n "$_f2fs" ] && [ -w "$_fd/gc_urgent" ] && [ ! -f "$GC_MARK" ]; then
+    _dirty_before="$(read_node "$_fd/dirty_segments" || echo 0)"
+    _free_before="$(read_node "$_fd/free_segments" || echo 0)"
+    _orig_sleep="$(read_node "$_fd/gc_urgent_sleep_time")"
+    _stop_gc() {
+      write_node "$_fd/gc_urgent" 0
+      [ -n "$_orig_sleep" ] && write_node "$_fd/gc_urgent_sleep_time" "$_orig_sleep"
+      rm -f "$GC_MARK"
     }
-    trap '_cleanup_gc; exit 130' INT TERM HUP
-    write_node "$_f2fs_dir/gc_urgent_sleep_time" 50
-    write_node "$_f2fs_dir/gc_urgent" 1 && _gc_ran=1
-    sleep 6
-    _cleanup_gc
+    trap '_stop_gc; exit 130' INT TERM HUP
+    ensure_dirs
+    echo "$(current_boot) $$ $_f2fs $_orig_sleep" > "$GC_MARK"
+    write_node "$_fd/gc_urgent_sleep_time" 50
+    write_node "$_fd/gc_urgent" 1 && _gc_ran=1
+    # Tiến độ = số đoạn trống tăng hoặc số đoạn dở dang giảm
+    _t=0; _still=0; _prev=$((_free_before - _dirty_before))
+    while [ "$_t" -lt "$_gc_max" ]; do
+      sleep 3
+      _t=$((_t + 3))
+      _now=$(( $(read_node "$_fd/free_segments" || echo 0) - $(read_node "$_fd/dirty_segments" || echo 0) ))
+      if [ "$_now" -gt "$_prev" ]; then _still=0; else _still=$((_still + 1)); fi
+      [ "$_still" -ge 4 ] && break
+      _prev="$_now"
+    done
+    _stop_gc
     trap - INT TERM HUP
+    # Đoạn vừa gom chỉ được tính là trống sau khi F2FS ghi điểm kiểm tra
+    sync
+    _dirty_after="$(read_node "$_fd/dirty_segments" || echo 0)"
+    _free_after="$(read_node "$_fd/free_segments" || echo 0)"
   fi
 
-  _dirty_after=0; _free_after=0
-  if [ -n "$_f2fs" ] && [ -d "$_f2fs_dir" ]; then
-    _dirty_after="$(read_node "$_f2fs_dir/dirty_segments" || echo 0)"
-    _free_after="$(read_node "$_f2fs_dir/free_segments" || echo 0)"
+  # sm fstrim chỉ gửi yêu cầu, hệ thống TRIM ngầm; vì vậy không báo là đã xong
+  _trim=0
+  if command -v sm >/dev/null 2>&1 && sm fstrim >/dev/null 2>&1; then
+    _trim=1
+  elif command -v fstrim >/dev/null 2>&1 && fstrim /data >/dev/null 2>&1; then
+    _trim=1
   fi
 
-  _dirty_diff=$((_dirty_before - _dirty_after))
-  _free_diff=$((_free_after - _free_before))
-
+  _gain_mb=$(( (_free_after - _free_before) * 2 ))
+  [ "$_gain_mb" -lt 0 ] && _gain_mb=0
+  # Đọc lại trạng thái ngay trước khi ghi: trong lúc gom có thể chế độ đã được đổi
+  load_state
   LAST_TRIM_TIME="$(now_str)"
   save_state
-  log_msg "FSTRIM ($_trim_method) & F2FS GC ($_f2fs, ran=$_gc_ran): dirty $_dirty_before->$_dirty_after, free $_free_before->$_free_after."
-  echo "OK=$(t "TRIM (${_trim_method}) & F2FS GC xong · Dirty segs: ${_dirty_before} → ${_dirty_after} (giảm ${_dirty_diff}) · Free segs: ${_free_before} → ${_free_after} (+${_free_diff})" "TRIM (${_trim_method}) & F2FS GC done · Dirty segs: ${_dirty_before} → ${_dirty_after} (-${_dirty_diff}) · Free segs: ${_free_before} → ${_free_after} (+${_free_diff})" "TRIM（${_trim_method}）与 F2FS GC 完成 · 脏段：${_dirty_before} → ${_dirty_after}（减少 ${_dirty_diff}）· 空闲段：+${_free_diff}" "TRIM (${_trim_method}) и F2FS GC готовы · Грязные сегм.: ${_dirty_before} → ${_dirty_after} (-${_dirty_diff}) · Свободные: +${_free_diff}")"
+  log_msg "F2FS GC ($_f2fs, ran=$_gc_ran, ${_t:-0}s): dirty $_dirty_before->$_dirty_after, free $_free_before->$_free_after. TRIM requested=$_trim."
+  if [ "$_gc_ran" = "0" ] && [ "$_trim" = "0" ]; then
+    echo "WARN=$(t 'Máy không cho gom F2FS và không nhận lệnh TRIM.' 'This device allows neither F2FS cleanup nor TRIM.' '设备不支持 F2FS 整理，也不接受 TRIM。' 'Устройство не поддерживает ни сборку F2FS, ни TRIM.')"
+    return 0
+  fi
+  if [ "$_gc_ran" = "1" ] && [ "$_gain_mb" = "0" ]; then
+    _m1="$(t "F2FS chưa gom thêm được gì trong ${_t} giây." "F2FS had nothing more to gather in ${_t} s." "${_t} 秒内 F2FS 没有可整理的空间。" "За ${_t} с F2FS больше ничего не собрала.")"
+  elif [ "$_gc_ran" = "1" ]; then
+    _m1="$(t "Đã gom thêm ${_gain_mb} MB vùng trống liền trong ${_t} giây." "Gathered ${_gain_mb} MB of contiguous free space in ${_t} s." "${_t} 秒内整理出 ${_gain_mb} MB 连续空闲空间。" "За ${_t} с собрано ${_gain_mb} МБ непрерывного места.")"
+  else
+    _m1="$(t 'Không gom được F2FS.' 'F2FS cleanup did not run.' '未执行 F2FS 整理。' 'Сборка F2FS не выполнена.')"
+  fi
+  if [ "$_trim" = "1" ]; then
+    _m2="$(t 'Đã yêu cầu hệ thống TRIM, việc này chạy ngầm.' 'TRIM was requested and runs in the background.' '已请求 TRIM，将在后台运行。' 'Запрошен TRIM, он идёт в фоне.')"
+  else
+    _m2="$(t 'Hệ thống không nhận lệnh TRIM.' 'The system did not accept TRIM.' '系统未接受 TRIM。' 'Система не приняла TRIM.')"
+  fi
+  echo "OK=$_m1 $_m2"
 }
 
 # =========================================================
-# 8. DỌN RÁC ODEX/ART MỒ CÔI (AN TOÀN BỘ NHỚ)
+# 9. DỌN FILE BIÊN DỊCH ART THỪA
 # =========================================================
 cmd_art_cleanup() {
   load_config
-  if command -v pm >/dev/null 2>&1; then
-    _out="$(pm art cleanup 2>&1)"
-    if [ $? -eq 0 ]; then
-      log_msg "Ran pm art cleanup."
-      echo "OK=$(t 'Đã dọn sạch các tệp biên dịch ART/ODEX thừa an toàn.' 'Cleaned orphaned ART/ODEX compilation artifacts safely.' '已安全清理残留的 ART/ODEX 编译文件。' 'Лишние файлы компиляции ART/ODEX безопасно очищены.')"
-      return 0
-    fi
+  if command -v pm >/dev/null 2>&1 && pm art cleanup >/dev/null 2>&1; then
+    log_msg "Ran pm art cleanup."
+    echo "OK=$(t 'Đã xóa các file biên dịch ART không còn dùng.' 'Removed unused ART compilation files.' '已删除不再使用的 ART 编译文件。' 'Неиспользуемые файлы компиляции ART удалены.')"
+    return 0
   fi
-  echo "WARN=$(t "Thiết bị hoặc phiên bản Android không hỗ trợ 'pm art cleanup'." "This device/Android version does not support 'pm art cleanup'." "当前设备或系统版本不支持 pm art cleanup。" "Устройство или версия Android не поддерживает 'pm art cleanup'.")"
+  echo "WARN=$(t "Android trên máy này không có lệnh 'pm art cleanup'." "Android on this device has no 'pm art cleanup'." "本机 Android 不支持 pm art cleanup。" "В этой версии Android нет 'pm art cleanup'.")"
 }
 
 # =========================================================
-# 9. TỐI ƯU NHANH TOÀN DIỆN (ACTION.SH & WEBUI)
+# 10. TỐI ƯU NHANH (NÚT ACTION & WEBUI)
 # =========================================================
 cmd_quick_all() {
   load_config
-  echo "============================================"
-  echo "  RAM & Storage Optimizer v${MOD_VER} (@huyzxr)"
-  echo "  $(t 'Chế độ' 'Profile' '当前模式' 'Профиль'): ${PROFILE} · MGLRU=${MGLRU} VMA_RA_OFF=${VMA_RA_OFF}"
-  echo "============================================"
-  echo "[1/4] $(t "Đồng bộ cấu hình RAM & Bộ nhớ (${PROFILE})..." "Syncing RAM & Storage kernel tweaks (${PROFILE})..." "同步内存与存储内核参数（${PROFILE}）..." "Синхронизация параметров RAM и памяти (${PROFILE})...")"
-  cmd_apply --silent
-  echo "  -> $(t 'Đã đồng bộ RAM, MGLRU & UFS/F2FS.' 'Synced RAM, MGLRU & UFS/F2FS.' '已同步 RAM、MGLRU 与 UFS/F2FS。' 'Синхронизированы RAM, MGLRU и UFS/F2FS.')"
-  echo "[2/4] $(t 'Giải phóng & nén RAM / ZRAM...' 'Boosting & compacting RAM / ZRAM...' '释放并压缩 RAM / ZRAM...' 'Очистка и сжатие ОЗУ / ZRAM...')"
-  _r1="$(cmd_boost_ram)"
-  echo "  -> ${_r1#OK=}"
-  echo "[3/4] $(t 'Dọn cache rác & file crash/log an toàn...' 'Cleaning app cache & crash logs safely...' '安全清理应用缓存与崩溃日志...' 'Безопасная очистка кэша и краш-логов...')"
-  _r2="$(cmd_clean_cache)"
-  echo "  -> ${_r2#OK=}"
-  echo "[4/4] $(t 'Chạy FSTRIM & F2FS GC tối ưu UFS...' 'Running FSTRIM & F2FS GC...' '执行 FSTRIM 与 F2FS 垃圾回收...' 'Выполнение FSTRIM и F2FS GC...')"
-  _r3="$(cmd_trim_f2fs)"
-  echo "  -> ${_r3#OK=}"
-  echo "============================================"
-  echo "$(t 'Hoàn tất tối ưu toàn diện!' 'All-in-one optimization complete!' '一键全面优化已完成！' 'Комплексная оптимизация завершена!')"
-  echo "============================================"
+  echo "RAM & Storage Optimizer v${MOD_VER}"
+  echo "$(t 'Chế độ' 'Profile' '模式' 'Профиль'): $(prof_name)"
+  echo ""
+  _r="$(cmd_apply)"
+  echo "[1/4] ${_r#*=}"
+  _r="$(cmd_boost_ram)"
+  echo "[2/4] ${_r#*=}"
+  _r="$(cmd_clean_cache auto)"
+  echo "[3/4] ${_r#*=}"
+  _r="$(cmd_trim_f2fs 9)"
+  echo "[4/4] ${_r#*=}"
 }
 
 # =========================================================
-# 10. XUẤT TRẠNG THÁI TRỰC TIẾP (KEY=VALUE CHO WEBUI)
+# 11. XUẤT TRẠNG THÁI (KEY=VALUE CHO WEBUI)
 # =========================================================
+# Các mục đang khác với giá trị mà chế độ hiện tại cần (bị hệ thống hoặc module khác đổi lại)
+find_drift() {
+  _dr=""
+  _chk() {
+    [ -n "$2" ] && [ -e "$1" ] || return 0
+    [ "$(read_node "$1")" = "$2" ] || _dr="${_dr:+$_dr, }${1##*/}"
+  }
+  _chk $VM/vfs_cache_pressure "$P_VFS"
+  _chk $VM/dirty_ratio "$P_DIRTY"
+  _chk $VM/dirty_background_ratio "$P_DIRTY_BG"
+  _chk $VM/min_free_kbytes "$P_MINFREE"
+  _chk $VM/watermark_scale_factor "$P_WMSCALE"
+  if [ -e "$MEMCG/apps/memory.swappiness" ]; then
+    [ -n "$STK_APPS_SWAP" ] && _chk $MEMCG/apps/memory.swappiness "${P_SWAP:-$STK_APPS_SWAP}"
+  else
+    _chk $VM/swappiness "${P_SWAP:-$STK_SWAPPINESS}"
+  fi
+  if [ -n "$STK_MGLRU_EN" ] && [ -e "$LRU/enabled" ]; then
+    _w="$MGLRU"; [ "$PROFILE" = "stock" ] && _w="auto"
+    if [ "$_w" = "auto" ]; then _w=0; mglru_is_on "$STK_MGLRU_EN" && _w=1; fi
+    _n=0; mglru_is_on "$(read_node "$LRU/enabled")" && _n=1
+    [ "$_n" = "$_w" ] || _dr="${_dr:+$_dr, }MGLRU"
+  fi
+  out "$_dr"
+}
+
 cmd_status() {
   _lite=0
   [ "$1" = "lite" ] && _lite=1
   load_config
+  load_state
+  recover_gc
   read_meminfo
   read_zram_mm
   detect_cpu_policies
@@ -1173,6 +1524,14 @@ cmd_status() {
     _mglru_en="$(read_node /sys/kernel/mm/lru_gen/enabled)"
     _mglru_ttl="$(read_node /sys/kernel/mm/lru_gen/min_ttl_ms || echo 0)"
   fi
+  _mglru_stock=""
+  _sm="$(snap_get STK_MGLRU_EN)"
+  if [ -n "$_sm" ]; then
+    if mglru_is_on "$_sm"; then _mglru_stock=1; else _mglru_stock=0; fi
+  fi
+
+  # swappiness mà app thật sự nhận
+  _app_swap="$(read_node $MEMCG/apps/memory.swappiness || read_node $VM/swappiness)"
 
   _pgscan_k=0; _pgsteal_k=0; _pgscan_d=0; _pgsteal_d=0; _compact_stall=0
   while read -r _k _v; do
@@ -1185,19 +1544,31 @@ cmd_status() {
     esac
   done < /proc/vmstat 2>/dev/null
 
+  # Số lần luồng giao diện phải chờ cấp RAM, tính từ lúc áp dụng chế độ đang dùng
+  _boot="$(current_boot)"
+  _st_avail=0; _st_16=""; _st_33=""; _st_sec=""
+  if read_stalls && [ -n "$ST_16" ] && [ "$ST_BOOT" = "$_boot" ]; then
+    _st_avail=1
+    _st_16=$((S_16 - ST_16)); _st_33=$((S_33 - ST_33))
+    _st_sec=$(($(uptime_s) - ST_UP))
+  fi
+  _applied=0
+  [ -n "$_boot" ] && [ "$APPLIED_BOOT" = "$_boot" ] && _applied=1
+  _sys_lang="$UI_L"
+  [ "$LANG_UI" = "auto" ] || _sys_lang="$(detect_sys_lang)"
+
   _mnt="$(detect_data_mount)"
   set -- $(get_fs_kb "$_mnt")
   _d_tot="$1"; _d_used="$2"; _d_avail="$3"; _d_pct="$4"
 
   _blks="$(detect_storage_blocks)"
   _fb="${_blks%% *}"
-  _ufs_scheds=""; _ufs_sched=""; _ufs_ra=""; _ufs_nr=""; _ufs_iostat=""
+  _ufs_scheds=""; _ufs_sched=""; _ufs_ra=""; _ufs_nr=""
   if [ -n "$_fb" ]; then
     _ufs_scheds="$(read_node "/sys/block/$_fb/queue/scheduler")"
     _ufs_sched="$(extract_bracketed "$_ufs_scheds")"
     _ufs_ra="$(read_node "/sys/block/$_fb/queue/read_ahead_kb")"
     _ufs_nr="$(read_node "/sys/block/$_fb/queue/nr_requests")"
-    _ufs_iostat="$(read_node "/sys/block/$_fb/queue/iostats")"
   fi
 
   _ufshc="$(detect_ufshc)"
@@ -1210,13 +1581,12 @@ cmd_status() {
   _f2fs="$(detect_f2fs_dev)"
   _dm_ra=""
   _f2fs_dirty=0; _f2fs_free=0; _f2fs_valid=0; _f2fs_main=0; _f2fs_ratio=0
-  _f2fs_iostat=""; _f2fs_gc_mode=""; _f2fs_discard=0
+  _f2fs_gc_mode=""; _f2fs_discard=0
   if [ -n "$_f2fs" ]; then
     _dm_ra="$(read_node "/sys/block/$_f2fs/queue/read_ahead_kb" || echo '')"
     _fd="/sys/fs/f2fs/$_f2fs"
     _f2fs_dirty="$(read_node "$_fd/dirty_segments" || echo 0)"
     _f2fs_free="$(read_node "$_fd/free_segments" || echo 0)"
-    _f2fs_iostat="$(read_node "$_fd/iostat_enable" || echo '')"
     _f2fs_gc_mode="$(read_node "$_fd/gc_mode" || echo '')"
     if [ -r "$_fd/status_lite" ]; then
       while IFS=': ' read -r _k _v _; do
@@ -1272,12 +1642,15 @@ cmd_status() {
 
   # Bản lite (WebUI tự làm mới định kỳ) bỏ qua lệnh gọi system_server; WebUI giữ giá trị lần đọc đầy đủ trước
   if [ "$_lite" = "0" ]; then
-    _am_cached="$(cmd device_config get activity_manager max_cached_processes 2>/dev/null | tr -d '\r\n')"
-    [ "$_am_cached" = "null" ] && _am_cached=""
-    _am_ranker="$(cmd device_config get activity_manager use_oom_re_ranking 2>/dev/null | tr -d '\r\n')"
-    [ "$_am_ranker" = "null" ] && _am_ranker=""
-    echo "AM_MAX_CACHED=$_am_cached"
-    echo "AM_OOM_RERANK=$_am_ranker"
+    load_snapshot
+    load_profile_params
+    echo "DRIFT=$(find_drift)"
+    echo "AM_MAX_CACHED=$(read_cached_limit)"
+    if [ "$(settings get global settings_enable_monitor_phantom_procs 2>/dev/null)" = "false" ]; then
+      echo "PHANTOM_OFF=1"
+    else
+      echo "PHANTOM_OFF=0"
+    fi
   fi
 
   cat <<EOF
@@ -1320,16 +1693,20 @@ ZRAM_MCOMP=$_zram_mcomp
 MGLRU_AVAIL=$_mglru_avail
 MGLRU_ENABLED=$_mglru_en
 MGLRU_MIN_TTL_MS=$_mglru_ttl
-VM_SWAPPINESS=$(read_node /proc/sys/vm/swappiness || echo '')
+MGLRU_STOCK=$_mglru_stock
+APPLIED=$_applied
+APP_SWAPPINESS=$_app_swap
+STALL_AVAIL=$_st_avail
+STALL_16=$_st_16
+STALL_33=$_st_33
+STALL_SEC=$_st_sec
 VM_VFS_CACHE=$(read_node /proc/sys/vm/vfs_cache_pressure || echo '')
 VM_DIRTY_RATIO=$(read_node /proc/sys/vm/dirty_ratio || echo '')
 VM_DIRTY_BG_RATIO=$(read_node /proc/sys/vm/dirty_background_ratio || echo '')
 VM_MIN_FREE_KB=$(read_node /proc/sys/vm/min_free_kbytes || echo '')
 VM_WATERMARK_SCALE=$(read_node /proc/sys/vm/watermark_scale_factor || echo '')
-VM_PAGE_CLUSTER=$(read_node /proc/sys/vm/page-cluster || echo '')
 VM_COMPACT_PROACT=$(read_node /proc/sys/vm/compaction_proactiveness || echo '')
-VM_STAT_INTERVAL=$(read_node /proc/sys/vm/stat_interval || echo '')
-SWAP_VMA_RA=$(read_node /sys/kernel/mm/swap/vma_ra_enabled || echo 'N/A')
+VM_PAGE_CLUSTER=$(read_node /proc/sys/vm/page-cluster || echo '')
 VM_PGSCAN_KSWAPD=$_pgscan_k
 VM_PGSTEAL_KSWAPD=$_pgsteal_k
 VM_PGSCAN_DIRECT=$_pgscan_d
@@ -1344,7 +1721,6 @@ UFS_SCHED=$_ufs_sched
 UFS_SCHEDS_AVAIL=$_ufs_scheds
 UFS_RA_KB=$_ufs_ra
 UFS_NR_REQ=$_ufs_nr
-UFS_IOSTATS=$_ufs_iostat
 UFS_WB_ON=$_wb_on
 UFS_WB_AVAIL_HEX=$_wb_avail
 F2FS_DEV=$_f2fs
@@ -1355,7 +1731,6 @@ F2FS_VALID_SEGS=$_f2fs_valid
 F2FS_MAIN_SEGS=$_f2fs_main
 F2FS_VALID_RATIO=$_f2fs_ratio
 F2FS_DISCARD_BLOCKS=$_f2fs_discard
-F2FS_IOSTAT=$_f2fs_iostat
 F2FS_GC_MODE=$_f2fs_gc_mode
 GPU_CUR_MHZ=$_gpu_cur
 GPU_MAX_MHZ=$_gpu_max
@@ -1370,10 +1745,8 @@ CPU_P7_MAX_MHZ=$_p7_max_mhz
 CPU_P7_HWMAX_MHZ=$_p7_hw_mhz
 CFG_PROFILE=$PROFILE
 CFG_LANG_UI=$LANG_UI
-SYS_LANG=$(detect_sys_lang)
+SYS_LANG=$_sys_lang
 CFG_MGLRU=$MGLRU
-CFG_VMA_RA_OFF=$VMA_RA_OFF
-CFG_OOM_RANKER=$OOM_RANKER
 CFG_PHANTOM_FIX=$PHANTOM_FIX
 CFG_IO_SCHED=$IO_SCHED
 CFG_ZRAM_CUSTOM=$ZRAM_CUSTOM
@@ -1386,16 +1759,18 @@ EOF
 }
 
 cmd_get_log() {
-  if [ -f "$LOG_FILE" ]; then
+  load_config
+  if [ -s "$LOG_FILE" ]; then
     tail -n 60 "$LOG_FILE" 2>/dev/null
   else
-    echo "(Chưa có nhật ký hoạt động)"
+    t '(Chưa có nhật ký)' '(No log entries yet)' '（暂无日志）' '(Журнал пуст)'
   fi
 }
 
 cmd_clear_log() {
+  load_config
   rm -f "$LOG_FILE" 2>/dev/null || true
-  echo "OK=Đã xóa nhật ký."
+  echo "OK=$(t 'Đã xóa nhật ký.' 'Log cleared.' '日志已清空。' 'Журнал очищен.')"
 }
 
 # =========================================================
@@ -1405,6 +1780,7 @@ case "$1" in
   status)          cmd_status "$2" ;;
   snapshot)        cmd_snapshot ;;
   apply)           shift; cmd_apply "$@" ;;
+  restore_kernel)  cmd_restore_kernel ;;
   set_config)      shift; cmd_set_config "$1" "$2" ;;
   apply_zram_boot) cmd_apply_zram boot ;;
   apply_zram)      cmd_apply_zram manual ;;
@@ -1416,7 +1792,7 @@ case "$1" in
   get_log)         cmd_get_log ;;
   clear_log)       cmd_clear_log ;;
   *)
-    echo "Usage: $0 {status [lite]|snapshot|apply [profile]|set_config <k> <v>|apply_zram|boost_ram|clean_cache|trim_f2fs|art_cleanup|quick_all|get_log|clear_log}"
+    echo "Usage: $0 {status [lite]|snapshot|apply [profile]|restore_kernel|set_config <k> <v>|apply_zram|boost_ram|clean_cache|trim_f2fs|art_cleanup|quick_all|get_log|clear_log}"
     exit 1
     ;;
 esac

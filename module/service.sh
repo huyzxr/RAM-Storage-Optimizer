@@ -1,31 +1,34 @@
 #!/system/bin/sh
-# service.sh — Tự động áp dụng tối ưu sau khi khởi động (@huyzxr)
-# Không chạy daemon nền vĩnh viễn -> 0% hao pin, 0 KB tốn RAM nền.
+# service.sh — Áp dụng lại chế độ đã chọn sau mỗi lần khởi động (@huyzxr)
+# Chạy xong là thoát, không để lại tiến trình nào chạy ngầm.
 
 MODDIR="${0%/*}"
 ENGINE="$MODDIR/bin/ramopt.sh"
-
-# Chờ hệ thống khởi động hoàn tất (tối đa 120 giây)
-i=0
-while [ "$(getprop sys.boot_completed 2>/dev/null)" != "1" ] && [ "$i" -lt 60 ]; do
-  sleep 2
-  i=$((i + 1))
-done
-
-# Chờ thêm để OriginOS / vendor post_boot hoàn tất thiết lập ZRAM & I/O gốc
-sleep 15
-
 [ -x "$ENGINE" ] || chmod 0755 "$ENGINE" 2>/dev/null
 
-# 1. Chụp thông số gốc hệ thống (chỉ chạy đúng 1 lần duy nhất nếu chưa có)
-"$ENGINE" snapshot >/dev/null 2>&1
+# Chờ tới khi điều kiện đúng, tối đa $1 lần, mỗi lần cách nhau 2 giây
+wait_for() {
+  _n="$1"; shift
+  while [ "$_n" -gt 0 ] && ! "$@"; do
+    sleep 2
+    _n=$((_n - 1))
+  done
+}
+booted()   { [ "$(getprop sys.boot_completed 2>/dev/null)" = "1" ]; }
+# Sau khởi động mềm, sys.boot_completed vẫn là 1 từ lần trước dù Android chưa lên lại
+android_up() { settings get global device_provisioned >/dev/null 2>&1; }
 
-# 2. Áp dụng cấu hình tối ưu hiện tại
+wait_for 150 booted
+# Chờ kịch bản khởi động của hãng đặt xong thông số gốc (RAM, ZRAM, I/O)
+sleep 15
+wait_for 60 android_up
+
+# Lưu thông số gốc của lần khởi động này rồi áp dụng chế độ đang chọn
 "$ENGINE" apply >/dev/null 2>&1
 
-# 3. Áp dụng cấu hình ZRAM tùy chỉnh (nếu người dùng bật ZRAM_CUSTOM=1)
+# ZRAM riêng: chỉ chạy khi người dùng đã bật trong WebUI
 "$ENGINE" apply_zram_boot >/dev/null 2>&1
 
-# 4. Kiểm tra đồng bộ lại một lần nữa sau 20 giây đề phòng service hãng ghi đè muộn
+# Kiểm tra lại một lần, phòng khi hãng ghi đè muộn. Giá trị nào còn đúng thì không ghi lại.
 sleep 20
 "$ENGINE" apply --silent >/dev/null 2>&1

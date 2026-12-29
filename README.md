@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.6.3 iOS Liquid Glass Banner" width="100%" />
+  <img src="assets/banner.svg" alt="RAM & Storage Optimizer v2.7.0 iOS Liquid Glass Banner" width="100%" />
 
   <br/><br/>
 
@@ -15,8 +15,8 @@
 
   <br/>
 
-  **[🌐 Trang Giới Thiệu & Demo WebUI iOS v2.6.3](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
-  **[⬇️ Tải Module (.zip) v2.6.3](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.3/RAM_Storage_Optimizer_v2.6.3_huyzxr.zip)** ·
+  **[🌐 Trang Giới Thiệu & Demo WebUI iOS v2.7.0](https://huyzxr.github.io/RAM-Storage-Optimizer/)** ·
+  **[⬇️ Tải Module (.zip) v2.7.0](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.7.0/RAM_Storage_Optimizer_v2.7.0_huyzxr.zip)** ·
   **[📜 Changelog](CHANGELOG.md)**
 
 </div>
@@ -25,78 +25,77 @@
 
 ## Giới thiệu
 
-**RAM & Storage Optimizer v2.6.3** là module root đa ngôn ngữ (**Tiếng Việt · English · 简体中文 · Русский**) dành cho **KernelSU / KernelSU Next / APatch / Magisk**, trang bị **WebUI phong cách iOS 18 / 26 Liquid Glass (hỗ trợ cả Sáng & Tối tự động)** và tập trung **100% thuần tối ưu RAM (MGLRU, Zero-Stall VM, CacheOomRanker, ZRAM, giám sát RAM mở rộng UFS WB/ZHP)** cùng **Bộ nhớ lưu trữ (UFS 4.0, F2FS GC/TRIM, dọn rác an toàn)** ở cấp độ nhân Linux (`GKI 6.1+`).
+**RAM & Storage Optimizer v2.7.0** là module root đa ngôn ngữ (**Tiếng Việt · English · 简体中文 · Русский**) dành cho **KernelSU / KernelSU Next / APatch / Magisk**, trang bị **WebUI phong cách iOS 18 / 26 Liquid Glass (hỗ trợ cả Sáng & Tối tự động)**. Module chỉ tập trung vào **RAM (giữ sẵn RAM trống cho giao diện, swappiness đúng nhóm app, ZRAM, giám sát RAM mở rộng UFS WB/ZHP)** và **bộ nhớ lưu trữ (gom F2FS, TRIM, dọn rác an toàn)** ở cấp độ nhân Linux (`GKI 6.1+`).
 
-- **Thuần RAM & Bộ nhớ — 0 can thiệp ngoài phạm vi**: Không chạm vào CPU WALT, GPU KGSL, TCP mạng, Animation Scale hay biên dịch ART — tuyệt đối không gây nóng máy, hao pin hay xung đột ROM.
+- **Chỉ đổi những gì có lý do**: MGLRU, THP, bộ lập lịch I/O và đọc trước giữ nguyên theo máy. Mỗi giá trị được đọc lại sau khi ghi để chắc hệ thống đã nhận.
+- **Thuần RAM & Bộ nhớ**: Không chạm vào CPU WALT, GPU KGSL, TCP mạng, Animation Scale hay biên dịch ART.
 - **Zero Daemon**: Ghi thông số lúc khởi động rồi thoát sạch, **0 tiến trình chạy nền**.
 - **0% xung đột** khi dùng song song với module hiệu năng **[Snapdragon Perf & Game Engine](https://github.com/huyzxr/Snapdragon-Perf-Engine)** của `@huyzxr`.
 
 ---
 
+## Mới trong v2.7.0 — Sửa Lỗi Lõi & Chỉ Đổi Những Gì Có Lý Do
+
+- **swappiness giờ mới tới được app**: bản cũ ghi `vm.swappiness`, nhưng Android xếp app vào các nhóm `/dev/memcg/apps/*` có mức riêng. Nay chế độ Đa nhiệm đặt thẳng vào nhóm app.
+- **Giữ sẵn nhiều RAM trống hơn**: `watermark_scale_factor` là `150 / 120 / 200` (Cân bằng / Đa nhiệm / Gaming), nhằm để giao diện ít phải đứng chờ dọn RAM. Vì vậy "RAM khả dụng" trên máy 12 GB hiển thị thấp hơn khoảng 0,3–0,4 GB; đó là phần giữ sẵn, không phải mất RAM.
+- **Trả về mức của hãng**: MGLRU, THP, đọc trước (read-ahead) và hàng đợi I/O. Muốn dùng MGLRU thì bật trong WebUI.
+- **Không còn báo "OK" sai**: giá trị nào hệ thống không nhận thì WebUI nêu tên.
+- **Khôi phục gốc đúng hơn**: thông số gốc được chụp lại mỗi lần kernel khởi động; gỡ module trả đúng những gì module đã đổi.
+- **ZRAM riêng, gom F2FS và dọn cache an toàn hơn**: không dựng được ZRAM mới thì dựng lại như cũ; gom F2FS tối đa 45 giây và dừng sớm khi xong; chỉ xóa cache cũ hơn 1 ngày.
+- **Đếm số lần giao diện phải chờ RAM** (≥16 ms, ≥33 ms) ngay dưới phần chọn chế độ, để bạn tự so các chế độ *(cần kernel có bộ đếm này, như vivo / iQOO)*.
+- Bỏ hai công tắc không có tác dụng: `CacheOomRanker` và Swap VMA Readahead.
+
+> Đã thử bằng mô phỏng cho máy 6–24 GB RAM và chạy khô (chỉ in ra, không ghi) trên V2352A. Mức giảm khựng so với v2.6.3 chưa được đo.
+
 ## Mới trong v2.6.3 — WebUI Nhẹ Hơn & Công Tắc Áp Dụng Riêng Từng Tính Năng
 
-- **Công tắc làm đúng việc, báo đúng tên**: bật/tắt một tính năng chỉ áp dụng tính năng đó. Trước đây mỗi lần gạt là chạy lại cả chế độ và báo "Đã áp dụng chế độ balanced". Nếu hệ thống không nhận thay đổi, WebUI báo rõ.
+- **Công tắc làm đúng việc, báo đúng tên**: bật/tắt một tính năng chỉ áp dụng tính năng đó, thay vì chạy lại cả chế độ.
 - **WebUI nhẹ hơn**: đọc thông số nhanh hơn khoảng 3 lần (`517 → 173 ms`, `409 → 111` tiến trình mỗi lần, đo trên Snapdragon 8s Gen 3), tự làm mới mỗi 10 giây, hoãn khi đang cuộn, bỏ hiệu ứng làm mờ phải vẽ lại khi cuộn.
-- **Tự gửi lại lệnh & báo lỗi ở đầu trang**: SukiSU Nova bỏ qua lệnh gửi quá sớm khi trang vừa mở; nay WebUI gửi lại sau khoảng 1 giây (trước phải đợi 5 giây).
+- **Tự gửi lại lệnh & báo lỗi ở đầu trang**: SukiSU Nova bỏ qua lệnh gửi quá sớm khi trang vừa mở; WebUI gửi lại sau khoảng 1 giây.
 - **KernelSU / APatch**: tự chuyển sang `ksu.spawn` khi nhận thấy `ksu.exec` làm đứng giao diện *(mới thử bằng mô phỏng, chưa thử trên máy thật)*.
 
-## Mới trong v2.6.1 — Low-Churn: Ít Swap Liên Tục, Boost RAM Không Phản Tác Dụng
-
-- **Đa nhiệm (≥10 / 8 / <8 GB)**: `swappiness 90/105/115 → 70/85/100`, `max_cached 256/160 → 160/128` — ZRAM không còn nén/giải nén liên tục (đo thực tế: ~2,5 MB/s swap-out không nghỉ ở v2.6.0), bớt việc cho CPU (có thể giúp giảm hao pin, chưa đo) mà vẫn giữ nhiều app nền.
-- **Gaming**: `swappiness 30 → 60` *(≥10 GB)* / `50` — không ưu tiên xả cache texture/asset của game, giảm load lại map.
-- **`dm-*` read-ahead `256 → 128 KB`** cho Cân bằng & Đa nhiệm (mở app chủ yếu là đọc ngẫu nhiên, tránh nạp thừa page cache khi RAM căng). Gaming giữ 256 KB.
-- **Boost RAM**: bỏ `drop_caches=3` (xóa page cache vốn đã tính trong MemAvailable → app mở lại chậm hơn) và `compact_memory=1` (gây khựng). Nay chỉ nén lại trang huge của ZRAM + `zram compact`.
-- **Smart Trim**: chỉ gọi `pm trim-caches` khi `/data` trống < 10% và chỉ dọn đủ tới 15% trống, thay vì xóa sạch cache nội bộ của mọi app.
-
-## Mới trong v2.6.0 — Chống Khựng Mở App, Thích Ứng Dung Lượng RAM & Thẻ Tác Giả Trực Tuyến
-
-- **Loại bỏ khựng mở app & tự động thích ứng bậc RAM (`6 / 8 / ≥10 GB`)**:
-  - Đặt **`vm.compaction_proactiveness=0`** trên mọi chế độ để chặn `kcompactd` khóa bộ nhớ đột ngột lúc mở app hoặc vuốt đa nhiệm.
-  - Tinh chỉnh **`swappiness=55` *(≥10 GB)* / `vfs_cache_pressure=50` / `dirty=15/3%`** ở chế độ `Cân bằng` giúp giữ app nóng trực tiếp trên RAM vật lý và giữ nguyên cache APK/DEX.
-  - Nâng **`dm-* read_ahead_kb=256 KB`** + tắt `add_random=0` tăng tốc Cold Start các ứng dụng nặng trên phân vùng `/data` mã hóa.
-- **Bật `CacheOomRanker` (`use_oom_re_ranking=true`) & mở rộng `max_cached_processes` chuẩn Android 14–16**:
-  - Mở rộng giới hạn app nền lên **`128`** *(Cân bằng)* / **`256`** *(Đa nhiệm)* trên máy ≥10 GB RAM (thay vì trần 48/64 cũ), kết hợp `CacheOomRanker` giữ đúng các app hay dùng để tăng mạnh tỷ lệ **Hot Start**.
-- **Thẻ Tác giả GitHub (`@huyzxr`) & Mã nguồn ngay trong WebUI**:
-  - Hiển thị **avatar GitHub đồng bộ thời gian thực**, hồ sơ tác giả `@huyzxr`, kho mã nguồn mở và phiên bản / giấy phép MIT ngay trong giao diện iOS Liquid Glass (đủ 4 ngôn ngữ `VI / EN / 中文 / RU`) cùng dòng theo dõi `CacheOomRanker` trong Kernel Inspector.
+Các bản trước: xem [CHANGELOG](CHANGELOG.md).
 
 ---
 
 ## Tính năng nổi bật
 
 ### 1. Tối ưu RAM & ZRAM thực thụ ở cấp Kernel
-- **MGLRU (`lru_gen=0x0007`) + `min_ttl_ms`**: Thu hồi trang RAM thông minh trên Kernel 6.1, giảm khựng Direct Reclaim.
-- **Tắt Swap VMA Readahead (`vma_ra_enabled=false`)**: Tránh giải nén thừa các trang lân cận khi đọc từ ZRAM.
-- **Giải phóng & nén RAM 1 chạm (Zero-Downtime)**: `zram0/recompress type=huge` → `zram0/compact=1` (v2.6.1: không còn `drop_caches` / `compact_memory` gây chậm & khựng).
-- **Tùy chỉnh ZRAM an toàn (Tùy chọn)**: Mặc định giữ ZRAM gốc & ZHP/Memory Fusion của hãng; nếu bật tùy chỉnh (`4–16 GB`, `lz4` / `zstd` / `lzo-rle`), tự kiểm tra RAM trống an toàn trước khi thao tác và ưu tiên tái nén `lz4m` nhẹ CPU.
+- **Giữ sẵn RAM trống (`watermark_scale_factor`, `min_free_kbytes`)**: kernel dọn RAM sớm hơn ở nền, để app và giao diện ít phải tự dọn (Direct Reclaim). Không bao giờ đặt thấp hơn mức gốc của máy.
+- **swappiness theo nhóm app**: đặt vào `/dev/memcg/apps/*`; Launcher, SystemUI, `system_server` và camera luôn giữ mức gốc.
+- **MGLRU theo máy**: không tự bật, chọn được trong WebUI.
+- **Thu gọn ZRAM 1 chạm**: `zram0/recompress type=huge` → `zram0/compact=1`, không xóa cache trang và không ép dồn bộ nhớ.
+- **Tùy chỉnh ZRAM an toàn (Tùy chọn)**: Mặc định giữ ZRAM gốc & ZHP/Memory Fusion của hãng; nếu bật tùy chỉnh (`4–16 GB`, `lz4` / `zstd` / `lzo-rle`), module kiểm tra RAM trống trước khi thao tác, kiểm tra lại sau khi dựng và dựng lại như cũ nếu không thành công.
   > **Lưu ý cho máy RAM ≥ 12 GB (OriginOS / Memory Fusion):** Nên giữ **TẮT** *Nén bộ nhớ ứng dụng* (`zram_mcomp`). Nếu ưu tiên **Gaming đều FPS & thuần RAM**, có thể **TẮT** *RAM mở rộng* trong Cài đặt máy (rồi khởi động lại); nếu giữ **BẬT** *RAM mở rộng* để đa nhiệm 15–20 app / Linux chroot, hãy giữ **`Ghi đè ZRAM = TẮT`** trong module để không ngắt file đệm UFS `backing_dev`.
 
-### 2. Bộ nhớ lưu trữ UFS 4.0 & F2FS + Dọn rác an toàn 100%
-- Tinh chỉnh `read_ahead_kb` thông minh (`256 / 128 KB`), tắt `iostats` giảm tải CPU, giữ nguyên **UFS WriteBooster**.
-- **FSTRIM & F2FS GC burst 6 giây** an toàn (luôn tự trả `gc_urgent=0` qua `trap`).
-- **Dọn cache, log rác & tệp ODEX thừa an toàn**: Smart Trim (`pm trim-caches` chỉ khi `/data` < 10% trống), dọn nội dung `Android/data/*/cache/`, xóa crash log (`tombstones`, `anr`, `dropbox`) và `pm art cleanup`. Tuyệt đối không xóa ảnh, video, đăng nhập, `code_cache` hay `Android/obb`.
+### 2. Bộ nhớ lưu trữ UFS & F2FS + Dọn rác an toàn
+- **Gom phân mảnh F2FS** tối đa 45 giây, dừng sớm khi không gom thêm được, luôn tự trả `gc_urgent=0`, rồi yêu cầu hệ thống **TRIM** (chạy ngầm).
+- **UFS WriteBooster, đọc trước và hàng đợi I/O** giữ nguyên theo máy; bộ lập lịch I/O chọn được trong WebUI.
+- **Dọn cache & log lỗi cũ hơn 1 ngày**: `Android/data/*/cache/`, `tombstones`, `anr`, `dropbox`; `pm trim-caches` chỉ chạy khi `/data` còn trống dưới 10%; `pm art cleanup` xóa tệp ODEX thừa. Không xóa ảnh, video, đăng nhập, `code_cache` hay `Android/obb`.
 
 ### 3. Giám sát trực tiếp & Khôi phục 1 chạm
 - **Giám sát Nhiệt độ & Xung nhịp**: Chỉ đọc cảm biến Pin / CPU / Vỏ máy, GPU Max và CPU X4 — hoàn toàn không can thiệp tần số.
-- **Chống kill tiến trình nền (Phantom Procs — Tùy chọn)**: Gỡ giới hạn 32 tiến trình con Android cho Termux / Linux chroot.
-- **Chụp thông số gốc tự động**: Tự lưu snapshot ngay lần đầu chạy và hoàn nguyên toàn bộ RAM, MGLRU, UFS, F2FS chỉ bằng 1 chạm.
+- **Đếm số lần giao diện phải chờ RAM** *(kernel vivo / iQOO)*: tính từ lúc bật chế độ đang dùng.
+- **Chống kill tiến trình nền (Phantom Procs — Tùy chọn)**: Tắt việc Android đếm và giết tiến trình con, dành cho Termux / Linux chroot.
+- **Chụp thông số gốc tự động**: Chụp lại mỗi lần kernel khởi động và hoàn nguyên mọi thông số module đã đổi chỉ bằng 1 chạm.
 
 ---
 
 ## Bảng so sánh 4 chế độ tối ưu
 
-| Tham số Kernel / Hệ thống | Cân bằng *(Mặc định)* | Đa nhiệm tối đa | Gaming Ổn định FPS | Mặc định gốc |
+| Tham số Kernel / Hệ thống | Cân bằng *(Mặc định)* | Đa nhiệm tối đa | Gaming | Mặc định gốc |
 | :--- | :---: | :---: | :---: | :---: |
-| **MGLRU (`lru_gen`)** | `0x0007 · 1000 ms` | `0x0007 · 1500 ms` | `0x0007 · 1000 ms` | Theo máy gốc |
-| **`vm.swappiness` *(≥10G / 8G / <8G)*** | `55 / 65 / 75` | `70 / 85 / 100` | `60 / 50` | Theo máy gốc |
-| **`vm.vfs_cache_pressure`** | `50` | `45` | `60` | Theo máy gốc |
+| **`watermark_scale_factor`** ¹ | `150` | `120` | `200` | Theo máy gốc |
+| **`min_free_kbytes`** ¹ | `24 MB` | Theo máy gốc | `32 MB` | Theo máy gốc |
+| **swappiness của nhóm app** | Theo máy gốc | `130` | Theo máy gốc | Theo máy gốc |
+| **`max_cached_processes` *(≥10G / 8G / <8G)*** ¹ | `128 / 96 / 64` | `160 / 128 / 96` | Theo máy gốc | Theo máy gốc |
+| **`vfs_cache_pressure`** | `50` | `50` | `50` | Theo máy gốc |
 | **`dirty_ratio` / `dirty_bg`** | `15% / 3%` | `15% / 3%` | `20% / 5%` | Theo máy gốc |
-| **`min_free` / `wm_scale`** | `24 MB / 64` | `16 MB / 48` | `32 MB / 96` | Theo máy gốc |
-| **`compaction_proactiveness`** | **`0`** | **`0`** | **`0`** | Theo máy gốc |
-| **Swap VMA Readahead** | `false` *(Tắt)* | `false` *(Tắt)* | `false` *(Tắt)* | Theo máy gốc |
-| **UFS Sched / UFS RA / `dm-*` RA** | `vkyber · 256 / 128 KB` | `vkyber · 256 / 128 KB` | `none · 256 / 256 KB` | Theo máy gốc |
-| **F2FS `ram_thresh` / `iostats`** | `1 / 0` | `2 / 0` | `1 / 0` | Theo máy gốc |
-| **`max_cached_processes` *(≥10G / 8G)*** | `128 / 96` | `160 / 128` | `48 / 32` | Xóa ghi đè |
-| **`CacheOomRanker`** | `true` *(Bật)* | `true` *(Bật)* | `true` *(Bật)* | Xóa ghi đè |
+| **`dirty_expire` / `writeback`** | `3 s / 5 s` | `3 s / 5 s` | `5 s / 10 s` | Theo máy gốc |
+| **MGLRU, bộ lập lịch I/O** | Theo máy *(chọn được)* | Theo máy *(chọn được)* | Theo máy *(chọn được)* | Theo máy gốc |
+| **THP, đọc trước, hàng đợi I/O** | Không đụng | Không đụng | Không đụng | Không đụng |
+
+¹ *Chỉ nâng, không bao giờ thấp hơn mức gốc của máy. `watermark_scale_factor` tự giảm trên máy nhiều RAM để phần giữ sẵn không vượt quá khoảng 560 MB.*
 
 ---
 
@@ -110,12 +109,12 @@
 
 ## Cài đặt & Xác thực (Checksum)
 
-1. Tải **[RAM_Storage_Optimizer_v2.6.3_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.6.3/RAM_Storage_Optimizer_v2.6.3_huyzxr.zip)**.
+1. Tải **[RAM_Storage_Optimizer_v2.7.0_huyzxr.zip](https://github.com/huyzxr/RAM-Storage-Optimizer/releases/download/v2.7.0/RAM_Storage_Optimizer_v2.7.0_huyzxr.zip)**.
 2. Flash trực tiếp trong **KernelSU / APatch / Magisk** rồi khởi động lại máy.
 3. Mở **WebUI** để điều khiển bằng giao diện iOS Liquid Glass (trên Magisk dùng kèm **WebUI-X**).
 
 ```text
-SHA-256: 5184c6d632d8f075d8ed5615365340900d2f845e16146e76a31a8bc33302903d
+SHA-256: 5964c3e3034050a1b4ccf82ee358e816996a0891d28be6cd747a7680472c5975
 ```
 
 ---

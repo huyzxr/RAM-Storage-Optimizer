@@ -1,14 +1,10 @@
 #!/system/bin/sh
-# action.sh — Nút Action tối ưu nhanh 1 chạm (@huyzxr)
+# action.sh — Nút Action: tối ưu nhanh một chạm (@huyzxr)
 
-MODDIR="${0%/*}"
-ENGINE="$MODDIR/bin/ramopt.sh"
-
-[ -x "$ENGINE" ] || chmod 0755 "$ENGINE" 2>/dev/null
-
+ENGINE="${0%/*}/bin/ramopt.sh"
 if [ ! -f "$ENGINE" ]; then
-  echo "[!] Không tìm thấy $ENGINE"
+  echo "[!] $ENGINE ?"
   exit 1
 fi
-
+[ -x "$ENGINE" ] || chmod 0755 "$ENGINE" 2>/dev/null
 "$ENGINE" quick_all

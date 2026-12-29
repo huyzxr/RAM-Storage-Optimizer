@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>RAM &amp; Storage Optimizer v2.6.3 · @huyzxr</title>
+  <title>RAM &amp; Storage Optimizer v2.7.0 · @huyzxr</title>
   <style>
     /* ============================================================
        iOS 18 / 26 Liquid Glass Design System — Auto / Light / Dark
@@ -1225,7 +1225,7 @@
     <!-- LARGE iOS TITLE & LIVE STATUS CAPSULES -->
     <header class="ios-hero">
       <div class="hero-title-row">
-        <h1 class="large-title">RAM &amp; Storage <span class="ver-pill">v2.6.3</span></h1>
+        <h1 class="large-title">RAM &amp; Storage <span id="verPill" class="ver-pill">v2.7.0</span></h1>
       </div>
       <p id="deviceSub" class="device-sub">… · @huyzxr</p>
       <div class="status-strip">
@@ -1376,7 +1376,7 @@
             <span class="chip">CPU: <strong id="cpuTempText">--</strong></span>
             <span id="shellChip" class="chip" style="display:none;"><span data-i18n="shellTemp">Vỏ</span>: <strong id="shellTempText">--</strong></span>
             <span class="chip">GPU Max: <strong id="gpuMaxText">--</strong></span>
-            <span class="chip">CPU X4: <strong id="cpuP7MaxText">--</strong></span>
+            <span class="chip">CPU Prime: <strong id="cpuP7MaxText">--</strong></span>
           </div>
         </div>
       </div>
@@ -1385,7 +1385,7 @@
     <!-- PROFILE SELECTOR (CONTROL CENTER TILES) -->
     <section class="ios-section">
       <div class="sec-head">
-        <h2 class="sec-title" data-i18n="profileCardTitle">Chế độ tối ưu toàn diện</h2>
+        <h2 class="sec-title" data-i18n="profileCardTitle">Chế độ</h2>
       </div>
       <div class="profiles">
         <button class="prof-btn" data-profile="balanced" type="button">
@@ -1401,7 +1401,7 @@
             <span class="prof-title" data-i18n="pBalanced">Cân bằng</span>
             <span class="rec-tag" data-i18n="recommended">Khuyên dùng</span>
           </div>
-          <span class="prof-desc" data-i18n="pBalancedDesc">MGLRU + VMA RA + swappiness 55 + vfs 50 + compaction=0 + dm 128KB + CacheOomRanker. Mở app nhanh, 0 khựng, mát máy.</span>
+          <span class="prof-desc" data-i18n="pBalancedDesc">Giữ sẵn nhiều RAM trống hơn mức gốc để giao diện ít phải đứng chờ. Phần còn lại theo máy.</span>
         </button>
 
         <button class="prof-btn" data-profile="multitask" type="button">
@@ -1416,7 +1416,7 @@
           <div class="prof-title-wrap">
             <span class="prof-title" data-i18n="pMultitask">Đa nhiệm tối đa</span>
           </div>
-          <span class="prof-desc" data-i18n="pMultitaskDesc">Giữ nhiều app nền (tới 160 cached + OOM Ranker), swappiness 70, vfs 45, compaction=0, dm 128KB — ít swap liên tục hơn.</span>
+          <span class="prof-desc" data-i18n="pMultitaskDesc">Đẩy app nền vào ZRAM mạnh hơn (swappiness 130), giữ tới 160 app nền. Đổi lại CPU phải nén và giải nén nhiều hơn.</span>
         </button>
 
         <button class="prof-btn" data-profile="gaming" type="button">
@@ -1429,9 +1429,9 @@
             </span>
           </div>
           <div class="prof-title-wrap">
-            <span class="prof-title" data-i18n="pGaming">Gaming Ổn định FPS</span>
+            <span class="prof-title" data-i18n="pGaming">Gaming</span>
           </div>
-          <span class="prof-desc" data-i18n="pGamingDesc">Ưu tiên tối đa RAM vật lý (swappiness 60, vfs 60), đệm ~110MB, UFS none 256KB &amp; compaction=0. Giữ máy mát đều FPS.</span>
+          <span class="prof-desc" data-i18n="pGamingDesc">Giữ sẵn nhiều RAM trống nhất để game xin là có ngay. App nền có thể bị đóng sớm hơn.</span>
         </button>
 
         <button class="prof-btn" data-profile="stock" type="button">
@@ -1446,44 +1446,46 @@
           <div class="prof-title-wrap">
             <span class="prof-title" data-i18n="pStock">Mặc định gốc</span>
           </div>
-          <span class="prof-desc" data-i18n="pStockDesc">Khôi phục toàn bộ thông số RAM, MGLRU, UFS và F2FS về nguyên bản máy.</span>
+          <span class="prof-desc" data-i18n="pStockDesc">Trả mọi thông số RAM và bộ nhớ về đúng mức gốc của máy.</span>
         </button>
       </div>
+      <div id="driftNote" class="result-box warn" role="status"></div>
+      <p id="stallNote" class="sec-footer"></p>
     </section>
 
     <!-- ONE-TAP MAINTENANCE -->
     <section class="ios-section">
       <div class="sec-head">
-        <h2 class="sec-title" data-i18n="cleanCardTitle">Dọn dẹp &amp; tối ưu 1 chạm (An toàn 100%)</h2>
+        <h2 class="sec-title" data-i18n="cleanCardTitle">Dọn dẹp một chạm</h2>
       </div>
       <div class="glass-card glass-pad">
         <button id="btnQuickAll" class="hero-btn" type="button">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          <span data-i18n="btnQuickAll">Tối ưu nhanh toàn diện (RAM + Cache + TRIM/F2FS)</span>
+          <span data-i18n="btnQuickAll">Tối ưu nhanh (RAM + log cũ + TRIM/F2FS)</span>
         </button>
         <div class="tool-grid">
           <button id="btnBoostRam" class="tool-btn" type="button">
             <span class="ic-badge sm ic-blue" aria-hidden="true">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
             </span>
-            <span class="t-main" data-i18n="btnBoost">Giải phóng &amp; nén RAM</span>
-            <span class="t-sub" data-i18n="btnBoostSub">ZRAM Recompress · ZRAM Compact · 0 Stall</span>
+            <span class="t-main" data-i18n="btnBoost">Thu gọn ZRAM</span>
+            <span class="t-sub" data-i18n="btnBoostSub">Nén lại trang khó nén, dồn chỗ trống trong ZRAM</span>
           </button>
 
           <button id="btnCleanCache" class="tool-btn" type="button">
             <span class="ic-badge sm ic-orange" aria-hidden="true">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
             </span>
-            <span class="t-main" data-i18n="btnClean">Dọn cache &amp; log rác</span>
-            <span class="t-sub" data-i18n="btnCleanSub">Trim cache app · Xóa tombstones/ANR/dropbox</span>
+            <span class="t-main" data-i18n="btnClean">Dọn cache &amp; log cũ</span>
+            <span class="t-sub" data-i18n="btnCleanSub">File cache app và log lỗi cũ hơn 1 ngày</span>
           </button>
 
           <button id="btnTrimF2fs" class="tool-btn" type="button">
             <span class="ic-badge sm ic-green" aria-hidden="true">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 15h4M15 15h2M7 9h10"/></svg>
             </span>
-            <span class="t-main" data-i18n="btnTrim">FSTRIM &amp; F2FS GC</span>
-            <span class="t-sub" data-i18n="btnTrimSub">TRIM /data + gom phân mảnh 6 giây an toàn</span>
+            <span class="t-main" data-i18n="btnTrim">TRIM &amp; gom F2FS</span>
+            <span class="t-sub" data-i18n="btnTrimSub">Tối đa 45 giây, tự dừng khi không gom thêm được</span>
           </button>
 
           <button id="btnArtClean" class="tool-btn" type="button">
@@ -1491,14 +1493,12 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             </span>
             <span class="t-main" data-i18n="btnArtClean">Dọn rác ART</span>
-            <span class="t-sub" data-i18n="btnArtCleanSub">pm art cleanup · Gỡ tệp biên dịch mồ côi</span>
+            <span class="t-sub" data-i18n="btnArtCleanSub">pm art cleanup · Xóa file biên dịch không còn dùng</span>
           </button>
         </div>
         <div id="actionResult" class="result-box"></div>
       </div>
-      <p class="sec-footer" data-i18n-html="safeNote">
-        An toàn tuyệt đối: Không bao giờ xóa ảnh, video, tài liệu, tin nhắn, đăng nhập, <code>code_cache</code> hay <code>Android/obb</code>.
-      </p>
+      <p class="sec-footer" data-i18n-html="safeNote">Không đụng tới ảnh, video, tài liệu, tin nhắn, đăng nhập, <code>code_cache</code> và <code>Android/obb</code>. Nút tối ưu nhanh chỉ dọn cache app khi bộ nhớ còn trống dưới 10%.</p>
     </section>
 
     <!-- RAM & I/O ADVANCED TUNING -->
@@ -1506,6 +1506,7 @@
       <div class="sec-head">
         <h2 class="sec-title" data-i18n="advCardTitle">Tinh chỉnh RAM &amp; I/O nâng cao</h2>
       </div>
+      <div id="stockNote" class="result-box warn" data-i18n="stockNote"></div>
       <div class="ios-group">
         <div class="ios-row">
           <div class="row-lead">
@@ -1513,44 +1514,12 @@
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>
             </span>
             <div class="setting-info">
-              <span class="setting-name" data-i18n="swMglruTitle">Bật MGLRU (Multi-Gen LRU)</span>
-              <span class="setting-hint" data-i18n="swMglruHint">Quản lý trang RAM thế hệ mới trên Kernel 6.1, giảm giật khi thu hồi bộ nhớ.</span>
+              <span class="setting-name" data-i18n="swMglruTitle">MGLRU (cách quản lý RAM kiểu mới)</span>
+              <span class="setting-hint"><span id="mglruStock"></span> <span data-i18n="swMglruHint"></span></span>
             </div>
           </div>
           <label class="switch">
-            <input id="swMglru" type="checkbox" checked />
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="ios-row">
-          <div class="row-lead">
-            <span class="ic-badge ic-indigo" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
-            </span>
-            <div class="setting-info">
-              <span class="setting-name" data-i18n="swVmaTitle">Tắt Swap VMA Readahead</span>
-              <span class="setting-hint" data-i18n="swVmaHint">Tránh giải nén thừa các trang lân cận khi đọc từ ZRAM, giảm độ trễ CPU.</span>
-            </div>
-          </div>
-          <label class="switch">
-            <input id="swVmaRa" type="checkbox" checked />
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="ios-row">
-          <div class="row-lead">
-            <span class="ic-badge ic-teal" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            </span>
-            <div class="setting-info">
-              <span class="setting-name" data-i18n="swOomTitle">Ưu tiên giữ app hay dùng (CacheOomRanker)</span>
-              <span class="setting-hint" data-i18n="swOomHint">Xếp hạng thông minh app nền theo tần suất mở, tăng mạnh tốc độ Hot Start và giảm tải lại app.</span>
-            </div>
-          </div>
-          <label class="switch">
-            <input id="swOomRanker" type="checkbox" checked />
+            <input id="swMglru" type="checkbox" />
             <span class="slider"></span>
           </label>
         </div>
@@ -1562,7 +1531,7 @@
             </span>
             <div class="setting-info">
               <span class="setting-name" data-i18n="swPhantomTitle">Chống kill tiến trình nền (Phantom Procs)</span>
-              <span class="setting-hint" data-i18n="swPhantomHint">Tắt giới hạn 32 tiến trình con của Android (hữu ích cho Termux / Linux chroot).</span>
+              <span class="setting-hint"><span data-i18n="swPhantomHint"></span> <span id="phantomLive"></span></span>
             </div>
           </div>
           <label class="switch">
@@ -1577,16 +1546,17 @@
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
             </span>
             <div class="setting-info">
-              <span class="setting-name" data-i18n="schedTitle">I/O Scheduler ổ cứng UFS</span>
-              <span class="setting-hint" data-i18n-html="schedHint">Mặc định tự động: <code>vkyber</code> cho Cân bằng/Đa nhiệm, <code>none</code> cho Gaming.</span>
+              <span class="setting-name" data-i18n="schedTitle">Bộ lập lịch I/O của UFS</span>
+              <span class="setting-hint" data-i18n="schedHint">Mặc định giữ nguyên bộ lập lịch của hãng.</span>
             </div>
           </div>
           <div class="ios-select-wrap">
             <select id="selSched" aria-label="UFS I/O Scheduler">
-              <option value="auto" data-i18n="autoWord">Tự động</option>
+              <option value="auto" data-i18n="autoWord">Theo máy</option>
               <option value="vkyber">vkyber</option>
               <option value="kyber">kyber</option>
               <option value="mq-deadline">mq-deadline</option>
+              <option value="bfq">bfq</option>
               <option value="none">none</option>
             </select>
           </div>
@@ -1624,7 +1594,7 @@
                 <span data-i18n="zramExtTitle">Lưu ý RAM mở rộng (OriginOS / Memory Fusion)</span>
               </div>
               <p data-i18n-html="zramExtCompat">Nếu đang bật <strong>RAM mở rộng</strong> trong Cài đặt máy, hãy giữ <strong>Ghi đè ZRAM = TẮT</strong>. Bật ghi đè sẽ <code>reset</code> ZRAM và ngắt file đệm UFS (<code>backing_dev</code>).</p>
-              <p data-i18n-html="zramExtTip"><strong>Gợi ý cho máy ≥ 12 GB RAM:</strong> Giữ <strong>TẮT</strong> <em>Nén bộ nhớ ứng dụng</em> (<code>zram_mcomp</code>). Nên <strong>TẮT</strong> <em>RAM mở rộng</em> (rồi khởi động lại) nếu ưu tiên Gaming đều FPS &amp; thuần RAM, hoặc <strong>BẬT</strong> nếu hay đa nhiệm cực nặng (15–20 app / Linux chroot).</p>
+              <p data-i18n-html="zramExtTip">RAM mở rộng ghi dữ liệu ít dùng xuống bộ nhớ UFS: có thêm chỗ cho app nền, đổi lại đọc lại chậm hơn RAM và tốn lượt ghi.</p>
             </div>
             <div id="zramPanel" class="zram-panel">
               <div>
@@ -1668,17 +1638,17 @@
           </summary>
           <div class="disc-body">
             <div class="kv-grid">
-              <div class="kv-item"><span class="kv-k">vm.swappiness / vfs</span><span class="kv-v" id="kvSwap">--</span></div>
+              <div class="kv-item"><span class="kv-k" data-i18n="kvSwapLbl">swappiness (app) / vfs</span><span class="kv-v" id="kvSwap">--</span></div>
               <div class="kv-item"><span class="kv-k">lru_gen / min_ttl_ms</span><span class="kv-v" id="kvMglru">--</span></div>
               <div class="kv-item"><span class="kv-k">min_free / wm_scale</span><span class="kv-v" id="kvMinFree">--</span></div>
-              <div class="kv-item"><span class="kv-k">compact / vma_ra</span><span class="kv-v" id="kvCompact">--</span></div>
+              <div class="kv-item"><span class="kv-k">compaction / page-cluster</span><span class="kv-v" id="kvCompact">--</span></div>
               <div class="kv-item"><span class="kv-k">sda / dm-data RA</span><span class="kv-v" id="kvRa">--</span></div>
-              <div class="kv-item"><span class="kv-k">iostats (UFS / F2FS)</span><span class="kv-v" id="kvIostat">--</span></div>
+              <div class="kv-item"><span class="kv-k" data-i18n="kvStallLbl">Chờ RAM ≥16 / ≥33 ms</span><span class="kv-v" id="kvStall">--</span></div>
               <div class="kv-item"><span class="kv-k" data-i18n="kswapdEff">kswapd hiệu suất</span><span class="kv-v" id="kvKswapd">--</span></div>
               <div class="kv-item"><span class="kv-k">Direct Reclaim / Stall</span><span class="kv-v" id="kvDirect">--</span></div>
               <div class="kv-item"><span class="kv-k">ZRAM backing_dev / WB</span><span class="kv-v" id="kvZramBd">--</span></div>
               <div class="kv-item"><span class="kv-k">ZRAM ZHP / MComp</span><span class="kv-v" id="kvZramZhp">--</span></div>
-              <div class="kv-item"><span class="kv-k">CacheOomRanker / Cached</span><span class="kv-v" id="kvOomRanker">--</span></div>
+              <div class="kv-item"><span class="kv-k" data-i18n="kvCachedLbl">Số app nền tối đa</span><span class="kv-v" id="kvCached">--</span></div>
               <div class="kv-item"><span class="kv-k">dirty_ratio / dirty_bg</span><span class="kv-v" id="kvDirty">--</span></div>
             </div>
           </div>
@@ -1728,7 +1698,7 @@
                 <span id="authorName" class="setting-name" style="font-weight:680;">@huyzxr</span>
                 <span class="author-pill">GitHub</span>
               </div>
-              <span class="setting-hint" data-i18n="authorRole">Tác giả · Avatar đồng bộ thời gian thực từ GitHub</span>
+              <span class="setting-hint" data-i18n="authorRole">Tác giả · Ảnh đại diện lấy từ GitHub</span>
             </div>
           </div>
           <svg class="row-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -1754,7 +1724,7 @@
             </span>
             <div class="setting-info">
               <span class="setting-name" data-i18n="relTitle">Phiên bản &amp; Giấy phép</span>
-              <span class="setting-hint">v2.6.3 · MIT License · OTA update.json</span>
+              <span class="setting-hint"><span id="relVer">v2.7.0</span> · MIT License</span>
             </div>
           </div>
           <svg class="row-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -1796,39 +1766,35 @@
         thermCool: "Mát · Toàn hiệu năng",
         thermWarm: "Hơi ấm · Giảm xung nhẹ",
         thermHot: "Đang bóp xung do nóng!",
-        profileCardTitle: "Chế độ tối ưu toàn diện",
+        profileCardTitle: "Chế độ",
         recommended: "Khuyên dùng",
         pBalanced: "Cân bằng",
-        pBalancedDesc: "MGLRU + VMA RA + swappiness 55 + vfs 50 + compaction=0 + dm 128KB + CacheOomRanker. Mở app nhanh, 0 khựng, mát máy.",
+        pBalancedDesc: "Giữ sẵn nhiều RAM trống hơn mức gốc để giao diện ít phải đứng chờ. Phần còn lại theo máy.",
         pMultitask: "Đa nhiệm tối đa",
-        pMultitaskDesc: "Giữ nhiều app nền (tới 160 cached + OOM Ranker), swappiness 70, vfs 45, compaction=0, dm 128KB — ít swap liên tục hơn.",
-        pGaming: "Gaming Ổn định FPS",
-        pGamingDesc: "Ưu tiên tối đa RAM vật lý (swappiness 60, vfs 60), đệm ~110MB, UFS none 256KB & compaction=0. Giữ máy mát đều FPS.",
+        pMultitaskDesc: "Đẩy app nền vào ZRAM mạnh hơn (swappiness 130), giữ tới 160 app nền. Đổi lại CPU phải nén và giải nén nhiều hơn.",
+        pGaming: "Gaming",
+        pGamingDesc: "Giữ sẵn nhiều RAM trống nhất để game xin là có ngay. App nền có thể bị đóng sớm hơn.",
         pStock: "Mặc định gốc",
-        pStockDesc: "Khôi phục toàn bộ thông số RAM, MGLRU, UFS và F2FS về nguyên bản máy.",
-        cleanCardTitle: "Dọn dẹp & tối ưu 1 chạm (An toàn 100%)",
-        btnQuickAll: "Tối ưu nhanh toàn diện (RAM + Cache + TRIM/F2FS)",
-        btnBoost: "Giải phóng & nén RAM",
-        btnBoostSub: "ZRAM Recompress · ZRAM Compact · 0 Stall",
-        btnClean: "Dọn cache & log rác",
-        btnCleanSub: "Trim cache app · Xóa tombstones/ANR/dropbox",
-        btnTrim: "FSTRIM & F2FS GC",
-        btnTrimSub: "TRIM /data + gom phân mảnh 6 giây an toàn",
+        pStockDesc: "Trả mọi thông số RAM và bộ nhớ về đúng mức gốc của máy.",
+        cleanCardTitle: "Dọn dẹp một chạm",
+        btnQuickAll: "Tối ưu nhanh (RAM + log cũ + TRIM/F2FS)",
+        btnBoost: "Thu gọn ZRAM",
+        btnBoostSub: "Nén lại trang khó nén, dồn chỗ trống trong ZRAM",
+        btnClean: "Dọn cache & log cũ",
+        btnCleanSub: "File cache app và log lỗi cũ hơn 1 ngày",
+        btnTrim: "TRIM & gom F2FS",
+        btnTrimSub: "Tối đa 45 giây, tự dừng khi không gom thêm được",
         btnArtClean: "Dọn rác ART",
-        btnArtCleanSub: "pm art cleanup · Gỡ tệp biên dịch mồ côi",
-        safeNote: "An toàn tuyệt đối: Không bao giờ xóa ảnh, video, tài liệu, tin nhắn, đăng nhập, <code>code_cache</code> hay <code>Android/obb</code>.",
+        btnArtCleanSub: "pm art cleanup · Xóa file biên dịch không còn dùng",
+        safeNote: "Không đụng tới ảnh, video, tài liệu, tin nhắn, đăng nhập, <code>code_cache</code> và <code>Android/obb</code>. Nút tối ưu nhanh chỉ dọn cache app khi bộ nhớ còn trống dưới 10%.",
         advCardTitle: "Tinh chỉnh RAM & I/O nâng cao",
-        swMglruTitle: "Bật MGLRU (Multi-Gen LRU)",
-        swMglruHint: "Quản lý trang RAM thế hệ mới trên Kernel 6.1, giảm giật khi thu hồi bộ nhớ.",
-        swVmaTitle: "Tắt Swap VMA Readahead",
-        swVmaHint: "Tránh giải nén thừa các trang lân cận khi đọc từ ZRAM, giảm độ trễ CPU.",
-        swOomTitle: "Ưu tiên giữ app hay dùng (CacheOomRanker)",
-        swOomHint: "Xếp hạng thông minh app nền theo tần suất mở, tăng mạnh tốc độ Hot Start và giảm tải lại app.",
+        swMglruTitle: "MGLRU (cách quản lý RAM kiểu mới)",
+        swMglruHint: "Mặc định theo máy: trên kernel vivo, bật lên thì giao diện mất cơ chế thoát chờ dọn RAM sau 1 ms.",
         swPhantomTitle: "Chống kill tiến trình nền (Phantom Procs)",
         swPhantomHint: "Tắt giới hạn 32 tiến trình con của Android (hữu ích cho Termux / Linux chroot).",
-        schedTitle: "I/O Scheduler ổ cứng UFS",
-        schedHint: "Mặc định tự động: <code>vkyber</code> cho Cân bằng/Đa nhiệm, <code>none</code> cho Gaming.",
-        autoWord: "Tự động",
+        schedTitle: "Bộ lập lịch I/O của UFS",
+        schedHint: "Mặc định giữ nguyên bộ lập lịch của hãng.",
+        autoWord: "Theo máy",
         zramAdvTitle: "Cấu hình ZRAM tùy chỉnh (Nâng cao)",
         zramOverride: "Ghi đè cấu hình ZRAM gốc",
         zramOverrideHint: "Tắt = Giữ nguyên ZRAM gốc của OriginOS & ZHP (khuyên dùng nếu bật Mở rộng RAM).",
@@ -1837,7 +1803,7 @@
         zramInRam: "Tắt (Thuần RAM)",
         zramExtTitle: "Lưu ý RAM mở rộng (OriginOS / Memory Fusion)",
         zramExtCompat: "Nếu đang bật <strong>RAM mở rộng</strong> trong Cài đặt máy, hãy giữ <strong>Ghi đè ZRAM = TẮT</strong>. Bật ghi đè sẽ <code>reset</code> ZRAM và ngắt file đệm UFS (<code>backing_dev</code>).",
-        zramExtTip: "<strong>Gợi ý cho máy ≥ 12 GB RAM:</strong> Giữ <strong>TẮT</strong> <em>Nén bộ nhớ ứng dụng</em> (<code>zram_mcomp</code>). Nên <strong>TẮT</strong> <em>RAM mở rộng</em> (rồi khởi động lại) nếu ưu tiên Gaming đều FPS &amp; thuần RAM, hoặc <strong>BẬT</strong> nếu hay đa nhiệm cực nặng (15–20 app / Linux chroot).",
+        zramExtTip: "RAM mở rộng ghi dữ liệu ít dùng xuống bộ nhớ UFS: có thêm chỗ cho app nền, đổi lại đọc lại chậm hơn RAM và tốn lượt ghi.",
         zramSizeLbl: "Dung lượng ZRAM",
         zramAlgoLbl: "Thuật toán nén",
         algoLz4: "lz4 (Nhanh nhất)",
@@ -1850,7 +1816,7 @@
         btnReloadLog: "Tải lại nhật ký",
         btnClearLog: "Xóa nhật ký",
         authorSecTitle: "Tác giả & Mã nguồn",
-        authorRole: "Tác giả · Avatar đồng bộ thời gian thực từ GitHub",
+        authorRole: "Tác giả · Ảnh đại diện lấy từ GitHub",
         srcTitle: "Mã nguồn mở (GitHub)",
         relTitle: "Phiên bản & Giấy phép",
         profNames: { balanced: "Cân bằng", multitask: "Đa nhiệm", gaming: "Gaming", stock: "Mặc định gốc" },
@@ -1859,21 +1825,34 @@
         demoBadge: "Xem thử (ngoài KSU)",
         onWord: "Bật", offWord: "Tắt", noneWord: "không",
         busyApply: "Đang áp dụng chế độ",
-        busyQuick: "Đang chạy tối ưu toàn diện (Kernel + RAM + Cache + FSTRIM & F2FS GC)…",
-        busyBoost: "Đang nén lại & thu gọn ZRAM (giữ nguyên cache app)…",
-        busyClean: "Đang dọn cache ứng dụng & log crash hệ thống an toàn…",
-        busyTrim: "Đang chạy FSTRIM và gom phân mảnh F2FS (khoảng 7 giây)…",
+        busyQuick: "Đang tối ưu nhanh, khoảng 20 giây…",
+        busyBoost: "Đang thu gọn ZRAM…",
+        busyClean: "Đang dọn cache app và log lỗi cũ…",
+        busyTrim: "Đang gom vùng trống F2FS, tối đa 45 giây…",
         busyArtClean: "Đang dọn các tệp biên dịch ART thừa…",
-        busyZram: "Đang kiểm tra RAM an toàn và cấu hình lại ZRAM…",
+        busyZram: "Đang kiểm tra RAM và dựng lại ZRAM…",
         noReply: "Không nhận được phản hồi từ module.",
         readFail: "Không đọc được thông số",
         waiting: "Đang chờ module phản hồi…",
         noKsu: "WebUI chỉ chạy lệnh root khi mở trong KernelSU / APatch / WebUI-X.",
+        asStock: "theo máy",
+        stockWord: "Máy gốc",
+        hourWord: "giờ",
+        minWord: "phút",
+        stockNote: "Đang ở Mặc định gốc: các tùy chọn dưới đây chỉ được lưu, chưa áp dụng.",
+        pendingNote: "Module chưa áp dụng trong lần khởi động này. Nó tự chạy khoảng 30 giây sau khi máy lên; muốn ngay thì bấm một chế độ.",
+        driftNote: list => `Có thứ khác đã đổi lại: ${list}. Bấm lại chế độ để áp dụng.`,
+        stallNote: (t, a, b) => `Trong ${t} dùng chế độ này, giao diện phải chờ cấp RAM trên 16 ms ${a} lần, trong đó ${b} lần trên 33 ms. Càng ít càng tốt.`,
+        phantomFree: "Hiện tại: không giới hạn.",
+        phantomLimited: "Hiện tại: đang giới hạn.",
+        kvSwapLbl: "swappiness (app) / vfs",
+        kvStallLbl: "Chờ RAM ≥16 / ≥33 ms",
+        kvCachedLbl: "Số app nền tối đa",
         refreshed: "Đã cập nhật thông số trực tiếp.",
         logEmpty: "(Chưa có nhật ký)",
         logNoKsu: "(Chỉ đọc được nhật ký khi mở trong KernelSU / APatch Manager)",
         logCleared: "Đã xóa nhật ký.",
-        quickDone: "Hoàn tất tối ưu nhanh toàn diện!",
+        quickDone: "Đã chạy xong tối ưu nhanh.",
         localeFmt: "vi-VN"
       },
       en: {
@@ -1896,39 +1875,35 @@
         thermCool: "Cool · Full Speed",
         thermWarm: "Warm · Mild Limit",
         thermHot: "Thermal Throttling!",
-        profileCardTitle: "Optimization Profiles",
+        profileCardTitle: "Profile",
         recommended: "Recommended",
         pBalanced: "Balanced",
-        pBalancedDesc: "MGLRU + VMA RA + swappiness 55 + vfs 50 + compaction=0 + dm 128KB + CacheOomRanker. Fast launches, zero stall, cool.",
+        pBalancedDesc: "Keeps more free RAM ready than stock, so the UI has to wait less. Everything else follows the phone.",
         pMultitask: "Multitask Max",
-        pMultitaskDesc: "Keep many background apps (up to 160 cached + OOM Ranker), swappiness 70, vfs 45, compaction=0, dm 128KB — low swap churn.",
-        pGaming: "Gaming Steady FPS",
-        pGamingDesc: "Max physical RAM priority (swappiness 60, vfs 60), ~110MB headroom, UFS none 256KB & compaction=0. Cool steady FPS.",
+        pMultitaskDesc: "Pushes background apps into ZRAM harder (swappiness 130) and keeps up to 160 of them. Costs more CPU for compression.",
+        pGaming: "Gaming",
+        pGamingDesc: "Keeps the most free RAM ready for the game. Background apps may be closed sooner.",
         pStock: "Stock Defaults",
-        pStockDesc: "Restore all RAM, MGLRU, UFS & F2FS parameters to factory snapshot.",
-        cleanCardTitle: "1-Tap Maintenance (100% Safe)",
-        btnQuickAll: "Quick All-in-One Optimize (RAM + Cache + TRIM/F2FS)",
-        btnBoost: "Boost & Compact RAM",
-        btnBoostSub: "ZRAM Recompress · ZRAM Compact · 0 Stall",
-        btnClean: "Clean Cache & Logs",
-        btnCleanSub: "Trim app caches · Delete tombstones/ANR/dropbox",
-        btnTrim: "FSTRIM & F2FS GC",
-        btnTrimSub: "TRIM /data + safe 6s F2FS GC burst",
+        pStockDesc: "Returns every RAM and storage value to this phone's stock setting.",
+        cleanCardTitle: "One-tap cleanup",
+        btnQuickAll: "Quick optimize (RAM + old logs + TRIM/F2FS)",
+        btnBoost: "Compact ZRAM",
+        btnBoostSub: "Recompress hard pages, close gaps inside ZRAM",
+        btnClean: "Clean cache & old logs",
+        btnCleanSub: "App cache files and crash logs older than 1 day",
+        btnTrim: "TRIM & F2FS cleanup",
+        btnTrimSub: "Up to 45 s, stops early when nothing more is gained",
         btnArtClean: "ART Cleanup",
-        btnArtCleanSub: "pm art cleanup · Remove orphaned ODEX files",
-        safeNote: "100% Safe: Never touches photos, videos, documents, logins, chats, <code>code_cache</code>, or <code>Android/obb</code>.",
+        btnArtCleanSub: "pm art cleanup · Removes unused compiled files",
+        safeNote: "Never touches photos, videos, documents, chats, logins, <code>code_cache</code> or <code>Android/obb</code>. Quick optimize only cleans app caches when less than 10% of storage is free.",
         advCardTitle: "Advanced RAM & I/O Tuning",
-        swMglruTitle: "Enable MGLRU (Multi-Gen LRU)",
-        swMglruHint: "Modern Linux 6.1 page reclamation, cuts direct reclaim stutter.",
-        swVmaTitle: "Disable Swap VMA Readahead",
-        swVmaHint: "Avoid unnecessary ZRAM decompression overhead on adjacent pages.",
-        swOomTitle: "Smart App Retention (CacheOomRanker)",
-        swOomHint: "Ranks cached apps by usage & footprint to maximize instant Hot Starts and cut reloads.",
+        swMglruTitle: "MGLRU (newer RAM management)",
+        swMglruHint: "Follows the phone by default: on the vivo kernel, turning it on removes the 1 ms escape that UI threads have from freeing memory.",
         swPhantomTitle: "Disable Phantom Process Killer",
         swPhantomHint: "Lift Android's 32 child-process cap (essential for Termux / Linux chroot).",
-        schedTitle: "UFS Storage I/O Scheduler",
-        schedHint: "Auto default: <code>vkyber</code> for Balanced/Multitask, <code>none</code> for Gaming.",
-        autoWord: "Auto",
+        schedTitle: "UFS I/O scheduler",
+        schedHint: "Keeps the vendor's scheduler by default.",
+        autoWord: "As stock",
         zramAdvTitle: "Custom ZRAM Configuration (Advanced)",
         zramOverride: "Override Stock ZRAM Config",
         zramOverrideHint: "OFF = Keep stock OriginOS ZRAM & ZHP untouched (recommended with Memory Fusion).",
@@ -1937,7 +1912,7 @@
         zramInRam: "OFF (In-RAM)",
         zramExtTitle: "Extended RAM / Memory Fusion Note",
         zramExtCompat: "Keep <strong>Override Stock ZRAM = OFF</strong> if system <strong>Extended RAM</strong> is enabled — overriding resets <code>zram0</code> and detaches its UFS <code>backing_dev</code> writeback.",
-        zramExtTip: "<strong>Best setup for 12 GB+ RAM:</strong> Keep <em>App Memory Compression</em> (<code>zram_mcomp</code>) <strong>OFF</strong>. Turn <em>Extended RAM</em> <strong>OFF</strong> (and reboot) for pure in-RAM ZRAM &amp; steady gaming FPS, or keep it <strong>ON</strong> for heavy 15–20 app / Linux chroot multitasking.",
+        zramExtTip: "Extended RAM writes rarely used data to UFS storage: more room for background apps, but slower than RAM to read back and it uses up storage writes.",
         zramSizeLbl: "ZRAM Size",
         zramAlgoLbl: "Compression Algorithm",
         algoLz4: "lz4 (Fastest)",
@@ -1950,7 +1925,7 @@
         btnReloadLog: "Reload Log",
         btnClearLog: "Clear Log",
         authorSecTitle: "Author & Source",
-        authorRole: "Author · Real-time avatar synced from GitHub",
+        authorRole: "Author · Avatar loaded from GitHub",
         srcTitle: "Open Source (GitHub)",
         relTitle: "Releases & License",
         profNames: { balanced: "Balanced", multitask: "Multitask", gaming: "Gaming", stock: "Stock" },
@@ -1959,21 +1934,34 @@
         demoBadge: "Preview (No KSU)",
         onWord: "ON", offWord: "OFF", noneWord: "none",
         busyApply: "Applying profile",
-        busyQuick: "Running all-in-one optimization (Kernel + RAM + Cache + TRIM/GC)…",
-        busyBoost: "Recompressing & compacting ZRAM (keeping app caches)…",
-        busyClean: "Cleaning app caches & crash logs safely…",
-        busyTrim: "Running FSTRIM & 6s F2FS GC burst…",
+        busyQuick: "Quick optimize running, about 20 s…",
+        busyBoost: "Compacting ZRAM…",
+        busyClean: "Cleaning old app cache files and crash logs…",
+        busyTrim: "Gathering free space in F2FS, up to 45 s…",
         busyArtClean: "Cleaning orphaned ART files…",
-        busyZram: "Checking RAM safety margin & reconfiguring ZRAM…",
+        busyZram: "Checking RAM and rebuilding ZRAM…",
         noReply: "No response from the module.",
         readFail: "Could not read the status",
         waiting: "Waiting for the module to respond…",
         noKsu: "Root commands require opening WebUI inside KernelSU / APatch / WebUI-X.",
+        asStock: "stock",
+        stockWord: "Stock",
+        hourWord: "h",
+        minWord: "min",
+        stockNote: "Stock profile: the options below are saved but not applied.",
+        pendingNote: "The module has not applied anything since this boot. It runs by itself about 30 s after startup; tap a profile to apply now.",
+        driftNote: list => `Something else changed these back: ${list}. Tap the profile again to reapply.`,
+        stallNote: (t, a, b) => `In ${t} with this profile, the UI waited over 16 ms for memory ${a} times, ${b} of them over 33 ms. Lower is better.`,
+        phantomFree: "Now: no limit.",
+        phantomLimited: "Now: limited.",
+        kvSwapLbl: "swappiness (apps) / vfs",
+        kvStallLbl: "RAM waits ≥16 / ≥33 ms",
+        kvCachedLbl: "Max cached apps",
         refreshed: "Live telemetry updated.",
         logEmpty: "(No log entries yet)",
         logNoKsu: "(Log is only readable inside KernelSU / APatch Manager)",
         logCleared: "Log cleared.",
-        quickDone: "All-in-one optimization complete!",
+        quickDone: "Quick optimize finished.",
         localeFmt: "en-US"
       },
       zh: {
@@ -1996,39 +1984,35 @@
         thermCool: "凉爽 · 满血运行",
         thermWarm: "微温 · 轻度限频",
         thermHot: "高温降频中！",
-        profileCardTitle: "综合优化模式",
+        profileCardTitle: "模式",
         recommended: "推荐",
         pBalanced: "均衡模式",
-        pBalancedDesc: "MGLRU + VMA RA + swappiness 55 + vfs 50 + compaction=0 + dm 128KB + CacheOomRanker，极速冷热启动零卡顿。",
+        pBalancedDesc: "比系统默认预留更多空闲内存，减少界面等待。其余保持系统设置。",
         pMultitask: "极限多任务",
-        pMultitaskDesc: "最高保留 160 缓存应用 + OOM Ranker，swappiness 70，vfs 45，compaction=0，dm 128KB，减少持续换页。",
-        pGaming: "游戏稳帧模式",
-        pGamingDesc: "物理内存极致优先（swappiness 60，vfs 60），~110MB 缓冲，UFS none 256KB 与 compaction=0，低温稳帧。",
+        pMultitaskDesc: "更积极地把后台应用压缩进 ZRAM（swappiness 130），最多保留 160 个后台应用，代价是 CPU 压缩开销更大。",
+        pGaming: "游戏",
+        pGamingDesc: "预留最多空闲内存，游戏申请时立即可用。后台应用可能更早被关闭。",
         pStock: "恢复系统默认",
-        pStockDesc: "依据首次备份还原所有 RAM、MGLRU、UFS 与 F2FS 系统原厂参数。",
-        cleanCardTitle: "一键安全清理与维护（100% 安全）",
-        btnQuickAll: "一键全面优化（内存 + 缓存 + TRIM/F2FS）",
-        btnBoost: "释放并压缩内存",
-        btnBoostSub: "ZRAM 重压缩 · ZRAM 整理 · 零卡顿",
-        btnClean: "清理缓存与崩溃日志",
-        btnCleanSub: "安全裁剪应用缓存 · 清理 tombstones/ANR/dropbox",
-        btnTrim: "FSTRIM 与 F2FS GC",
-        btnTrimSub: "TRIM /data + 6 秒安全垃圾回收",
+        pStockDesc: "将所有内存与存储参数恢复为本机默认值。",
+        cleanCardTitle: "一键清理",
+        btnQuickAll: "快速优化（内存 + 旧日志 + TRIM/F2FS）",
+        btnBoost: "压缩整理 ZRAM",
+        btnBoostSub: "重新压缩难压缩页，整理 ZRAM 空隙",
+        btnClean: "清理缓存与旧日志",
+        btnCleanSub: "超过 1 天的应用缓存文件与崩溃日志",
+        btnTrim: "TRIM 与 F2FS 整理",
+        btnTrimSub: "最长 45 秒，无法继续整理时提前结束",
         btnArtClean: "清理 ART 残留",
-        btnArtCleanSub: "pm art cleanup · 清理孤立编译文件",
-        safeNote: "绝对安全：绝不删除照片、视频、文档、聊天记录、登录数据、<code>code_cache</code> 或 <code>Android/obb</code>。",
+        btnArtCleanSub: "pm art cleanup · 删除不再使用的编译文件",
+        safeNote: "不会触碰照片、视频、文档、聊天、登录信息、<code>code_cache</code> 与 <code>Android/obb</code>。仅当剩余空间低于 10% 时，快速优化才清理应用缓存。",
         advCardTitle: "高级内存与 I/O 调优",
-        swMglruTitle: "启用 MGLRU（多代 LRU）",
-        swMglruHint: "Linux 6.1 新一代内存页回收机制，显著减少直接回收卡顿。",
-        swVmaTitle: "关闭 Swap VMA 预读",
-        swVmaHint: "避免读取 ZRAM 时多余解压相邻页面，降低 CPU 延迟。",
-        swOomTitle: "智能保留常用应用 (CacheOomRanker)",
-        swOomHint: "按使用频率智能排序后台缓存，显著提升热启动速度并减少应用重载。",
+        swMglruTitle: "MGLRU（新一代内存管理）",
+        swMglruHint: "默认跟随系统：在 vivo 内核上开启后，界面线程将失去 1 毫秒后退出内存回收的机制。",
         swPhantomTitle: "关闭虚幻进程限制 (Phantom Procs)",
         swPhantomHint: "解除 Android 32 个后台子进程限制（适用于 Termux / Linux chroot）。",
-        schedTitle: "UFS 闪存 I/O 调度器",
-        schedHint: "自动默认：均衡/多任务用 <code>vkyber</code>，游戏模式切换 <code>none</code>。",
-        autoWord: "自动",
+        schedTitle: "UFS I/O 调度器",
+        schedHint: "默认保持厂商的调度器。",
+        autoWord: "跟随系统",
         zramAdvTitle: "自定义 ZRAM 配置（高级）",
         zramOverride: "覆盖系统默认 ZRAM",
         zramOverrideHint: "关闭 = 保留 OriginOS 原厂 ZRAM 与 ZHP（开启内存融合时建议保持关闭）。",
@@ -2037,7 +2021,7 @@
         zramInRam: "关（纯内存）",
         zramExtTitle: "内存融合 / 扩展运存说明",
         zramExtCompat: "若系统已开启<strong>内存融合 / 扩展运存</strong>，请保持<strong>覆盖默认 ZRAM = 关闭</strong>；强行覆盖会重置 <code>zram0</code> 并断开 UFS <code>backing_dev</code> 写回。",
-        zramExtTip: "<strong>12 GB+ 运存最佳建议：</strong>建议保持<em>应用内存压缩</em>（<code>zram_mcomp</code>）为<strong>关闭</strong>。追求游戏稳帧与零闪存写入可<strong>关闭</strong>内存融合并重启；重度多任务（15–20 个应用 / Linux chroot）可保持<strong>开启</strong>。",
+        zramExtTip: "内存融合会把不常用的数据写入 UFS：后台应用空间更多，但读回比内存慢，并消耗闪存写入次数。",
         zramSizeLbl: "ZRAM 容量",
         zramAlgoLbl: "压缩算法",
         algoLz4: "lz4（最快）",
@@ -2050,7 +2034,7 @@
         btnReloadLog: "刷新日志",
         btnClearLog: "清空日志",
         authorSecTitle: "作者与源码",
-        authorRole: "作者 · 实时同步 GitHub 头像",
+        authorRole: "作者 · 头像来自 GitHub",
         srcTitle: "开源仓库 (GitHub)",
         relTitle: "发行版与许可证",
         profNames: { balanced: "均衡", multitask: "多任务", gaming: "游戏", stock: "系统默认" },
@@ -2059,21 +2043,34 @@
         demoBadge: "预览模式（非 KSU）",
         onWord: "开", offWord: "关", noneWord: "无",
         busyApply: "正在应用模式",
-        busyQuick: "正在执行一键全面优化（内核 + 内存 + 缓存 + TRIM/GC）…",
-        busyBoost: "正在重压缩并整理 ZRAM（保留应用缓存）…",
-        busyClean: "正在安全清理应用缓存与崩溃日志…",
-        busyTrim: "正在执行 FSTRIM 与 6 秒 F2FS 垃圾回收…",
+        busyQuick: "正在快速优化，约 20 秒…",
+        busyBoost: "正在整理 ZRAM…",
+        busyClean: "正在清理旧缓存与崩溃日志…",
+        busyTrim: "正在整理 F2FS 空闲空间，最长 45 秒…",
         busyArtClean: "正在清理残留 ART 编译文件…",
-        busyZram: "正在检查安全内存并重新配置 ZRAM…",
+        busyZram: "正在检查内存并重建 ZRAM…",
         noReply: "模块没有响应。",
         readFail: "无法读取状态",
         waiting: "正在等待模块响应…",
         noKsu: "需在 KernelSU / APatch / WebUI-X 中打开才能执行 root 命令。",
+        asStock: "跟随系统",
+        stockWord: "系统默认",
+        hourWord: "小时",
+        minWord: "分钟",
+        stockNote: "当前为系统默认模式：以下选项仅保存，不会应用。",
+        pendingNote: "本次启动后模块尚未应用。开机约 30 秒后会自动运行，也可点击任一模式立即应用。",
+        driftNote: list => `以下参数被其他程序改回：${list}。再次点击模式即可重新应用。`,
+        stallNote: (t, a, b) => `使用此模式的 ${t} 内，界面等待内存超过 16 毫秒 ${a} 次，其中超过 33 毫秒 ${b} 次。越少越好。`,
+        phantomFree: "当前：无限制。",
+        phantomLimited: "当前：有限制。",
+        kvSwapLbl: "swappiness（应用）/ vfs",
+        kvStallLbl: "等待内存 ≥16 / ≥33 ms",
+        kvCachedLbl: "后台应用上限",
         refreshed: "实时状态已刷新。",
         logEmpty: "（暂无运行日志）",
         logNoKsu: "（仅在 KernelSU / APatch Manager 中可读取日志）",
         logCleared: "日志已清空。",
-        quickDone: "一键全面优化已完成！",
+        quickDone: "快速优化已完成。",
         localeFmt: "zh-CN"
       },
       ru: {
@@ -2096,39 +2093,35 @@
         thermCool: "Холодный · Полная мощь",
         thermWarm: "Тёплый · Лёгкое сниж.",
         thermHot: "Троттлинг от нагрева!",
-        profileCardTitle: "Профили оптимизации",
+        profileCardTitle: "Режим",
         recommended: "Рекомендуется",
         pBalanced: "Баланс",
-        pBalancedDesc: "MGLRU + VMA RA + swappiness 55 + vfs 50 + compaction=0 + dm 128КБ + CacheOomRanker. Быстрый старт без фризов.",
+        pBalancedDesc: "Держит наготове больше свободной ОЗУ, чем заводские настройки, чтобы интерфейс меньше ждал. Остальное как в системе.",
         pMultitask: "Макс. многозадачность",
-        pMultitaskDesc: "До 160 кэш-приложений + OOM Ranker, swappiness 70, vfs 45, compaction=0, dm 128КБ — меньше постоянного свопа.",
-        pGaming: "Игры (Стабильный FPS)",
-        pGamingDesc: "Макс. приоритет физ. ОЗУ (swappiness 60, vfs 60), буфер ~110МБ, UFS none 256КБ и compaction=0. Стабильный FPS.",
+        pMultitaskDesc: "Активнее сжимает фоновые приложения в ZRAM (swappiness 130) и хранит их до 160. Взамен больше работы CPU на сжатие.",
+        pGaming: "Игры",
+        pGamingDesc: "Держит наготове больше всего свободной ОЗУ для игры. Фоновые приложения могут закрываться раньше.",
         pStock: "Заводские (Сток)",
-        pStockDesc: "Восстановление всех параметров RAM, MGLRU, UFS и F2FS из заводского снимка.",
-        cleanCardTitle: "Очистка и оптимизация в 1 клик (100% безопасно)",
-        btnQuickAll: "Быстрая комплексная оптимизация (RAM + Кэш + TRIM/F2FS)",
-        btnBoost: "Очистка и сжатие ОЗУ",
-        btnBoostSub: "ZRAM Recompress · ZRAM Compact · 0 Stall",
-        btnClean: "Очистка кэша и логов",
-        btnCleanSub: "Trim кэша приложений · tombstones/ANR/dropbox",
-        btnTrim: "FSTRIM и F2FS GC",
-        btnTrimSub: "TRIM /data + безопасный 6с цикл F2FS GC",
+        pStockDesc: "Возвращает все параметры ОЗУ и накопителя к заводским.",
+        cleanCardTitle: "Очистка в одно касание",
+        btnQuickAll: "Быстрая оптимизация (ОЗУ + старые логи + TRIM/F2FS)",
+        btnBoost: "Уплотнить ZRAM",
+        btnBoostSub: "Пересжать трудные страницы, убрать пустоты в ZRAM",
+        btnClean: "Очистить кэш и старые логи",
+        btnCleanSub: "Файлы кэша приложений и краш-логи старше 1 дня",
+        btnTrim: "TRIM и сборка F2FS",
+        btnTrimSub: "До 45 с, останавливается, когда больше нечего собрать",
         btnArtClean: "Очистка ART",
-        btnArtCleanSub: "pm art cleanup · Удаление лишних ODEX",
-        safeNote: "100% безопасно: фото, видео, документы, чаты, аккаунты, <code>code_cache</code> и <code>Android/obb</code> никогда не удаляются.",
+        btnArtCleanSub: "pm art cleanup · Удаляет ненужные файлы компиляции",
+        safeNote: "Не трогает фото, видео, документы, чаты, аккаунты, <code>code_cache</code> и <code>Android/obb</code>. Быстрая оптимизация чистит кэш приложений, только если свободно менее 10%.",
         advCardTitle: "Расширенные настройки RAM и I/O",
-        swMglruTitle: "Включить MGLRU (Multi-Gen LRU)",
-        swMglruHint: "Современный механизм управления памятью в ядре 6.1, снижает статтеры при очистке.",
-        swVmaTitle: "Отключить Swap VMA Readahead",
-        swVmaHint: "Убирает лишнюю распаковку соседних страниц ZRAM и снижает нагрузку на CPU.",
-        swOomTitle: "Умное удержание приложений (CacheOomRanker)",
-        swOomHint: "Ранжирует кэш-процессы по частоте запуска, ускоряя горячий старт и снижая перезагрузки.",
+        swMglruTitle: "MGLRU (новое управление ОЗУ)",
+        swMglruHint: "По умолчанию как в системе: на ядре vivo с MGLRU потоки интерфейса теряют выход из очистки памяти через 1 мс.",
         swPhantomTitle: "Отключить Phantom Process Killer",
         swPhantomHint: "Снимает лимит Android в 32 дочерних процесса (полезно для Termux / Linux chroot).",
-        schedTitle: "Планировщик I/O накопителя UFS",
-        schedHint: "Авто: <code>vkyber</code> для Баланса/Многозадачности, <code>none</code> для Игр.",
-        autoWord: "Авто",
+        schedTitle: "Планировщик I/O для UFS",
+        schedHint: "По умолчанию остаётся планировщик производителя.",
+        autoWord: "Как в системе",
         zramAdvTitle: "Настройка ZRAM вручную (Расширенно)",
         zramOverride: "Переопределить системный ZRAM",
         zramOverrideHint: "ВЫКЛ = Сохранить штатный ZRAM OriginOS и ZHP (рекомендуется при Расширении ОЗУ).",
@@ -2137,7 +2130,7 @@
         zramInRam: "ВЫКЛ (ОЗУ)",
         zramExtTitle: "Примечание о Расширении ОЗУ (Memory Fusion)",
         zramExtCompat: "Если в системе включено <strong>Расширение ОЗУ</strong>, оставьте <strong>Переопределить ZRAM = ВЫКЛ</strong> — сброс <code>zram0</code> отключает UFS <code>backing_dev</code>.",
-        zramExtTip: "<strong>Оптимально для 12 ГБ+ ОЗУ:</strong> держите <em>Сжатие памяти приложений</em> (<code>zram_mcomp</code>) <strong>ВЫКЛ</strong>. Выключите <em>Расширение ОЗУ</em> (+ перезагрузка) ради стабильного FPS и чистой ОЗУ, или оставьте <strong>ВКЛ</strong> для тяжёлой многозадачности (15–20 приложений / Linux chroot).",
+        zramExtTip: "Расширение ОЗУ пишет редко нужные данные в UFS: больше места фоновым приложениям, но чтение медленнее ОЗУ и расходуется ресурс записи.",
         zramSizeLbl: "Размер ZRAM",
         zramAlgoLbl: "Алгоритм сжатия",
         algoLz4: "lz4 (Быстрый)",
@@ -2150,7 +2143,7 @@
         btnReloadLog: "Обновить журнал",
         btnClearLog: "Очистить журнал",
         authorSecTitle: "Автор и исходный код",
-        authorRole: "Автор · Аватар синхронизируется с GitHub в реальном времени",
+        authorRole: "Автор · Аватар с GitHub",
         srcTitle: "Исходный код (GitHub)",
         relTitle: "Релизы и лицензия",
         profNames: { balanced: "Баланс", multitask: "Многозадачность", gaming: "Игры", stock: "Сток" },
@@ -2159,21 +2152,34 @@
         demoBadge: "Превью (без KSU)",
         onWord: "ВКЛ", offWord: "ВЫКЛ", noneWord: "нет",
         busyApply: "Применение профиля",
-        busyQuick: "Комплексная оптимизация (Ядро + ОЗУ + Кэш + TRIM/GC)…",
-        busyBoost: "Пересжатие и уплотнение ZRAM (кэш приложений сохраняется)…",
-        busyClean: "Безопасная очистка кэша приложений и краш-логов…",
-        busyTrim: "Выполнение FSTRIM и 6с цикла F2FS GC…",
+        busyQuick: "Быстрая оптимизация, около 20 с…",
+        busyBoost: "Уплотнение ZRAM…",
+        busyClean: "Очистка старого кэша и краш-логов…",
+        busyTrim: "Сборка свободного места F2FS, до 45 с…",
         busyArtClean: "Очистка лишних файлов ART…",
-        busyZram: "Проверка ОЗУ и перенастройка ZRAM…",
+        busyZram: "Проверка ОЗУ и пересоздание ZRAM…",
         noReply: "Модуль не ответил.",
         readFail: "Не удалось прочитать данные",
         waiting: "Ожидание ответа модуля…",
         noKsu: "Root-команды работают только при открытии WebUI в KernelSU / APatch / WebUI-X.",
+        asStock: "как в системе",
+        stockWord: "В системе",
+        hourWord: "ч",
+        minWord: "мин",
+        stockNote: "Заводской режим: опции ниже сохраняются, но не применяются.",
+        pendingNote: "После этой загрузки модуль ещё ничего не применил. Он запускается сам примерно через 30 с; чтобы сразу, нажмите режим.",
+        driftNote: list => `Другая программа вернула: ${list}. Нажмите режим ещё раз, чтобы применить.`,
+        stallNote: (t, a, b) => `За ${t} в этом режиме интерфейс ждал память дольше 16 мс: ${a}, из них дольше 33 мс: ${b}. Чем меньше, тем лучше.`,
+        phantomFree: "Сейчас: без ограничения.",
+        phantomLimited: "Сейчас: ограничено.",
+        kvSwapLbl: "swappiness (прил.) / vfs",
+        kvStallLbl: "Ожидание ОЗУ ≥16 / ≥33 мс",
+        kvCachedLbl: "Макс. фоновых приложений",
         refreshed: "Показатели обновлены.",
         logEmpty: "(Журнал пока пуст)",
         logNoKsu: "(Журнал доступен только внутри KernelSU / APatch Manager)",
         logCleared: "Журнал очищен.",
-        quickDone: "Комплексная оптимизация завершена!",
+        quickDone: "Быстрая оптимизация завершена.",
         localeFmt: "ru-RU"
       }
     };
@@ -2382,6 +2388,12 @@
       return n >= 1073741824 ? (n / 1073741824).toFixed(2) + " GB" : Math.round(n / 1048576) + " MB";
     }
 
+    function fmtDuration(sec, d) {
+      const min = Math.floor((Number(sec) || 0) / 60);
+      const h = Math.floor(min / 60);
+      return h > 0 ? `${h} ${d.hourWord} ${min % 60} ${d.minWord}` : `${min} ${d.minWord}`;
+    }
+
     function setBarAndRing(barId, ringId, pct, defaultClass) {
       const p = Math.max(0, Math.min(100, Math.round(pct)));
       let cls = defaultClass || "";
@@ -2428,11 +2440,17 @@
         }
       }
 
+      if (m.MOD_VER) {
+        setText("verPill", "v" + m.MOD_VER);
+        setText("relVer", "v" + m.MOD_VER);
+      }
+
       const socRaw = m.SOC_NAME || "";
       const socLabel = SOC_FRIENDLY[socRaw] ? `${SOC_FRIENDLY[socRaw]} (${socRaw})` : (socRaw || "Android");
       const model = [m.DEVICE_BRAND, m.DEVICE_MODEL].filter(Boolean).join(" ").trim();
       const kernShort = (m.KERNEL_VER || "").split("-")[0] || "6.1";
-      const ramGbRound = Math.round((Number(m.MEM_TOTAL_KB) || 0) / 1048576);
+      // Làm tròn lên: kernel giữ riêng một phần nên MemTotal luôn hụt (máy 12 GB báo 11,02 GB)
+      const ramGbRound = Math.ceil((Number(m.MEM_TOTAL_KB) || 0) / 1048576);
       setText("deviceSub", `${model ? model + " · " : ""}${socLabel} · ${ramGbRound || 12} GB RAM · Kernel ${kernShort} · @huyzxr`);
 
       const prof = m.CFG_PROFILE || "balanced";
@@ -2448,10 +2466,22 @@
       const mglruEn = m.MGLRU_ENABLED || "0x0000";
       const mglruOn = mglruEn !== "0x0000" && mglruEn !== "0" && mglruEn !== "N/A";
       const mglruPill = document.getElementById("mglruPill");
+      const mglruStockOn = m.MGLRU_STOCK === "1";
+      const mglruAsStock = !!m.MGLRU_STOCK && mglruStockOn === mglruOn;
       setText("mglruPill", m.MGLRU_AVAIL === "1"
-        ? (mglruOn ? `MGLRU: ${d.onWord} (${mglruEn})` : `MGLRU: ${d.offWord}`)
+        ? `MGLRU: ${mglruOn ? d.onWord : d.offWord}${mglruAsStock ? ` (${d.asStock})` : ""}`
         : "MGLRU: N/A");
-      setClass(mglruPill, "pill " + (mglruOn ? "ok" : "warn"));
+      setClass(mglruPill, "pill " + (mglruAsStock ? "accent" : "ok"));
+
+      // Vì sao thông số không như chế độ đã chọn: chưa áp dụng, hoặc bị thứ khác đổi lại
+      const drift = document.getElementById("driftNote");
+      const driftText = isDemo ? "" : (m.APPLIED === "0" ? d.pendingNote : (m.DRIFT ? d.driftNote(m.DRIFT) : ""));
+      setText("driftNote", driftText);
+      setClass(drift, "result-box warn" + (driftText ? " show" : ""));
+
+      // Thước đo để tự so các chế độ: kernel vivo đếm số lần giao diện phải chờ cấp RAM
+      setText("stallNote", m.STALL_AVAIL === "1"
+        ? d.stallNote(fmtDuration(m.STALL_SEC, d), m.STALL_16, m.STALL_33) : "");
 
       setText("lastApplyText", m.LAST_APPLY_TIME
         ? `${d.updatedAt}: ${m.LAST_APPLY_TIME.slice(11, 16)}` : "");
@@ -2585,13 +2615,23 @@
 
       // Active states
       document.querySelectorAll(".prof-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.profile === prof));
-      document.getElementById("swMglru").checked = m.CFG_MGLRU !== "0";
-      document.getElementById("swVmaRa").checked = m.CFG_VMA_RA_OFF !== "0";
-      document.getElementById("swOomRanker").checked = m.CFG_OOM_RANKER !== "0";
+      // MGLRU: hiện trạng thái đang chạy thật; ở chế độ gốc thì hiện lựa chọn đã lưu
+      const swMglru = document.getElementById("swMglru");
+      swMglru.checked = prof === "stock"
+        ? (m.CFG_MGLRU === "1" || (m.CFG_MGLRU !== "0" && mglruStockOn))
+        : mglruOn;
+      swMglru.closest(".ios-row").style.display = m.MGLRU_AVAIL === "0" ? "none" : "";
+      setText("mglruStock", m.MGLRU_STOCK ? `${d.stockWord}: ${mglruStockOn ? d.onWord : d.offWord}.` : "");
+      setText("phantomLive", m.PHANTOM_OFF === undefined ? "" : (m.PHANTOM_OFF === "1" ? d.phantomFree : d.phantomLimited));
+      setClass(document.getElementById("stockNote"), "result-box warn" + (prof === "stock" ? " show" : ""));
       document.getElementById("swPhantom").checked = m.CFG_PHANTOM_FIX === "1";
 
       const selSched = document.getElementById("selSched");
       const cfgSched = m.CFG_IO_SCHED || "auto";
+      const schedAvail = (m.UFS_SCHEDS_AVAIL || "").replace(/[\[\]]/g, "").split(/\s+/).filter(Boolean);
+      [...selSched.options].forEach(o => {
+        o.hidden = o.value !== "auto" && schedAvail.length > 0 && !schedAvail.includes(o.value);
+      });
       if ([...selSched.options].some(o => o.value === cfgSched)) selSched.value = cfgSched;
 
       const zCustom = m.CFG_ZRAM_CUSTOM === "1";
@@ -2601,12 +2641,12 @@
       document.querySelectorAll("#zramAlgoGroup .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.zalgo === (m.CFG_ZRAM_ALGO || "lz4")));
 
       // Kernel inspector
-      setText("kvSwap", `${m.VM_SWAPPINESS || "--"} / ${m.VM_VFS_CACHE || "--"}`);
+      setText("kvSwap", `${m.APP_SWAPPINESS || "--"} / ${m.VM_VFS_CACHE || "--"}`);
       setText("kvMglru", `${m.MGLRU_ENABLED || "--"} · ${m.MGLRU_MIN_TTL_MS || 0} ms`);
       setText("kvMinFree", `${m.VM_MIN_FREE_KB || "--"} KB / ${m.VM_WATERMARK_SCALE || "--"}`);
-      setText("kvCompact", `${m.VM_COMPACT_PROACT || "--"} / ${m.SWAP_VMA_RA || "--"}`);
+      setText("kvCompact", `${m.VM_COMPACT_PROACT || "--"} / ${m.VM_PAGE_CLUSTER || "--"}`);
       setText("kvRa", `${m.UFS_RA_KB || "?"} / ${m.DM_DATA_RA_KB || "?"} KB`);
-      setText("kvIostat", `${m.UFS_IOSTATS || "?"} / ${m.F2FS_IOSTAT || "?"}`);
+      setText("kvStall", m.STALL_AVAIL === "1" ? `${m.STALL_16} / ${m.STALL_33}` : "N/A");
       const scanK = Number(m.VM_PGSCAN_KSWAPD) || 0;
       const stealK = Number(m.VM_PGSTEAL_KSWAPD) || 0;
       setText("kvKswapd", scanK > 0 ? ((stealK * 100) / scanK).toFixed(1) + "%" : "--");
@@ -2616,9 +2656,7 @@
         : (zBd === "none" ? "none (in-RAM)" : "N/A");
       setText("kvZramBd", bdLabel);
       setText("kvZramZhp", `ZHP=${zhpVal || "N/A"} · MComp=${mcompVal || "N/A"}`);
-      const oomR = (m.AM_OOM_RERANK || "").trim();
-      const maxC = (m.AM_MAX_CACHED || "").trim();
-      setText("kvOomRanker", `${oomR === "true" ? d.onWord : (oomR === "false" ? d.offWord : "stock")} / ${maxC || "stock"}`);
+      setText("kvCached", (m.AM_MAX_CACHED || "").trim() || "--");
       setText("kvDirty", `${m.VM_DIRTY_RATIO || "--"}% / ${m.VM_DIRTY_BG_RATIO || "--"}%`);
     }
 
@@ -2663,16 +2701,15 @@
             ZRAM_BACKING_DEV: "/data/vendor/swap/zram", ZRAM_WB_WRITTEN_KB: 1077632,
             ZRAM_WB_READ_KB: 550016, ZRAM_WB_CUR_KB: 229696, ZRAM_ZHP_ENABLED: "1", ZRAM_MCOMP: "N",
             DATA_TOTAL_KB: 233905740, DATA_USED_KB: 142383140, DATA_AVAIL_KB: 91391528, DATA_USE_PCT: 61,
-            F2FS_DIRTY_SEGS: 44434, F2FS_FREE_SEGS: 14951, UFS_SCHED: "vkyber", UFS_RA_KB: 256,
-            UFS_WB_ON: "1", UFS_WB_AVAIL_HEX: "0x0A", MGLRU_AVAIL: "1", MGLRU_ENABLED: "0x0007",
-            MGLRU_MIN_TTL_MS: "1000", VM_SWAPPINESS: "55", VM_VFS_CACHE: "50",
+            F2FS_DIRTY_SEGS: 44434, F2FS_FREE_SEGS: 14951, UFS_SCHED: "vkyber", UFS_RA_KB: 1024,
+            UFS_WB_ON: "1", UFS_WB_AVAIL_HEX: "0x0A", MGLRU_AVAIL: "1", MGLRU_ENABLED: "0x0000", MGLRU_STOCK: "0",
+            MGLRU_MIN_TTL_MS: "0", APP_SWAPPINESS: "100", VM_VFS_CACHE: "50",
             VM_DIRTY_RATIO: "15", VM_DIRTY_BG_RATIO: "3",
-            VM_MIN_FREE_KB: "24576", VM_WATERMARK_SCALE: "64", VM_COMPACT_PROACT: "0",
-            SWAP_VMA_RA: "false", DM_DATA_RA_KB: "256", UFS_IOSTATS: "0", F2FS_IOSTAT: "0",
-            AM_MAX_CACHED: "128", AM_OOM_RERANK: "true",
+            VM_MIN_FREE_KB: "24576", VM_WATERMARK_SCALE: "150", VM_COMPACT_PROACT: "0", VM_PAGE_CLUSTER: "0",
+            DM_DATA_RA_KB: "256", AM_MAX_CACHED: "128",
             GPU_MAX_MHZ: "1100", GPU_HWMAX_MHZ: "1100", THERM_BAT_C10: "365", THERM_CPU_C: "54", THERM_SHELL_C10: "372",
             CPU_P7_MAX_MHZ: "2918", CPU_P7_HWMAX_MHZ: "3014",
-            CFG_PROFILE: "balanced", CFG_MGLRU: "1", CFG_VMA_RA_OFF: "1", CFG_OOM_RANKER: "1", CFG_PHANTOM_FIX: "0",
+            CFG_PROFILE: "balanced", CFG_MGLRU: "auto", CFG_PHANTOM_FIX: "0",
             CFG_IO_SCHED: "auto", CFG_ZRAM_CUSTOM: "0", CFG_ZRAM_SIZE_GB: "12", CFG_ZRAM_ALGO: "lz4"
           }, true);
         }
@@ -2820,8 +2857,6 @@
     }
 
     bindSwitch("swMglru", "MGLRU");
-    bindSwitch("swVmaRa", "VMA_RA_OFF");
-    bindSwitch("swOomRanker", "OOM_RANKER");
     bindSwitch("swPhantom", "PHANTOM_FIX");
     document.getElementById("selSched").addEventListener("change", e => updateCfg("IO_SCHED", e.target.value));
 

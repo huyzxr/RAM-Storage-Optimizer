@@ -1,5 +1,28 @@
 # Changelog — RAM & Storage Optimizer
 
+## v2.7.0 (2026-12-29) — Sửa lỗi lõi & chỉ đổi những gì có lý do
+Số liệu dưới đây đọc trên V2352A (iQOO, Snapdragon 8s Gen 3, 12 GB, OriginOS 6, kernel 6.1.145). Bản này đã thử bằng mô phỏng cho máy 6–24 GB RAM và chạy khô (chỉ in ra, không ghi) trên V2352A. Mức giảm khựng so với v2.6.3 chưa được đo.
+
+**Lỗi đã sửa**
+- **swappiness không tới được app**: bản cũ ghi `vm.swappiness`, nhưng Android xếp app vào các nhóm `/dev/memcg/apps/*` có mức riêng (đều là 100), còn nhóm gốc gần như trống. Nay đặt đúng cho nhóm app (trừ Launcher, SystemUI, system_server và camera).
+- **MGLRU bị bật mặc định**: máy gốc tắt. Trên kernel vivo, đoạn cho luồng giao diện thoát việc dọn RAM sau 1 ms chỉ có ở cách quản lý RAM gốc, MGLRU không có. Nay mặc định theo máy.
+- **THP bị đổi mà không lưu gốc**: hãng đặt `always`, bản cũ ghi đè thành `madvise` và không trả lại kể cả khi chọn Mặc định gốc hay gỡ module.
+- **Đọc trước (read-ahead) và hàng đợi I/O bị hạ thấp hơn gốc** (dm 256 → 128 KB, UFS 1024 → 256 KB) khi chưa có số đo nào ủng hộ. Nay để nguyên theo máy.
+- **Bản lưu thông số gốc** chỉ chụp một lần trong đời máy và điền số cứng khi thiếu. Nay chụp lại mỗi lần kernel khởi động, không lưu nhầm sau khởi động mềm, và không đoán khi không biết.
+- **Hai công tắc không có tác dụng** đã bỏ: CacheOomRanker (Android 16 không gọi tới) và VMA read-ahead (vô nghĩa khi `page-cluster` = 0).
+- **Báo "OK" khi hệ thống không nhận**: nay mỗi giá trị được đọc lại sau khi ghi, mục nào không nhận thì báo tên.
+- **`max_cached_processes` bị máy chủ Google ghi đè** và có lúc bị hạ thấp hơn mức của máy: nay chỉ nâng, và dùng `override` nên giữ được.
+- **Gom F2FS cố định 6 giây**: nay tối đa 45 giây, dừng sớm khi không gom thêm được, đo lại sau khi F2FS ghi điểm kiểm tra; bị ngắt giữa chừng thì lần sau tự tắt chế độ gom gấp. TRIM chạy ngầm nên chỉ báo là đã yêu cầu.
+- **Dọn cache xóa cả file vừa tạo**: nay chỉ xóa file cũ hơn 1 ngày; nút tối ưu nhanh chỉ đụng cache app khi bộ nhớ trống dưới 10%.
+- **ZRAM riêng**: kiểm tra lại qua `/proc/swaps`; không dựng được thì dựng lại như cũ thay vì để máy chạy không có ZRAM.
+- **Gỡ module**: trước đây chạy lúc Android chưa lên nên cài đặt Android không được trả; nay chờ hệ thống lên rồi trả, và chỉ trả đúng những gì module đã đổi.
+- Máy 8 GB bị tính thành 7 GB nên xếp nhầm nhóm; WebUI ghi máy 12 GB là "11 GB RAM".
+
+**Thay đổi**
+- **Giữ sẵn nhiều RAM trống hơn**: `watermark_scale_factor` 150 / 120 / 200 (Cân bằng / Đa nhiệm / Gaming; gốc 48, bản cũ 64 / 48 / 96), không bao giờ thấp hơn mức gốc. "RAM khả dụng" hiển thị vì vậy thấp hơn khoảng 0,3–0,4 GB; đó là phần giữ sẵn, không phải mất RAM.
+- **Đa nhiệm**: swappiness của nhóm app 130, giữ tới 160 app nền.
+- **WebUI đếm số lần giao diện phải chờ cấp RAM** (≥16 ms, ≥33 ms) từ lúc bật chế độ, để tự so các chế độ; báo khi có thứ khác đổi lại thông số; các câu mô tả bỏ những lời hứa chưa đo.
+
 ## v2.6.3 (2026-12-23) — Lighter WebUI & Per-Feature Switches
 *(v2.6.2 chỉ là bản thử, không phát hành.)*
 - **Sửa thông báo sai khi bật/tắt tính năng**: trước đây mỗi công tắc chạy lại toàn bộ chế độ và báo "Đã áp dụng chế độ balanced". Nay chỉ áp dụng đúng tính năng vừa đổi, báo đúng tên; báo rõ khi hệ thống không nhận hoặc khi đang ở chế độ Mặc định gốc.
